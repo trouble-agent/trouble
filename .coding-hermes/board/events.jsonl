@@ -685,3 +685,4 @@
 {"id":680,"timestamp":"2026-11-27T13:11:28Z","event_type":"task_created","task_id":"TRBL-130-R3-R2","actor":"foreman","tick_number":null,"detail":"{\"id\":\"TRBL-130-R3-R2\",\"status\":\"pending\"}"}
 {"id":681,"timestamp":"2026-11-27T13:11:29Z","event_type":"task_created","task_id":"TRBL-145-R2","actor":"foreman","tick_number":null,"detail":"{\"id\":\"TRBL-145-R2\",\"status\":\"pending\"}"}
 {"id":682,"timestamp":"2026-11-27T13:13:59Z","event_type":"task_created","task_id":"TRBL-146-R2","actor":"foreman","tick_number":null,"detail":"{\"id\":\"TRBL-146-R2\",\"status\":\"pending\"}"}
+{"id":683,"timestamp":"2026-11-28T16:44:22Z","event_type":"task_created","task_id":"QA-TROUBLE-034","actor":"foreman","tick_number":null,"detail":"{\"id\":\"QA-TROUBLE-034\",\"status\":\"pending\"}"}

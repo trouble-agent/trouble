@@ -1,0 +1,81 @@
+{
+  "tick_id": "trouble-foreman-2026-11-29-10-47-37",
+  "project": "trouble",
+  "repo": "/home/kara/trouble",
+  "base": "origin/main",
+  "base_sha": "2fd14f59c488de2765db6c1da384b366d2d7f5cf",
+  "wave_budget": 10,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "opencode-go-2",
+  "status": "blocked-before-dispatch",
+  "tasks": [
+    {
+      "id": "TRBL-134-R3",
+      "priority": "P1",
+      "classification": "dispatchable-by-board; blocked-by-authoritative-worker-seat",
+      "depends_on": []
+    },
+    {
+      "id": "TRBL-145-R2",
+      "priority": "P1",
+      "classification": "dispatchable-by-board; blocked-by-authoritative-worker-seat",
+      "depends_on": []
+    },
+    {
+      "id": "QA-TROUBLE-035",
+      "priority": "P2",
+      "classification": "dispatchable-by-board; harness-owner scope; blocked-by-authoritative-worker-seat",
+      "depends_on": []
+    },
+    {
+      "id": "QA-TROUBLE-036",
+      "priority": "P2",
+      "classification": "dispatchable-by-board; harness-owner scope; blocked-by-authoritative-worker-seat",
+      "depends_on": []
+    },
+    {
+      "id": "TRBL-130-R3-R2",
+      "priority": "P3",
+      "classification": "dispatchable-by-board; blocked-by-authoritative-worker-seat",
+      "depends_on": []
+    },
+    {
+      "id": "TRBL-146-R2",
+      "priority": "P3",
+      "classification": "dispatchable-by-board; dogfood-owner scope; blocked-by-authoritative-worker-seat",
+      "depends_on": []
+    }
+  ],
+  "worker_list": [],
+  "lane_admission": {
+    "requested": {
+      "model": "glm-5.3-flash",
+      "provider": "opencode-go-2"
+    },
+    "result": "unavailable",
+    "evidence": [
+      "probe session local-208bcb1395901704ad088fe7b103ebc113faa1bacfd573d833867cb117038219",
+      "opencode.ai/zen/go returned HTTP 429 OpenCode Go weekly usage limit; reset in about 13 hours",
+      "zai-glm-default fallback answered, but requested seat did not serve and fallback was not authorized as the requested seat",
+      "ollama-cloud probe returned HTTP 429 weekly usage limit and fell back to zai-glm-default",
+      "zai-glm-default direct probe failed session.create"
+    ],
+    "action": "No worktree, GitReins lifecycle, row mutation, or worker launch was created. Re-probe an explicitly approved replacement lane on the next tick."
+  },
+  "gates": {
+    "git_status": "clean",
+    "module_path": "github.com/trouble-agent/trouble",
+    "go_build": "PASS",
+    "go_vet": "PASS",
+    "spec_selfcheck": "PASS",
+    "focused_lifecycle_tests": "PASS",
+    "focused_ledger_tests": "PASS",
+    "focused_ladder_tests": "PASS"
+  },
+  "ci": {
+    "repo": "trouble-agent/trouble",
+    "head_sha": "2fd14f59c488de2765db6c1da384b366d2d7f5cf",
+    "recent_runs": "3 latest completed runs success; exact head success"
+  },
+  "next_action": "Probe an explicitly permitted replacement worker lane; if it serves without fallback, compose the six-row wave from fresh origin/main worktrees."
+}

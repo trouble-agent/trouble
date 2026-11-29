@@ -7,7 +7,16 @@
   "wave_budget": 10,
   "worker_model": "glm-5.3-flash",
   "worker_provider": "opencode-go-2",
-  "status": "blocked-before-dispatch",
+  "status": "recovered-no-dispatch",
+  "finished_at": "2026-11-29T23:28:15Z",
+  "recovery": {
+    "recovered_by_tick": "trouble-foreman-2026-11-29-22-58-01",
+    "outcome": "verified-empty-wave-before-dispatch",
+    "workers": 0,
+    "branches": 0,
+    "worktrees": 0,
+    "reason": "The inherited wave was blocked before dispatch: no worker list, no task lifecycle, no task-row mutation, and no associated branch or worktree. Current published main was re-gated directly: go build PASS, go vet PASS, go test ./... -count=1 -short FAIL only on the known load-sensitive internal/app TestRouteStampOnALiveIngestListener under load 29.60/16 with sentinel backpressure 429, specs selfcheck PASS, and gitreins guard --full PASS. No new worker or fixup was authorized in recovery."
+  },
   "tasks": [
     {
       "id": "TRBL-134-R3",

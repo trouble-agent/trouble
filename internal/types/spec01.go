@@ -149,9 +149,22 @@ type LedgerStatus struct {
 	// payload.rung_entry == "play" / "agent", i.e. the rung entries the ladder
 	// actually recorded. They are read-only facts about the ledger, not a live
 	// in-memory gauge, so `ledger status` answers them without the writer seat.
-	PlayRuns  int64      `json:"play_runs"`
-	AgentRuns int64      `json:"agent_runs"`
-	Index     IndexStats `json:"index"`
+	PlayRuns  int64 `json:"play_runs"`
+	AgentRuns int64 `json:"agent_runs"`
+	// PlayExecutions and PlayExecutionsCompleted are the EXECUTION counters
+	// (SPEC-01 §3.10d, TRBL-134-R3): every play_run record the day holds is one
+	// real PlayRunner run (a rung ENTRY on its own never produces one), and the
+	// completed subset is the runs whose outcome was a non-failure completion
+	// (applied / check_only). A reader can therefore tell "the ladder entered
+	// the play rung" apart from "a play actually ran".
+	PlayExecutions          int64 `json:"play_executions"`
+	PlayExecutionsCompleted int64 `json:"play_executions_completed"`
+	// Escalations counts the typed terminal escalations recorded in the day:
+	// incident transitions whose payload carries pending_human:true (T18/T26
+	// and the rest of the escalation rows). It is the operator's answer to
+	// "did the ladder hand this to a human, or park it quietly?".
+	Escalations int64      `json:"escalations"`
+	Index       IndexStats `json:"index"`
 }
 
 // Reasons a status member can be absent (SPEC-01 §3.10b). They are wire values:

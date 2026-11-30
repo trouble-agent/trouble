@@ -110,7 +110,7 @@ func (l *Ladder) Drive(ctx context.Context) (DriveReport, error) {
 	l.mu.Lock()
 	ids := make([]string, 0, len(l.incs))
 	for id, st := range l.incs {
-		if st.Inc.State == types.StRecorded || st.Inc.State == types.StPlayDrafted {
+		if driveOwns(st.Inc.State) {
 			ids = append(ids, id)
 		}
 	}
@@ -136,101 +136,219 @@ func (l *Ladder) Drive(ctx context.Context) (DriveReport, error) {
 	return rep, nil
 }
 
-// DriveOne advances one incident from `recorded` to the FIRST rung its ceiling
-// admits, in ladder order play → research → agent. It reports whether a rung was
-// entered; a refusal is recorded in the ledger by the ladder itself and is not an
-// error here (the incident simply stays where it is until the next pass).
+// driveMaxSteps bounds one incident's walk inside a single pass. A pass takes at
+// most one row per state (recorded: one rung; drafted: T08/T09; failed:
+// retry/escalate/rung; research-skipped: T25/T26), so the bound is a runaway
+// fence, not a policy.
+const driveMaxSteps = 16
+
+// driveOwns reports whether the driver still has a row to take in this state.
+// `play:failed` and `research:skipped` are collected because the play rung's own
+// exits (T13/T14/T15, then T18/T26) are what turn a failed or skipped rung into
+// a terminal outcome instead of a resting state (SPEC-05 §4.4b).
+func driveOwns(state types.LadderState) bool {
+	switch state {
+	case types.StRecorded, types.StPlayDrafted, types.StPlayFailed, types.StResSkipped:
+		return true
+	}
+	return false
+}
+
+// driveFacts is the incident snapshot one walk step decides on. Everything it
+// names is captured under the ladder's lock; nothing here re-reads the index.
+type driveFacts struct {
+	state        types.LadderState
+	ceiling      types.Rung
+	playRuns     int
+	maxRuns      int
+	transient    bool
+	hasPlay      bool
+	researchPort bool
+	agentPort    bool
+	agentBudget  bool
+	killSwitch   bool
+	seq          uint64
+}
+
+// DriveOne advances one incident as far as the table lets it go in ONE pass,
+// starting from `recorded`.
 //
-// An incident in any other state, or one whose ceiling is `record` (the
-// audit-only rung: §3.2's T06 outlets-only path is not a rung advance), is left
-// untouched.
+// TRBL-134: the walk continues past the first rung entry. A drafted play runs
+// (T08) or fails closed (T09); a failed play retries only when its failure class
+// is transient and runs remain (T13), advances to research when the ceiling
+// admits it (T14) or records research as unavailable (T15); once research is
+// skipped, T26 turns a research ceiling (or an exhausted agent budget) into the
+// typed terminal escalation. At a `play` ceiling the terminal row is T18
+// (pending_human:true). Every row is table-owned: the driver only selects the
+// applicable edge and lets Advance enforce its guards; a refusal is recorded by
+// the ladder and does not stop the rest of the walk.
 func (l *Ladder) DriveOne(ctx context.Context, incID string) (bool, error) {
-	if err := ctx.Err(); err != nil {
-		return false, err
-	}
-	l.mu.Lock()
-	st, ok := l.incs[incID]
-	if !ok {
+	advanced := false
+	for step := 0; step < driveMaxSteps; step++ {
+		if err := ctx.Err(); err != nil {
+			return advanced, err
+		}
+		l.mu.Lock()
+		st, ok := l.incs[incID]
+		if !ok {
+			l.mu.Unlock()
+			return advanced, newErr(types.CodeLadder012, "", "incident %s is not in the index", incID)
+		}
+		f := driveFacts{
+			state:        st.Inc.State,
+			ceiling:      st.Ceiling,
+			playRuns:     st.PlayRuns,
+			maxRuns:      st.EffectiveMaxRuns,
+			transient:    st.RunSummary != nil && st.RunSummary.FailClass == string(types.ErrClassTransient),
+			hasPlay:      st.Play != nil && l.deps.Registry != nil,
+			researchPort: l.deps.Research != nil,
+			agentPort:    l.deps.Agent != nil,
+			agentBudget:  l.budgetLeftLocked(types.BudgetAgentRuns),
+			killSwitch:   l.gate.KillSwitch,
+			// The transition sequence is the ledger's own watermark, raised
+			// above the incident's last accepted seq so a stale reader can never
+			// make the next Advance look like a replay (INV-5 dedups a real
+			// repeat, not a new drive).
+			seq: st.LastSeq + 1,
+		}
 		l.mu.Unlock()
-		return false, newErr(types.CodeLadder012, "", "incident %s is not in the index", incID)
-	}
-	state := st.Inc.State
-	ceiling := st.Ceiling
-	killSwitch := l.gate.KillSwitch
-	hasRunnablePlay := st.Play != nil && l.deps.Registry != nil
-	// The transition sequence is the ledger's own watermark, raised above the
-	// incident's last accepted seq so a stale reader can never make the next
-	// Advance look like a replay (INV-5 dedups a real repeat, not a new drive).
-	seq := st.LastSeq + 1
-	l.mu.Unlock()
-	if killSwitch {
-		return false, nil
-	}
-	if state == types.StPlayDrafted {
-		// T08 is the existing checkpoint for a drafted play. A missing play or
-		// runner has no runnable task, so use T09 rather than claiming that a
-		// run started. Both edges are table-owned; the driver only selects the
-		// applicable row and lets Advance enforce its guards.
-		trigger := "run_started_check"
-		to := types.StPlayCheck
-		if !hasRunnablePlay {
-			trigger = "no_runnable_task"
-			to = types.StPlayFailed
+		if f.killSwitch {
+			// The driver does not queue work behind a freeze.
+			return advanced, nil
 		}
-		row, ok := edgeByTrigger(trigger)
-		if !ok || row.To != to {
-			return false, nil
-		}
-		next, err := l.Advance(ctx, incID, Transition{Seq: seq, From: state, To: to, Trigger: row.ID})
-		if err != nil {
-			return false, nil
-		}
-		return next.State != state, nil
-	}
-	if state != types.StRecorded {
-		return false, nil
-	}
-	if l.deps.Index != nil {
-		if idx := l.deps.Index.Seq(); idx > seq {
-			seq = idx
-		}
-	}
-	for _, step := range rungSteps {
-		// The ceiling check runs again inside the edge's own guard
-		// (guardRungAtLeast); this filter only keeps the driver from writing a
-		// refusal record per pass for a rung the ceiling puts out of reach.
-		if rungRank(ceiling) < rungRank(step.rung) {
-			continue
-		}
-		row, ok := edgeByTrigger(step.trigger)
-		if !ok || row.To != step.to {
-			// The table no longer carries this rung row: the driver has nothing
-			// to drive, and inventing a transition is exactly what it must not do.
-			continue
-		}
-		next, err := l.Advance(ctx, incID, Transition{Seq: seq, From: state, To: step.to, Trigger: row.ID})
-		if err == nil {
-			if next.State == state {
-				// The seq deduped the call: nothing moved, so nothing advanced.
-				return false, nil
+		if l.deps.Index != nil {
+			if idx := l.deps.Index.Seq(); idx > f.seq {
+				f.seq = idx
 			}
-			return true, nil
 		}
-		var le *Error
-		if asLadderError(err, &le) {
+		rows := l.driveRows(f)
+		if len(rows) == 0 {
+			return advanced, nil
+		}
+		moved := false
+		for _, row := range rows {
+			next, err := l.Advance(ctx, incID, Transition{Seq: f.seq, From: f.state, To: row.To, Trigger: row.ID})
+			if err == nil {
+				if next.State == f.state {
+					// The seq deduped the call: nothing moved, so nothing
+					// advanced.
+					return advanced, nil
+				}
+				moved = true
+				break
+			}
+			var le *Error
+			if !asLadderError(err, &le) {
+				// A store-level failure, not a table refusal: report it rather
+				// than walking into the next row on a broken ledger.
+				return advanced, err
+			}
 			switch le.Code {
 			case types.CodeLadder010, types.CodeLadder014:
 				// The kill-switch (TROUBLE-LADDER-010) and an open scope breaker
 				// (TROUBLE-LADDER-014) hold the whole incident: a lower rung is
 				// not a way around either. The refusal is already on the ledger.
-				return false, nil
+				return advanced, nil
+			}
+			// The row is unavailable (guard refusal): its refusal is recorded and
+			// the next applicable row — if any — is the table's own answer.
+		}
+		if !moved {
+			return advanced, nil
+		}
+		advanced = true
+	}
+	return advanced, nil
+}
+
+// driveRows is the table rows the driver may take from one state, in the order
+// the table prescribes. It never invents an edge: every row is looked up by its
+// trigger and matched against its To state, and a missing row means the driver
+// has nothing to drive.
+func (l *Ladder) driveRows(f driveFacts) []edge {
+	switch f.state {
+	case types.StRecorded:
+		var out []edge
+		for _, step := range rungSteps {
+			// The ceiling check runs again inside the edge's own guard
+			// (guardRungAtLeast); this filter only keeps the driver from writing
+			// a refusal record per pass for a rung the ceiling puts out of reach.
+			if rungRank(f.ceiling) < rungRank(step.rung) {
+				continue
+			}
+			if row, ok := edgeByTrigger(step.trigger); ok && row.To == step.to {
+				out = append(out, row)
 			}
 		}
-		// The rung is unavailable (ceiling, no port, budget): the next rung in
-		// ladder order is the table's own answer. Any transition that is not one
-		// of the two holds above cannot mutate the incident.
+		return out
+	case types.StPlayDrafted:
+		// T08 is the checkpoint for a drafted play. A missing play or runner has
+		// no runnable task, so use T09 rather than claiming that a run started.
+		if f.hasPlay {
+			if row, ok := driveRow("T08", types.StPlayCheck); ok {
+				return []edge{row}
+			}
+			return nil
+		}
+		if row, ok := driveRow("T09", types.StPlayFailed); ok {
+			return []edge{row}
+		}
+		return nil
+	case types.StPlayFailed:
+		var out []edge
+		// T13 retries only the failure class the table's guard names: a transient
+		// failure with runs left. A no_runnable_task failure carries no run
+		// summary and is not transient, so it never re-drafts by itself.
+		if f.transient && f.playRuns < f.maxRuns {
+			if row, ok := driveRow("T13", types.StPlayDrafted); ok {
+				out = append(out, row)
+			}
+		}
+		if f.ceiling == types.RungPlay {
+			// The play rung IS the ceiling: nothing applied, so the table's typed
+			// terminal escalation is T18 (pending_human:true).
+			if row, ok := driveRow("T18", types.StEscalated); ok {
+				out = append(out, row)
+			}
+			return out
+		}
+		if rungRank(f.ceiling) >= rungRank(types.RungResearch) {
+			if f.researchPort {
+				if row, ok := driveRow("T14", types.StResRequested); ok {
+					out = append(out, row)
+				}
+			} else if row, ok := driveRow("T15", types.StResSkipped); ok {
+				out = append(out, row)
+			}
+		}
+		return out
+	case types.StResSkipped:
+		var out []edge
+		if rungRank(f.ceiling) >= rungRank(types.RungAgent) && f.agentPort {
+			if row, ok := driveRow("T25", types.StAgentRunning); ok {
+				out = append(out, row)
+			}
+		}
+		if f.ceiling == types.RungResearch || !f.agentBudget {
+			if row, ok := driveRow("T26", types.StEscalated); ok {
+				out = append(out, row)
+			}
+		}
+		return out
 	}
-	return false, nil
+	return nil
+}
+
+// driveRow returns the table row with this id, only when it lands on `to`. The
+// exact id keeps the lookup unambiguous where two rows share a trigger (T04 and
+// T14 both fire on `rung_advance_research`, from different states), and the To
+// match keeps the driver from driving a row the table has re-targeted.
+func driveRow(id string, to types.LadderState) (edge, bool) {
+	e, ok := FindEdge(id)
+	if !ok || e.To != to {
+		return edge{}, false
+	}
+	return e, true
 }
 
 // asLadderError is errors.As localised to *Error (kept here so drive.go names no

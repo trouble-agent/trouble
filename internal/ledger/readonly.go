@@ -202,6 +202,13 @@ func ReadStatus(root string) (types.LedgerStatus, error) {
 	var seqHoles int
 	var prevSeq uint64
 	var playRuns, agentRuns int64
+	// SPEC-01 §3.10d (TRBL-134-R3): the execution counters, derived from the
+	// same fold — every play_run record is one real PlayRunner run (a rung
+	// entry never produces a record on its own), and the completed subset is
+	// the runs whose outcome was a completion. A rung ENTRY count (play_runs)
+	// that sits far above an execution count is the dead-end signature: the
+	// ladder walked into the rung but nothing ran.
+	var playExecutions, playExecutionsCompleted, escalations int64
 	// SPEC-01 §3.5b: the recorded backpressure surface, derived from the day's
 	// partitions exactly like the §3.10a rung counters — a read-only status must
 	// see a fold the writer persisted, and must agree with the live writer.
@@ -232,6 +239,17 @@ func ReadStatus(root string) (types.LedgerStatus, error) {
 				playRuns++
 			case "agent":
 				agentRuns++
+			}
+			switch {
+			case rec.Kind == string(types.KPlayRun):
+				// SPEC-01 §3.10d (TRBL-134-R3): one record per real run; the
+				// completed subset is the outcome set below.
+				playExecutions++
+				if playRunCompleted(outcomeString(rec.Payload)) {
+					playExecutionsCompleted++
+				}
+			case typedEscalation(rec.Payload):
+				escalations++
 			}
 			if n, ok := backpressureFold(rec); ok {
 				gapRecords++
@@ -265,6 +283,11 @@ func ReadStatus(root string) (types.LedgerStatus, error) {
 	// the HEAD hint, so they are published even on a ledger whose HEAD is behind.
 	st.PlayRuns = playRuns
 	st.AgentRuns = agentRuns
+	// SPEC-01 §3.10d (TRBL-134-R3): the execution and typed-escalation
+	// counters, published with the rung counters they disambiguate.
+	st.PlayExecutions = playExecutions
+	st.PlayExecutionsCompleted = playExecutionsCompleted
+	st.Escalations = escalations
 
 	// SPEC-01 §3.5b: likewise the recorded backpressure surface. Both status
 	// paths answer the same numbers for the same ledger.

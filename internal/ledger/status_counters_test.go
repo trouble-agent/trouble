@@ -110,3 +110,86 @@ func TestReadStatusCountersAreZeroOnAnEmptyLedger(t *testing.T) {
 		t.Fatalf("status counters = (%d,%d) on a ledger with no rung entry, want (0,0)", st.PlayRuns, st.AgentRuns)
 	}
 }
+
+// TestReadStatusCountsPlayExecutionsAndTypedEscalations pins the §3.10d
+// derivation (TRBL-134-R3): a play_run RECORD is one real execution — a rung
+// ENTRY on its own (payload.rung_entry) is never one — the completed subset is
+// the outcome set (applied / check_only), and escalations count incident
+// transitions that landed pending_human:true while a REFUSED transition (one
+// that names the same `to` state) never counts.
+func TestReadStatusCountsPlayExecutionsAndTypedEscalations(t *testing.T) {
+	clk := newFakeClock(testNow())
+	o := baseTestOptions(t, clk)
+	l, err := Open(context.Background(), o)
+	if err != nil {
+		t.Fatalf("Open: %v", err)
+	}
+	root := o.Root
+
+	appendRecord := func(kind types.RecordKind, sig string, payload map[string]any) {
+		t.Helper()
+		if _, aerr := l.Append(context.Background(), types.RecordDraft{
+			Kind:    kind,
+			Sig:     sig,
+			Inc:     "inc_" + sig,
+			Origin:  types.Origin{HostID: "7f3a91c2d4e5b607", Source: "troubled"},
+			Actor:   testActor(),
+			Payload: payload,
+		}); aerr != nil {
+			t.Fatalf("Append(%s): %v", kind, aerr)
+		}
+	}
+
+	// One rung ENTRY (play) and zero executions so far.
+	appendRecord(types.KIncident, "psi:sha256v1:exec00000000000001", map[string]any{
+		"transition": "T03", "rung": "play", "rung_entry": "play", "play_runs": 0,
+	})
+	// Four real runs: two completed (check_only), one failed, one whose
+	// outcome field was lost and must read unknown — never completed.
+	playRun := func(sig, outcome string, payload map[string]any) {
+		if payload == nil {
+			payload = map[string]any{}
+		}
+		if outcome != "" {
+			payload["outcome"] = outcome
+		}
+		appendRecord(types.KPlayRun, sig, payload)
+	}
+	playRun("psi:sha256v1:exec00000000000002", "check_only", map[string]any{"play": "default", "play_version": 1, "mode": "check"})
+	playRun("psi:sha256v1:exec00000000000003", types.OutcomeFailed, nil)
+	playRun("psi:sha256v1:exec00000000000004", "", nil)
+	playRun("psi:sha256v1:exec00000000000005", "applied", nil)
+
+	// Two typed terminal escalations…
+	appendRecord(types.KIncident, "psi:sha256v1:exec00000000000006", map[string]any{
+		"transition": "T18", "from": "play:failed", "to": "escalated", "pending_human": true,
+	})
+	appendRecord(types.KIncident, "psi:sha256v1:exec00000000000007", map[string]any{
+		"transition": "T30", "from": "agent:running", "to": "escalated", "pending_human": true, "reason": "policy_refused",
+	})
+	// …a transition that names the same state but was REFUSED (never counts)…
+	appendRecord(types.KIncident, "psi:sha256v1:exec00000000000008", map[string]any{
+		"transition": "T18", "to": "escalated", "refused": true,
+	})
+	// …and one plain rung transition without pending_human.
+	appendRecord(types.KIncident, "psi:sha256v1:exec00000000000009", map[string]any{
+		"transition": "T38", "from": "verifying", "to": "resolved", "state": "resolved",
+	})
+
+	st, err := ReadStatus(root)
+	if err != nil {
+		t.Fatalf("ReadStatus: %v", err)
+	}
+	if st.PlayRuns != 1 {
+		t.Errorf("status.play_runs = %d, want 1 (the rung ENTRY — a T03, not a play_run record)", st.PlayRuns)
+	}
+	if st.PlayExecutions != 4 {
+		t.Errorf("status.play_executions = %d, want 4 (the real play_run records)", st.PlayExecutions)
+	}
+	if st.PlayExecutionsCompleted != 2 {
+		t.Errorf("status.play_executions_completed = %d, want 2 (check_only + applied)", st.PlayExecutionsCompleted)
+	}
+	if st.Escalations != 2 {
+		t.Errorf("status.escalations = %d, want 2 (pending_human:true on ACCEPTED transitions only)", st.Escalations)
+	}
+}

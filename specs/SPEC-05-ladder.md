@@ -1058,7 +1058,8 @@ never drafted and the remediation half of the product was inert end to end.
 
 The driver is the missing production caller. `Ladder.Drive(ctx)` walks the open incidents that are in
 `recorded`, and `Ladder.DriveOne(ctx, inc)` advances one of them to the FIRST rung its ceiling admits,
-in ladder order play → research → agent. Both are table-driven, not hand-rolled:
+in ladder order play → research → agent (the walk then continues through the rung's own rows, §4.4b).
+Both are table-driven, not hand-rolled:
 
 | Driver step | Table row it calls | Target |
 |---|---|---|
@@ -1096,7 +1097,49 @@ Rules:
 `Ladder.DriveStats()` exposes the process-local seam counters (`ResumeCalls`, `DriveCalls`,
 `Advanced`) so a boot test can prove the boot leg ran without waiting for a tick. It is a trace of
 this process, never a health surface: the authoritative answer to "how much remediation happened" is
-the ledger's `play_runs` / `agent_runs` fold (SPEC-01 §3.10a).
+the ledger's `play_runs` / `agent_runs` fold (SPEC-01 §3.10a) and its §3.10d execution counters.
+
+### 4.4b The terminal walk — an unattended incident reaches a run, a next rung, or the operator (amendment TRBL-134-R3)
+
+Rule 1 above made `Ladder.DriveOne` advance an incident to the FIRST rung its ceiling admits — and stop
+there. The dead-end the stop left behind (TRBL-134): `play:drafted` with no runnable task, `play:failed`
+and `research:skipped` are legal states, so a paused driver rested in them forever. Nothing executed a
+remedy and nothing escalated, yet every such incident LOOKED handled: rung entries existed, no operator
+was notified. R3 amends the driver: one `DriveOne` pass now walks the incident as far as the §3.2 table
+lets it go (bounded by an internal step fence, a runaway guard — not policy), within one
+`ladder.drive_interval` tick of the admission.
+
+| From | Driver rows (table order) | Outcome |
+|---|---|---|
+| `play:drafted` | `T08` when a play and runner exist (candidate), then `T09` | `T08` enters the run-started checkpoint (`play:check_only`); `T09` fails the rung closed (`play:failed`, `reason:no_runnable_task`) |
+| `play:failed` | `T13` (transient failure, runs left), else `T14` (research driver wired) / `T15` (no driver), `T18` at a `play` ceiling | retry (`play:drafted`), rung advance (`research:requested` / `research:skipped`), or the typed terminal escalation (`escalated`, `pending_human: true`) |
+| `research:skipped` | `T25` when the agent rung is reachable (port, lease, budget, strikes), else `T26` | `agent:running`, or the typed terminal escalation at a `research` ceiling / exhausted agent budget (`pending_human: true`) |
+
+Rules:
+
+1. **T08 and T09 are complements, and the drafted rung is never a resting place.** `T08`'s guard refuses
+   a play that declares `check_mode=false` under the current gate (`TROUBLE-LADDER-011`); exactly that
+   class is `T09`'s accept set ("no runnable task under the current gate", §3.2). A play that exists but
+   cannot run therefore exits through `T09`, and a missing play never reaches `T08` (which would claim a
+   run started without one). A driver that offers only `T08` strands the incident at `play:drafted`.
+2. **A refusal never stops the walk.** The guard's refusal is recorded by the ladder's one refusal path
+   (`refused: true`, the code, the reason); the next candidate row in table order is the table's own
+   answer. Only two codes hold the whole incident — `TROUBLE-LADDER-010` (kill-switch) and
+   `TROUBLE-LADDER-014` (open scope breaker) — and a store-level ledger failure aborts the walk with a
+   reported error rather than walking on a broken ledger (`DriveReport.Failed`).
+3. **The walk ends where the table's rows end.** `play:check_only`, `play:applied`, `research:requested`
+   and `agent:running` have no driver row: continuing progress belongs to the run's own checkpoints
+   (`T10`/`T11`, the research driver's return rows), the sensors' verify evidence (`T38`–`T41`) and the
+   human edges (`T49`/`T50`) — never to the cadence loop. A terminal state is never re-entered.
+4. **The operator-resolution path is the escalation itself.** `T18`/`T26` records carry
+   `pending_human: true`; they are visible to an operator as `escalations` on `trouble ledger status`
+   (SPEC-01 §3.10d) in one drive interval, and a refused stage entry stays in `ResumePending`'s set for
+   re-evaluation after a freeze (§4.4a rule 5). A transition that names `escalated` as its `to` state
+   but was REFUSED (`refused: true`) is recorded as a refusal and never counts as an escalation.
+5. **The walk fabricates nothing.** No `agent_run` record is written without an actual agent stage run,
+   no play_run without an actual `PlayRunner` run, and an incident whose every candidate row refused
+   keeps its state byte-identical (INV-6). The §3.10a/§3.10d counters are the ledger-level proof that
+   entries and executions never diverge silently.
 
 ## 5. Errors
 

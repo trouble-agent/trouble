@@ -189,9 +189,28 @@ func TestProductionDriverAdvancesASentinelIncidentToThePlayRung(t *testing.T) {
 	if ierr != nil {
 		t.Fatalf("Incident: %v", ierr)
 	}
-	if got.State != types.StPlayDrafted || got.Rung != types.RungPlay {
+	// Play:drafted is a waypoint now (TRBL-134-R3, SPEC-05 §4.4b): the same
+	// Drive pass walks the drafted rung through the run_started_check checkpoint.
+	if got.State != types.StPlayCheck || got.Rung != types.RungPlay {
 		t.Fatalf("state/rung = %q/%q, want %q/%q", string(got.State), string(got.Rung),
-			string(types.StPlayDrafted), string(types.RungPlay))
+			string(types.StPlayCheck), string(types.RungPlay))
+	}
+	// The walk must leave ledger proof that a REAL run happened: one play_run
+	// record with a non-empty play_version and outcome.
+	var run types.Record
+	if err := h.d.Ledger.Query().ScanFrom(1, func(r types.Record) bool {
+		if r.Kind == types.KPlayRun && r.Inc == incID {
+			run = r
+		}
+		return true
+	}); err != nil {
+		t.Fatalf("play_run scan: %v", err)
+	}
+	if run.RecID == "" {
+		t.Fatal("no play_run record for the incident: the checkpoint ran no real run")
+	}
+	if v, ok := run.Payload["play_version"].(float64); !ok || v <= 0 {
+		t.Errorf("play_run payload.play_version = %v, want a positive version", run.Payload["play_version"])
 	}
 }
 
@@ -249,7 +268,10 @@ func TestTheCadenceLoopAdvancesWithoutAnExplicitDrive(t *testing.T) {
 		if ierr != nil {
 			t.Fatalf("Incident: %v", ierr)
 		}
-		if got.State == types.StPlayDrafted && got.Rung == types.RungPlay {
+		// Play:drafted is a waypoint of the walk now (TRBL-134-R3): with a play
+		// installed the cadence may fly past it in one pass, so the rung is
+		// proven by the run-started checkpoint the walk ends on.
+		if got.State == types.StPlayCheck && got.Rung == types.RungPlay {
 			return
 		}
 		if time.Now().After(deadline) {

@@ -175,6 +175,14 @@ var legal = []edge{
 			if st.NoRunnable || st.Play == nil || l.deps.Registry == nil {
 				return nil
 			}
+			// The §3.2 guard's other half: a mutating play whose module declares
+			// check_mode=false has no runnable task under the current gate. T08
+			// refuses exactly this class (TROUBLE-LADDER-011), so T09 must accept
+			// it — the two edges are complements, and a driver that offers both
+			// can never strand the incident in play:drafted (TRBL-134-R3).
+			if st.Play != nil && !st.Play.CheckMode && st.Ceiling != types.RungPlay {
+				return nil
+			}
 			return newErr(types.CodeLadder011, reasonNoCheckMode, "no runnable task under the current gate")
 		},
 		Apply: func(l *Ladder, st *incState, tr Transition) *Error { return nil },

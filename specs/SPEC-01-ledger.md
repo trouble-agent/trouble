@@ -864,6 +864,9 @@ type LedgerStatus struct {
     DiskBudgetBytes   int64     `json:"disk_budget_bytes"`
     PlayRuns          int64     `json:"play_runs"`   // §3.10a: rung entries recorded
     AgentRuns         int64     `json:"agent_runs"`  // §3.10a: rung entries recorded
+    PlayExecutions          int64 `json:"play_executions"`           // §3.10d: real PlayRunner runs recorded
+    PlayExecutionsCompleted int64 `json:"play_executions_completed"` // §3.10d: runs whose outcome was a completion
+    Escalations             int64 `json:"escalations"`               // §3.10d: typed terminal escalations recorded
     Index             IndexStats `json:"index"`
 }
 
@@ -1051,6 +1054,29 @@ reports `measured: false` and `unmeasured_reason: "read_only_path_did_not_build_
 `incidents` from JSON rather than publishing an unmeasured zero. The writer's measured index reports its
 actual count, including zero. Counting T01 records alone is not equivalent to the writer's distinct,
 bounded incident projection; the text status likewise identifies the index as unmeasured.
+
+### 3.10d Execution counters — play executions and typed terminal escalations (amendment TRBL-134-R3)
+
+The §3.10a counters say the ladder ENTERED a rung; they cannot say whether anything actually ran. The
+defect they masked (TRBL-134): an incident could sit at `play:drafted` or `play:failed` forever —
+rung entries recorded, zero remedies executed, no operator notified. Three counters disambiguate:
+
+| Field | JSON | Derived from |
+|---|---|---|
+| `PlayExecutions` | `play_executions` | the number of `play_run` records in the day's partitions |
+| `PlayExecutionsCompleted` | `play_executions_completed` | the subset whose payload outcome is a non-failure completion (`applied` / `check_only`; `failed`, `rolled_back`, `parked` and an absent outcome never complete) |
+| `Escalations` | `escalations` | the number of incident transitions whose payload carries `pending_human: true` and does not carry `refused: true` |
+
+The same three derivation properties §3.10a states hold (read-only, durable, attributed not inferred),
+and one is added for executions: a rung ENTRY is a transition record; a play_run RECORD is written by
+the registry's own append path (SPEC-06 §3.5), so `play_executions` counts runs the ledger PROVES ran.
+A `play_runs` entry count that sits far above `play_executions` is the dead-end signature this counter
+exists to name. Escalations are the typed terminal escalations of SPEC-05 §3.2 (T18/T26 and the other
+`pending_human: true` rows): the operator's answer to "did the ladder hand this to a human, or park it
+quietly?" — with `refused: true` excluded, because a refusal that names `escalated` as its `to` state
+recorded that the escalation did NOT happen. All three are appended beside the §3.10a counters, are
+absent-never-zero per §3.10b (0 on a clean ledger is a measurement of nothing-happened), and `--json`
+stays additive.
 
 ## 4. Wiring
 

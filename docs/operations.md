@@ -34,6 +34,10 @@ their place. The numbers a file walk can derive — `records`, `stall_s`, `gap_r
 same ledger. A `0` therefore always means a measurement that happened. To read the writer-seat counters
 live, ask the process that holds the writer seat — they exist only in its memory and no file records them,
 so neither `ledger status` nor a file walk can ever report a number that would survive the daemon.
+The execution counters (`play_executions`, `play_executions_completed`, `escalations`; SPEC-01 §3.10d)
+are the same class of file-walk fact for the rung entries: a `play_runs` entry count that sits far above
+`play_executions` is the dead-end signature, and `escalations` names where the ladder handed an incident
+to a human.
 
 `trouble ledger verify --json` always returns `seq_holes`, `files` and `errors` as arrays: `[]` means the
 walk found nothing, and a clean ledger can never be confused with one whose holes were not computed

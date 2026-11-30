@@ -241,7 +241,7 @@ func ReadStatus(root string) (types.LedgerStatus, error) {
 				agentRuns++
 			}
 			switch {
-			case rec.Kind == string(types.KPlayRun):
+			case rec.Kind == types.KPlayRun:
 				// SPEC-01 §3.10d (TRBL-134-R3): one record per real run; the
 				// completed subset is the outcome set below.
 				playExecutions++
@@ -547,4 +547,44 @@ func ReadVerify(root string, day string) (VerifyReport, error) {
 
 	rep.normalize()
 	return rep, nil
+}
+
+// --- SPEC-01 §3.10d execution counters (TRBL-134-R3) -------------------------
+//
+// The helpers below fold the two record families the execution counters read.
+// They are deliberately ignorant of the ladder's tables: a status walk answers
+// what the LEDGER holds — a play_run record is one real PlayRunner run, an
+// incident transition carrying pending_human:true is one typed escalation — and
+// never what the tables would have done.
+
+// outcomeString reads a play_run record's outcome field. A record that lost the
+// field answers "", which playRunCompleted treats as not-completed: an unknown
+// outcome is never promoted to a completion.
+func outcomeString(p map[string]any) string {
+	s, _ := p["outcome"].(string)
+	return s
+}
+
+// playRunCompleted reports whether a play_run outcome is a non-failure
+// completion (SPEC-06 §3.5: `applied` and `check_only`; `failed`, `rolled_back`
+// and `parked` are executions that did not complete the remedy).
+func playRunCompleted(outcome string) bool {
+	switch outcome {
+	case types.OutcomeApplied, types.OutcomeCheckOnly:
+		return true
+	}
+	return false
+}
+
+// typedEscalation reports whether an incident record is a typed terminal
+// escalation: a transition that landed pending_human:true (SPEC-05 §3.2:
+// T18/T26 and the other escalation rows). A refusal record also names a `to`
+// state, so `refused` is excluded explicitly — a refused T18 is not an
+// escalation the ladder handed to a human.
+func typedEscalation(p map[string]any) bool {
+	if refused, _ := p["refused"].(bool); refused {
+		return false
+	}
+	terminal, _ := p["pending_human"].(bool)
+	return terminal
 }

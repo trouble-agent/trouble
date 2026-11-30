@@ -50,8 +50,10 @@ func TestDriveAdvancesRecordedIncidentToThePlayRung(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Incident: %v", err)
 	}
-	if got.State != types.StPlayDrafted {
-		t.Fatalf("state = %q, want %q: the driver did not move the rung", string(got.State), string(types.StPlayDrafted))
+	// Play:drafted is a waypoint now (TRBL-134-R3): the walk continues through
+	// the run-started checkpoint in the same pass.
+	if got.State != types.StPlayCheck {
+		t.Fatalf("state = %q, want %q: the driver did not walk the drafted rung into the run-started checkpoint", string(got.State), string(types.StPlayCheck))
 	}
 	if got.Rung != types.RungPlay {
 		t.Fatalf("rung = %q, want %q", string(got.Rung), string(types.RungPlay))
@@ -76,17 +78,21 @@ func TestDriveAdvancesRecordedIncidentToThePlayRung(t *testing.T) {
 		t.Errorf("T03 payload.rung = %q, want %q", gotRung, string(types.RungPlay))
 	}
 
-	// The second pass collects the drafted incident and enters the existing
-	// run_started_check checkpoint; a third pass has no drafted incident left.
+	// The walk continues past the rung entry (TRBL-134-R3): the same pass enters
+	// the existing run_started_check checkpoint, and the following pass has
+	// nothing left to consider.
 	rep2, err := h.l.Drive(context.Background())
 	if err != nil {
 		t.Fatalf("second Drive: %v", err)
 	}
-	if len(rep2.Advanced) != 1 || rep2.Advanced[0] != res.Inc {
-		t.Errorf("the second pass advanced %v, want [%s]", rep2.Advanced, res.Inc)
+	if rep2.Considered != 0 || len(rep2.Advanced) != 0 {
+		t.Errorf("second pass = considered %d advanced %v, want the finished walk left alone", rep2.Considered, rep2.Advanced)
 	}
-	if rep3, err := h.l.Drive(context.Background()); err != nil || len(rep3.Advanced) != 0 {
-		t.Errorf("third Drive = %v, %v; want no advance", rep3.Advanced, err)
+	if rec := incidentRecord(t, h, res.Inc, "T08"); rec.Payload["transition"] != "T08" {
+		t.Errorf("no T08 (run_started_check) record: the drafted play never reached the run-started checkpoint")
+	}
+	if runs, _, _, _ := h.play.counts(); runs != 1 {
+		t.Errorf("play runs = %d, want 1 real run", runs)
 	}
 }
 
@@ -118,45 +124,40 @@ func TestDriveNeverMovesAnAuditOnlyIncident(t *testing.T) {
 	}
 }
 
-// TestDriveWithNoPlayAndNoPortsDegradesInsteadOfPanicking is the nil-safety row:
-// no PlayFor, no Research and no Agent, and the incident still leaves `recorded`
-// through T03 (which resolves the play opportunistically); the drafted rung
-// simply carries no play and the next pass drives nothing.
+// TestDriveWithNoPlayAndNoPortsDegradesInsteadOfPanicking is the nil-safety row
+// AND the terminal walk (TRBL-134-R3): no PlayFor, no Research and no Agent, and
+// the incident still leaves `recorded` through T03, fails closed through T09
+// (no runnable task), and ends the SAME pass in the typed terminal escalation
+// T18 at the play ceiling — play:failed is a waypoint, never a resting place.
 func TestDriveWithNoPlayAndNoPortsDegradesInsteadOfPanicking(t *testing.T) {
 	h := newHarness(t, harnessOpts{
 		rules: map[string]types.Rule{"dbus_unit_failed": {Name: "dbus_unit_failed", EntryRung: types.RungPlay}},
 	})
 	res := h.admit(t, driveObservation())
 
-	rep, err := h.l.Drive(context.Background())
-	if err != nil {
+	if _, err := h.l.Drive(context.Background()); err != nil {
 		t.Fatalf("Drive: %v", err)
-	}
-	if len(rep.Advanced) != 1 {
-		t.Fatalf("Drive advanced %v, want the incident to enter the play rung", rep.Advanced)
 	}
 	got, err := h.l.Incident(context.Background(), res.Inc)
 	if err != nil {
 		t.Fatalf("Incident: %v", err)
 	}
-	if got.State != types.StPlayDrafted {
-		t.Fatalf("state = %q, want %q", string(got.State), string(types.StPlayDrafted))
+	if got.State != types.StEscalated {
+		t.Fatalf("state = %q, want %q: the walk must terminate in the T18 escalation, not rest at play:failed", string(got.State), string(types.StEscalated))
 	}
-	if rep2, err2 := h.l.Drive(context.Background()); err2 != nil || len(rep2.Advanced) != 1 {
-		t.Fatalf("second Drive = %v, %v; want the drafted incident to fail closed", rep2.Advanced, err2)
+	if rec := incidentRecord(t, h, res.Inc, "T18"); rec.Payload["pending_human"] != true {
+		t.Fatalf("T18 pending_human = %v, want true", rec.Payload["pending_human"])
 	}
-	got, err = h.l.Incident(context.Background(), res.Inc)
-	if err != nil {
-		t.Fatalf("Incident after no-runnable pass: %v", err)
-	}
-	if got.State != types.StPlayFailed {
-		t.Fatalf("state after no-runnable pass = %q, want %q", string(got.State), string(types.StPlayFailed))
+	if len(h.agentRunRecords()) != 0 {
+		t.Fatal("no-runnable path reported an agent run")
 	}
 }
 
 // TestDriveFollowsLadderOrderAndTheCeiling pins the order: with a research
 // ceiling the PLAY rung is still attempted first (ladder order), and the
-// research rung is only reached when the play rung cannot apply.
+// research rung is only reached when the play rung cannot apply. The walk's
+// own evidence proves the order: the T03 play draft lands in the ledger BEFORE
+// the research advance, with the T09 fail-closed between them.
 func TestDriveFollowsLadderOrderAndTheCeiling(t *testing.T) {
 	h := newHarness(t, harnessOpts{
 		research: true,
@@ -173,8 +174,35 @@ func TestDriveFollowsLadderOrderAndTheCeiling(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Incident: %v", err)
 	}
-	if got.State != types.StPlayDrafted || got.Rung != types.RungPlay {
-		t.Fatalf("state/rung = %q/%q, want the play rung first", string(got.State), string(got.Rung))
+	if got.State != types.StResRequested || got.Rung != types.RungResearch {
+		t.Fatalf("state/rung = %q/%q, want the play rung attempted first, then the research advance", string(got.State), string(got.Rung))
+	}
+	var t03, t14 int // first index of each transition in the ledger's order
+	t03, t14 = -1, -1
+	recs := h.ledger.byKind(types.KIncident)
+	for i, rec := range recs {
+		if rec.Inc != res.Inc {
+			continue
+		}
+		switch rec.Payload["transition"] {
+		case "T03":
+			if t03 < 0 {
+				t03 = i
+			}
+		case "T14":
+			if t14 < 0 {
+				t14 = i
+			}
+		}
+	}
+	if t03 < 0 || t14 < 0 {
+		t.Fatalf("the walk left %s without its T03/T14 evidence (t03=%d t14=%d)", res.Inc, t03, t14)
+	}
+	if t03 > t14 {
+		t.Errorf("T03 (at %d) did not precede T14 (at %d): the play rung was not attempted first", t03, t14)
+	}
+	if rec := incidentRecord(t, h, res.Inc, "T09"); rec.Payload["reason"] != reasonNoRunnableTask {
+		t.Errorf("the play rung was attempted with no runnable task; T09 = reason %v", rec.Payload["reason"])
 	}
 }
 

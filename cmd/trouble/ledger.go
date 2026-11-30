@@ -228,6 +228,11 @@ func printLedgerStatus(st types.LedgerStatus) {
 	// SPEC-01 §3.10a: the ladder's ledger-derived rung counters, so an operator
 	// can tell remediation from detection without opening the ledger.
 	fmt.Printf("runs:   play_runs=%d agent_runs=%d (rung entries in the day's records)\n", st.PlayRuns, st.AgentRuns)
+	// SPEC-01 §3.10d (TRBL-134-R3): the execution counters disambiguate the rung
+	// entries from the runs that actually happened and the typed terminal
+	// escalations that handed the rest to a human.
+	fmt.Printf("exec:   play_executions=%d completed=%d escalations=%d (real runs and typed terminal escalations)\n",
+		st.PlayExecutions, st.PlayExecutionsCompleted, st.Escalations)
 }
 
 // The three helpers below render a measurement the status path took, or

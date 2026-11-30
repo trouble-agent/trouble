@@ -282,18 +282,23 @@ func (l *Ladder) driveRows(f driveFacts) []edge {
 		}
 		return out
 	case types.StPlayDrafted:
-		// T08 is the checkpoint for a drafted play. A missing play or runner has
-		// no runnable task, so use T09 rather than claiming that a run started.
+		// T08 is the checkpoint for a drafted play; T09 is the table's own
+		// answer when there is no runnable task. They are CANDIDATES, not a
+		// choice the driver makes on the table's behalf: a play that exists
+		// but declares check_mode=false is refused by T08's guard and must
+		// still reach T09, or the incident would rest in play:drafted forever
+		// (TRBL-134). A missing play or runner is never offered T08, because
+		// that would claim a run started without one.
+		var out []edge
 		if f.hasPlay {
 			if row, ok := driveRow("T08", types.StPlayCheck); ok {
-				return []edge{row}
+				out = append(out, row)
 			}
-			return nil
 		}
 		if row, ok := driveRow("T09", types.StPlayFailed); ok {
-			return []edge{row}
+			out = append(out, row)
 		}
-		return nil
+		return out
 	case types.StPlayFailed:
 		var out []edge
 		// T13 retries only the failure class the table's guard names: a transient

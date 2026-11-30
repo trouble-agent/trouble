@@ -186,9 +186,27 @@ func probePolkitAuthority(ctx context.Context, address, unit, verb string) (bool
 	return authorized, nil
 }
 
+// dialBus opens a D-Bus connection for the polkit probe, authenticated and
+// Hello'd exactly like serviceDialAddress: a message bus (private socket or the
+// system bus) answers NOTHING until the AUTH exchange and the org.freedesktop.DBus.Hello
+// round-trip have run, and a call sent before them hangs to the caller's
+// deadline — which is how a probe could silently report "context deadline
+// exceeded" against a live authority.
 func dialBus(address string) (*dbus.Conn, error) {
 	if address != "" {
-		return dbus.Dial(address)
+		conn, err := dbus.Dial(address)
+		if err != nil {
+			return nil, err
+		}
+		if err := conn.Auth(nil); err != nil {
+			_ = conn.Close()
+			return nil, err
+		}
+		if err := conn.Hello(); err != nil {
+			_ = conn.Close()
+			return nil, err
+		}
+		return conn, nil
 	}
 	return dbus.SystemBus()
 }

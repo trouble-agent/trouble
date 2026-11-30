@@ -1,0 +1,50 @@
+# trouble plays catalog — config_drift_restore@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the config-drift rule (`worker_config_drift_high`) — a monitored key
+# of the worker's runtime configuration has drifted from its approved value.
+# The play restores the drifted keys with convergent span-edits and re-reads
+# them: a second run (same or fresh incident) finds every key already at its
+# approved value and settles — config_drift is the textbook convergent remedy.
+#
+# Check: file.read (pure read of the current document), config.set dry-runs
+# each restore (an already-restored key is Diff{Empty}). Apply: the two
+# convergent writes. Verify: config.get re-reads the restored port.
+schema_version = 1
+name          = "config_drift_restore"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "config.drift"
+verify_probe  = "config.get path=/etc/payment-worker/worker.toml key=server_port"
+
+[[task]]
+name     = "read-current"
+tool     = "file.read"
+args     = { path = "/etc/payment-worker/worker.toml", max_bytes = 65536 }
+register = "current"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "restore-port"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/worker.toml", key = "server_port", value = 8080 }
+register = "port"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "restore-tls"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/worker.toml", key = "tls_required", value = true }
+register = "tls"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "confirm"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/worker.toml", key = "server_port" }
+register = "confirmed"
+retries  = 0
+on_fail  = "abort"

@@ -1,0 +1,61 @@
+# trouble plays catalog — memory_pressure_admission@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the PSI memory rule (`self_memory_pressure`) — the worker's own
+# memory pressure breached the rule floor. The play caps the worker's
+# concurrency (the admitted pressure source) and restarts it — but ONLY when
+# the pre-change read still carries the loose cap (`cap.value == 16`): the
+# restart is state-guarded on the drift itself, so a re-fired rule against an
+# already-capped host restarts nothing.
+#
+# Check: proc.top (pure), config.get (pure), the cap dry-run, the restart
+# dry-run predicts its event, the confirm re-reads. Apply: one convergent
+# span-edit plus one state-guarded once-class RestartUnit. Verify: proc.top
+# again — the worker's resident set is the evidence.
+schema_version = 1
+name          = "memory_pressure_admission"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "psi.memory"
+verify_probe  = "proc.top sort=rss n=5"
+
+[[task]]
+name     = "observe"
+tool     = "proc.top"
+args     = { sort = "rss", n = 5 }
+register = "hogs"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "read-cap"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/worker.toml", key = "max_workers" }
+register = "cap"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "cap-workers"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/worker.toml", key = "max_workers", value = 4 }
+register = "capped"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "restart"
+tool     = "service.restart"
+args     = { unit = "payment-worker.service" }
+when     = 'cap.value == 16'
+register = "restarted"
+retries  = 2
+on_fail  = "abort"
+
+[[task]]
+name     = "confirm"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/worker.toml", key = "max_workers" }
+register = "confirmed"
+retries  = 0
+on_fail  = "abort"

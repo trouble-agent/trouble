@@ -28,6 +28,8 @@ type playFile struct {
 	Version       int            `toml:"version"`
 	Source        string         `toml:"source"`
 	MaxRuns       int            `toml:"max_runs"`
+	TriggerClass  string         `toml:"trigger_class"`
+	VerifyProbe   string         `toml:"verify_probe"`
 	Tasks         []playFileTask `toml:"task"`
 	Extra         map[string]any `toml:"-"`
 }
@@ -108,11 +110,17 @@ func DecodePlay(b []byte, name string, dnt *types.DoNotTouch) (types.Play, error
 	if src == "" {
 		src = "module-default"
 	}
-	out := types.Play{Name: pf.Name, Version: pf.Version, Source: src, MaxRuns: pf.MaxRuns}
+	out := types.Play{
+		Name: pf.Name, Version: pf.Version, Source: src, MaxRuns: pf.MaxRuns,
+		TriggerClass: pf.TriggerClass, VerifyProbe: pf.VerifyProbe,
+	}
 	if out.MaxRuns == 0 {
 		out.MaxRuns = 2
 	}
 	shipped := shippedByName()
+	if err := validatePlayProvenance(pf, shipped); err != nil {
+		return types.Play{}, err
+	}
 	registers := map[string]bool{}
 	checkMode := true
 	for i, t := range pf.Tasks {
@@ -191,6 +199,47 @@ func registerNames(set map[string]bool) []string {
 		out = append(out, k)
 	}
 	return out
+}
+
+// validatePlayProvenance checks the optional catalog metadata of §3.7b
+// (amendment TRBL-153). Both keys are optional — a pre-catalog play decodes
+// unchanged — but a present key must be well formed: trigger_class is one
+// signature-class token, and verify_probe's first word must name a shipped
+// module, so a probe can never point at a module the registry refuses to run.
+func validatePlayProvenance(pf playFile, shipped map[string]types.Descriptor) *Error {
+	if pf.TriggerClass != "" && !triggerClassShape(pf.TriggerClass) {
+		return newErr(types.CodeRegistry016, "load", reasonPlayInvalid,
+			"%s: trigger_class %q is not a signature-class token (want [a-z][a-z0-9_.:-]{0,127})",
+			pf.Name, pf.TriggerClass)
+	}
+	if pf.VerifyProbe != "" {
+		fields := strings.Fields(pf.VerifyProbe)
+		if _, known := shipped[fields[0]]; !known {
+			return newErr(types.CodeRegistry016, "load", reasonPlayInvalid,
+				"%s: verify_probe %q must start with a shipped module name (got %q)",
+				pf.Name, pf.VerifyProbe, fields[0])
+		}
+	}
+	return nil
+}
+
+// triggerClassShape is the signature-class token grammar of §3.7b: dotted or
+// colon-separated namespaces such as "psi.io", "systemd.unit_failed" or
+// "sentinel:psi.cpu", one token, no whitespace.
+func triggerClassShape(s string) bool {
+	if len(s) == 0 || len(s) > 128 || s[0] < 'a' || s[0] > 'z' {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c >= 'a' && c <= 'z', c >= '0' && c <= '9':
+		case c == '_', c == '.', c == ':', c == '-':
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 func isIdentifier(s string) bool {

@@ -1,0 +1,47 @@
+# trouble plays catalog — systemd_unit_failure@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the unit-failure rule (`payment_worker_unit_failed_medium`) — a
+# monitored unit entered the failed state. The shipped restart predicate is
+# §3.9's "an active unit has a running process to restart": a FAILED unit has
+# none, so this play does not restart blind — it escalates with the observation
+# and cannot silently report a remediation that never happened. The escalation
+# is guarded on the observation itself, so a re-fired rule against a unit since
+# returned to active files nothing.
+#
+# Check: service.status (pure), the issue dry-runs one EnsureBySig — but only
+# when the guard says the unit is failed (a guarded task that is skipped
+# predicts and applies nothing). Apply: one convergent filing on a genuinely
+# failed unit, otherwise nothing. Verify: service.status — active/running is
+# remediated; still failed means the escalation carries the reopen.
+schema_version = 1
+name          = "systemd_unit_failure"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "systemd.unit_failed"
+verify_probe  = "service.status unit=payment-worker.service"
+
+[[task]]
+name     = "probe-unit"
+tool     = "service.status"
+args     = { unit = "payment-worker.service" }
+register = "svc"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "escalate-failed"
+tool     = "flow.file_issue"
+args     = { sig = "systemd:unit_failed", title = "payment-worker.service entered the failed state", body = "A monitored unit reported failure. The shipped restart predicate declines a unit that is not active (SPEC-06 §3.9: a failed unit has no running process to restart), so this play escalates the observation instead of restarting blind. Re-run after the unit is repaired, or restart it from a play that guards on an active state.", labels = ["systemd"], severity = "high" }
+when     = 'svc.active_state == "failed"'
+register = "escalation"
+retries  = 1
+on_fail  = "continue"
+
+[[task]]
+name     = "confirm"
+tool     = "service.status"
+args     = { unit = "payment-worker.service" }
+register = "svc_after"
+retries  = 0
+on_fail  = "continue"

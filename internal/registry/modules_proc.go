@@ -410,7 +410,7 @@ var procTopDescriptor = types.Descriptor{
 	Mutating:    false,
 }
 
-func (m procTopModule) bind(e *moduleEnv)            { m.env = e }
+func (m *procTopModule) bind(e *moduleEnv)            { m.env = e }
 func (m procTopModule) Descriptor() types.Descriptor { return procTopDescriptor }
 
 func (m procTopModule) NormalizeArgs(args map[string]any) (map[string]any, error) {
@@ -823,7 +823,7 @@ var procConnectionsDescriptor = types.Descriptor{
 	Mutating:    false,
 }
 
-func (m procConnectionsModule) bind(e *moduleEnv)            { m.env = e }
+func (m *procConnectionsModule) bind(e *moduleEnv)            { m.env = e }
 func (m procConnectionsModule) Descriptor() types.Descriptor { return procConnectionsDescriptor }
 
 func (m procConnectionsModule) NormalizeArgs(args map[string]any) (map[string]any, error) {

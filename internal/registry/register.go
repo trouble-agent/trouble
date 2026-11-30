@@ -10,13 +10,18 @@ const CapabilityProbeModule = "registry.capability-probe"
 
 // shippedModules is the ONLY registration site for the v0.1 module set
 // (SPEC-06 §3.8). A tool outside this table cannot be named at all.
+//
+// The modules are stored by POINTER: a bind method takes *moduleEnv and
+// mutates m.env, and a value receiver would assign it to a copy that register.go
+// never sees. NewWith binds the set it was handed before registering, so the
+// STORED module carries the resolved config and the wired deps.
 func shippedModules() []types.Module {
 	return []types.Module{
-		configGetModule{}, configSetModule{}, configListModule{},
-		serviceStatusModule{}, serviceReloadModule{}, serviceRestartModule{},
-		fileReadModule{}, filePatchModule{},
-		procTopModule{}, procConnectionsModule{},
-		flowFileIssueModule{}, flowCreateTaskModule{}, flowCommentModule{},
+		&configGetModule{}, &configSetModule{}, &configListModule{},
+		&serviceStatusModule{}, &serviceReloadModule{}, &serviceRestartModule{},
+		&fileReadModule{}, &filePatchModule{},
+		&procTopModule{}, &procConnectionsModule{},
+		&flowFileIssueModule{}, &flowCreateTaskModule{}, &flowCommentModule{},
 	}
 }
 

@@ -1,0 +1,68 @@
+# trouble plays catalog — connectivity_loss@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the connectivity rule (`connectivity_loss_high`) — the host has no
+# usable TCP connections. The play restarts the network-facing unit exactly
+# once per admission: the one-shot marker (`restart_marker` absent) means a
+# re-fired rule cannot restart a host already restarted. The marker is
+# deliberately conservative — an operator clears `restart_marker` from the
+# maintenance file to re-arm the play for a genuinely new outage. There is no
+# shipped module that can raise an interface or repair a route, so anything the
+# restart does not fix is the escalation path's job and is documented, not
+# pretended.
+#
+# The marker file must stay a FLAT TOML document (no tables): the play inserts
+# a root key with create=true, and a table after the first `[section]` would
+# swallow the key.
+#
+# Check: config.get (pure), proc.connections (pure), the restart dry-run
+# predicts its event, the marker insert dry-runs. Apply: one state-guarded
+# once-class RestartUnit plus one convergent marker write. Verify:
+# proc.connections again — a non-empty connection table is remediated.
+schema_version = 1
+name          = "connectivity_loss"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "net.connection_loss"
+verify_probe  = "proc.connections proto=tcp limit=100"
+
+[[task]]
+name     = "read-marker"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/maintenance.toml", key = "restart_marker", default = "" }
+register = "marker"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "observe"
+tool     = "proc.connections"
+args     = { proto = "tcp", limit = 100 }
+register = "conns"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "restart"
+tool     = "service.restart"
+args     = { unit = "payment-worker.service" }
+when     = 'marker.present == false'
+register = "restarted"
+retries  = 2
+on_fail  = "continue"
+
+[[task]]
+name     = "write-marker"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/maintenance.toml", key = "restart_marker", value = "connectivity_loss@1", create = true }
+register = "marker_written"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "confirm"
+tool     = "proc.connections"
+args     = { proto = "tcp", limit = 100 }
+register = "conns_after"
+retries  = 0
+on_fail  = "continue"

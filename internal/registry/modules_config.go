@@ -62,7 +62,7 @@ var configGetDescriptor = types.Descriptor{
 	Mutating:    false,
 }
 
-func (m configGetModule) bind(e *moduleEnv)            { m.env = e }
+func (m *configGetModule) bind(e *moduleEnv)            { m.env = e }
 func (m configGetModule) Descriptor() types.Descriptor { return configGetDescriptor }
 
 func (m configGetModule) NormalizeArgs(args map[string]any) (map[string]any, error) {
@@ -122,7 +122,7 @@ var configSetDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m configSetModule) bind(e *moduleEnv)            { m.env = e }
+func (m *configSetModule) bind(e *moduleEnv)            { m.env = e }
 func (m configSetModule) Descriptor() types.Descriptor { return configSetDescriptor }
 func (m configSetModule) RollbackInvertible() bool     { return true }
 
@@ -231,7 +231,7 @@ var configListDescriptor = types.Descriptor{
 	Mutating:    false,
 }
 
-func (m configListModule) bind(e *moduleEnv)            { m.env = e }
+func (m *configListModule) bind(e *moduleEnv)            { m.env = e }
 func (m configListModule) Descriptor() types.Descriptor { return configListDescriptor }
 
 func (m configListModule) NormalizeArgs(args map[string]any) (map[string]any, error) {

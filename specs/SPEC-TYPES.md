@@ -551,7 +551,9 @@ type Play struct {
     Tasks      []PlayTask `json:"tasks"`
     CheckMode  bool       `json:"check_mode"`   // derived: true when every task's tool has CheckMode
     MaxRuns    int        `json:"max_runs"`
-    Source     string     `json:"source"`       // "module-default" | "skill:<sk_id>" | "agent-draft"
+    Source     string     `json:"source"`       // "module-default" | "skill:<sk_id>" | "agent-draft" | "catalog"
+    TriggerClass string   `json:"trigger_class,omitempty"`  // catalog provenance: the signature class (SPEC-06 §3.7b, TRBL-153)
+    VerifyProbe  string   `json:"verify_probe,omitempty"`   // catalog provenance: "<shipped module> <key>=<value> ..."
 }
 
 type DoNotTouch struct {

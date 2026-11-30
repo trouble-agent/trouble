@@ -1,0 +1,59 @@
+# trouble plays catalog — disk_full_response@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the PSI io rule (`psi_io_some_avg10_high`) — the worker's log volume
+# is the volume the fleet actually exhausts, so the play tightens worker logging
+# (level warn, retention 3 days) and files one high-severity issue for the
+# human who must free headroom. The play never deletes anything: there is no
+# shipped module that can, and that is the honest floor (SPEC-06 §3.10).
+#
+# Check: proc.top (pure read), config.set dry-runs (or reports already-set),
+# flow.file_issue dry-runs one EnsureBySig (folds recurrences, never a second
+# issue). Apply: the two config keys are span-edited (convergent), the issue is
+# filed once (convergent). Verify: re-read log_level — `warn` is remediated.
+schema_version = 1
+name          = "disk_full_response"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "psi.io"
+verify_probe  = "config.get path=/etc/payment-worker/worker.toml key=log_level"
+
+[[task]]
+name     = "observe-io"
+tool     = "proc.top"
+args     = { sort = "io", n = 5 }
+register = "io_hogs"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "quiet-logs"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/worker.toml", key = "log_level", value = "warn" }
+register = "quiet"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "shrink-retention"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/worker.toml", key = "log_retention_days", value = 3 }
+register = "retention"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "escalate"
+tool     = "flow.file_issue"
+args     = { sig = "psi:io", title = "Disk pressure: worker log volume tightened", body = "PSI io pressure breached the rule floor. The play tightened worker logging (log_level=warn, log_retention_days=3); verify headroom frees before reopening the incident.", labels = ["disk", "io"], severity = "high" }
+register = "escalation"
+retries  = 1
+on_fail  = "continue"
+
+[[task]]
+name     = "confirm"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/worker.toml", key = "log_level" }
+register = "confirmed"
+retries  = 0
+on_fail  = "abort"

@@ -153,8 +153,16 @@ func NewWith(deps RegistryDeps, mods []types.Module) (*Registry, error) {
 		// stands and the refusal is recorded (SPEC-06 §3.6 rule 2, §6.6).
 		r.warned = append(r.warned, *warn)
 	}
+	env := &moduleEnv{cfg: cfg, deps: deps, reg: r}
 	for _, m := range mods {
-		if err := r.Register(m); err != nil {
+		// The env binding happens BEFORE registration so the bound copy is
+		// what the registry stores (every bind method has a value receiver;
+		// register.go's bindEnv mutates the slice elements it is handed).
+		// Until this call existed, service.* modules dialled systemd discovery
+		// regardless of deps.DbusAddress and the modules ran on §4.3 defaults
+		// instead of the resolved config — the gap environment()'s fallback
+		// documents.
+		if err := r.Register(bindEnv([]types.Module{m}, env)[0]); err != nil {
 			return nil, err
 		}
 	}

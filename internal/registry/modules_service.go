@@ -42,15 +42,15 @@ const (
 	scopeUser   = "user"
 )
 
-// environment returns a module's bound environment, falling back to the §4.3
-// defaults when it has none. Shared by modules_service.go and modules_proc.go.
+// environment returns a module's bound environment. Shared by
+// modules_service.go and modules_proc.go.
 //
-// The fallback exists because the env binding is not wired yet: register.go's
-// bindEnv is never called, and every bind method has a value receiver, so a bound
-// *moduleEnv cannot reach a module stored in the registry by value. Rather than
-// panicking on a nil environment, a module runs with the documented defaults
-// (registry.dbus_address="" → systemd discovery, proc.root=/proc, …). The wiring
-// gap is reported in the run report; register.go is not this task's file.
+// NewWith binds the env into the module set it registers (the call in
+// register.go's bindEnv happens before Register, so the STORED module is the
+// bound copy). The fallback covers a module that was registered directly
+// through Register without an envelope — a test double, a module never passed
+// through NewWith — and it must stay the §4.3 defaults (registry.dbus_address=
+// "" → systemd discovery, proc.root=/proc, …) rather than nil.
 func environment(e *moduleEnv) *moduleEnv {
 	if e != nil {
 		return e
@@ -477,7 +477,7 @@ var serviceStatusDescriptor = types.Descriptor{
 	Mutating:    false,
 }
 
-func (m serviceStatusModule) bind(e *moduleEnv)            { m.env = e }
+func (m *serviceStatusModule) bind(e *moduleEnv)            { m.env = e }
 func (m serviceStatusModule) Descriptor() types.Descriptor { return serviceStatusDescriptor }
 
 func (m serviceStatusModule) NormalizeArgs(args map[string]any) (map[string]any, error) {
@@ -594,7 +594,7 @@ var serviceReloadDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m serviceReloadModule) bind(e *moduleEnv)            { m.env = e }
+func (m *serviceReloadModule) bind(e *moduleEnv)            { m.env = e }
 func (m serviceReloadModule) Descriptor() types.Descriptor { return serviceReloadDescriptor }
 func (m serviceReloadModule) RollbackInvertible() bool     { return false }
 
@@ -738,7 +738,7 @@ var serviceRestartDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m serviceRestartModule) bind(e *moduleEnv)            { m.env = e }
+func (m *serviceRestartModule) bind(e *moduleEnv)            { m.env = e }
 func (m serviceRestartModule) Descriptor() types.Descriptor { return serviceRestartDescriptor }
 func (m serviceRestartModule) RollbackInvertible() bool     { return false }
 

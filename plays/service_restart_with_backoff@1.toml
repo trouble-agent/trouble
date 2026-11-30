@@ -1,0 +1,68 @@
+# trouble plays catalog — service_restart_with_backoff@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the crash-loop unit rule (`payment_worker_crash_loop_high`) — the
+# unit is active but keeps restarting itself. The shipped restart predicate is
+# §3.9's "an active unit has a running process to restart", so the play restarts
+# the ACTIVE unit with the transient backoff the task's retries give (1s, 2s),
+# and records the admission with a one-shot marker: a re-fired rule must not
+# restart a host already remediated. The marker is deliberately conservative —
+# an operator clears `restart_marker` from the maintenance file to re-arm the
+# play for a genuinely new event.
+#
+# The marker file must stay a FLAT TOML document (no tables): the play inserts a
+# root key with create=true, and a table after the first `[section]` would
+# swallow the key.
+#
+# Check: config.get (pure), service.status (pure), the restart dry-run predicts
+# the event, config.set dry-runs the marker insert. Apply: one RestartUnit (a
+# once-class event the engine replays as a no-op for the same incident) and one
+# convergent marker write. Verify: service.status again — active with a minted
+# MainPID is remediated.
+schema_version = 1
+name          = "service_restart_with_backoff"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "systemd.crash_loop"
+verify_probe  = "service.status unit=payment-worker.service"
+
+[[task]]
+name     = "read-marker"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/maintenance.toml", key = "restart_marker", default = "" }
+register = "marker"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "observe-unit"
+tool     = "service.status"
+args     = { unit = "payment-worker.service" }
+register = "svc"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "restart"
+tool     = "service.restart"
+args     = { unit = "payment-worker.service" }
+when     = 'marker.present == false'
+register = "restarted"
+retries  = 2
+on_fail  = "abort"
+
+[[task]]
+name     = "write-marker"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/maintenance.toml", key = "restart_marker", value = "service_restart_with_backoff@1", create = true }
+register = "marker_written"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "confirm"
+tool     = "service.status"
+args     = { unit = "payment-worker.service" }
+register = "svc_after"
+retries  = 0
+on_fail  = "continue"

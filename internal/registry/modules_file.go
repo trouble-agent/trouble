@@ -64,7 +64,7 @@ var fileReadDescriptor = types.Descriptor{
 	Mutating:    false,
 }
 
-func (m fileReadModule) bind(e *moduleEnv)            { m.env = e }
+func (m *fileReadModule) bind(e *moduleEnv)            { m.env = e }
 func (m fileReadModule) Descriptor() types.Descriptor { return fileReadDescriptor }
 
 func (m fileReadModule) NormalizeArgs(args map[string]any) (map[string]any, error) {
@@ -126,7 +126,7 @@ var filePatchDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m filePatchModule) bind(e *moduleEnv)            { m.env = e }
+func (m *filePatchModule) bind(e *moduleEnv)            { m.env = e }
 func (m filePatchModule) Descriptor() types.Descriptor { return filePatchDescriptor }
 func (m filePatchModule) RollbackInvertible() bool     { return true }
 

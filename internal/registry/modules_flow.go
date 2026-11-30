@@ -95,7 +95,7 @@ var flowFileIssueDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m flowFileIssueModule) bind(e *moduleEnv)            { m.env = e }
+func (m *flowFileIssueModule) bind(e *moduleEnv)            { m.env = e }
 func (m flowFileIssueModule) Descriptor() types.Descriptor { return flowFileIssueDescriptor }
 func (m flowFileIssueModule) RollbackInvertible() bool     { return false }
 
@@ -228,7 +228,7 @@ var flowCreateTaskDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m flowCreateTaskModule) bind(e *moduleEnv)            { m.env = e }
+func (m *flowCreateTaskModule) bind(e *moduleEnv)            { m.env = e }
 func (m flowCreateTaskModule) Descriptor() types.Descriptor { return flowCreateTaskDescriptor }
 func (m flowCreateTaskModule) RollbackInvertible() bool     { return false }
 
@@ -365,7 +365,7 @@ var flowCommentDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m flowCommentModule) bind(e *moduleEnv)            { m.env = e }
+func (m *flowCommentModule) bind(e *moduleEnv)            { m.env = e }
 func (m flowCommentModule) Descriptor() types.Descriptor { return flowCommentDescriptor }
 func (m flowCommentModule) RollbackInvertible() bool     { return false }
 

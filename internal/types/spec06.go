@@ -141,7 +141,7 @@ type PlayTask struct {
 	OnFail   string         `json:"on_fail"`
 }
 
-// Play is a play as data (SPEC-TYPES §3.8, SPEC-06 §3.7).
+// Play is a play as data (SPEC-TYPES §3.8, SPEC-06 §3.7, §3.7b).
 type Play struct {
 	Name      string     `json:"name"`
 	Version   int        `json:"version"`
@@ -149,6 +149,13 @@ type Play struct {
 	CheckMode bool       `json:"check_mode"`
 	MaxRuns   int        `json:"max_runs"`
 	Source    string     `json:"source"`
+
+	// Catalog provenance (SPEC-06 §3.7b, amendment TRBL-153): optional, so a
+	// pre-catalog play file decodes unchanged. TriggerClass is the signature
+	// class the play answers; VerifyProbe names the probe that verifies the
+	// remediation, spelled "<shipped module> <key>=<value> ...".
+	TriggerClass string `json:"trigger_class,omitempty"`
+	VerifyProbe  string `json:"verify_probe,omitempty"`
 }
 
 // DoNotTouch is the merged deny set (SPEC-TYPES §3.8, SPEC-06 §3.6).

@@ -1,0 +1,52 @@
+# trouble plays catalog — backup_freshness@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the backup-freshness rule (`backup_freshness_breach`) — the newest
+# backup manifest is older than the rule's window. The play tightens the backup
+# cadence (a convergent span-edit) and files one convergent issue with the
+# manifest observation the operator needs to reopen. The play cannot mint a
+# backup — no shipped module can run a backup job — so it shrinks the interval
+# that produced the stale window and escalates; that is the documented reason,
+# not a silent omission.
+#
+# Check: file.read (pure), the cadence dry-run, the issue dry-runs one
+# EnsureBySig. Apply: one convergent span-edit plus one convergent filing.
+# Verify: file.read again — a manifest written after the trigger is the proof.
+schema_version = 1
+name          = "backup_freshness"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "backup.stale"
+verify_probe  = "file.read path=/var/backups/payment-worker/latest.manifest max_bytes=65536"
+
+[[task]]
+name     = "read-manifest"
+tool     = "file.read"
+args     = { path = "/var/backups/payment-worker/latest.manifest", max_bytes = 65536 }
+register = "manifest"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "tighten-cadence"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/backup.toml", key = "backup_interval_hours", value = 6 }
+register = "cadence"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "escalate"
+tool     = "flow.file_issue"
+args     = { sig = "backup:stale", title = "Backup freshness breach: cadence tightened to 6h", body = "The newest backup manifest breached the rule's freshness window. The play tightened the backup cadence to 6h and filed this issue with the manifest observation; verify the next backup lands before reopening.", labels = ["backup"], severity = "high" }
+register = "escalation"
+retries  = 1
+on_fail  = "continue"
+
+[[task]]
+name     = "confirm"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/backup.toml", key = "backup_interval_hours" }
+register = "confirmed"
+retries  = 0
+on_fail  = "abort"

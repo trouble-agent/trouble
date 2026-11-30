@@ -1,0 +1,44 @@
+# trouble plays catalog — ledger_stall_response@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the ledger-stall rule (`ledger_appended_stalled_high`) — the
+# append-only ledger has not accepted an append within its budget. The play is
+# deliberately narrow: the trouble ledger and its state root are do-not-touch
+# (SPEC-06 §3.6), no shipped module can unstick an append, and pretending
+# otherwise would write a lie. So the play observes the host, probes the writer
+# unit's state and opens ONE convergent issue with the observation evidence.
+#
+# Check: proc.top (pure), service.status (pure), the issue dry-runs one
+# EnsureBySig (a recurrence folds into the same issue, never a second one).
+# Apply: one convergent filing. Verify: service.status on the writer unit —
+# the probe named by verify_probe, the evidence a human needs to reopen.
+schema_version = 1
+name          = "ledger_stall_response"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "ledger.stall"
+verify_probe  = "service.status unit=ledger-writer.service"
+
+[[task]]
+name     = "observe"
+tool     = "proc.top"
+args     = { sort = "rss", n = 5 }
+register = "procs"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "probe-writer"
+tool     = "service.status"
+args     = { unit = "ledger-writer.service" }
+register = "writer"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "escalate"
+tool     = "flow.file_issue"
+args     = { sig = "ledger:stall", title = "Ledger stall: writer unresponsive", body = "The append-only ledger has not recorded an append within its budget. Attached observation: the play's proc.top and service.status registers on the incident. The trouble ledger itself is do-not-touch, so this play escalates rather than mutating state it cannot invert.", labels = ["ledger"], severity = "high" }
+register = "escalation"
+retries  = 1
+on_fail  = "continue"

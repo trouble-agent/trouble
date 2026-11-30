@@ -52,6 +52,13 @@ const (
 	// declared explicitly because a struct nested in an array cannot be derived
 	// from the Go value (SPEC-03 §3.3 uses the same shape against the real bus).
 	listUnitsSig = "a(ssssssouso)"
+
+	// The polkit authority identity the registry's capability probe speaks
+	// (SPEC-06 §4.4). fakebus answers CheckAuthorization so a hermetic test can
+	// establish service:write capability through the real Registry.PolicyCheck
+	// path instead of poking package-private state.
+	polkitAuthorityIface = "org.freedesktop.PolicyKit1.Authority"
+	polkitAuthorityPath  = "/org/freedesktop/PolicyKit1/Authority"
 )
 
 // Start returns a `unix:` D-Bus address of an in-process server speaking
@@ -78,6 +85,10 @@ type Bus struct {
 	units map[string]*unitState
 	deny  map[string]bool
 	hold  map[string]bool
+
+	// polkitDeny makes CheckAuthorization answer authorized=false, the missing
+	// 49-trouble.rules case of SPEC-06 §3.10.
+	polkitDeny bool
 
 	connMu sync.Mutex
 	conns  []net.Conn
@@ -271,6 +282,15 @@ func (b *Bus) record(iface, member, arg string) {
 	b.log = append(b.log, Call{Interface: iface, Member: member, Arg: arg})
 }
 
+// DenyAuthorization makes the polkit authority answer authorized=false (or true
+// again) — the capability-missing case of SPEC-06 §3.10, driven through the real
+// Registry.PolicyCheck probe.
+func (b *Bus) DenyAuthorization(deny bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.polkitDeny = deny
+}
+
 func (b *Bus) accept() {
 	for {
 		c, err := b.ln.Accept()
@@ -391,6 +411,8 @@ func (b *Bus) handle(conn net.Conn, msg *dbus.Message) {
 	case "org.freedesktop.DBus", "org.freedesktop.DBus.Peer",
 		"org.freedesktop.DBus.Introspectable", "org.freedesktop.DBus.Monitoring":
 		b.handleBus(conn, msg, member)
+	case polkitAuthorityIface:
+		b.handleAuthority(conn, msg, member, path)
 	default:
 		b.record(iface, member, string(path))
 		b.replyError(conn, msg, "org.freedesktop.DBus.Error.UnknownInterface",
@@ -417,6 +439,31 @@ func (b *Bus) handleBus(conn net.Conn, msg *dbus.Message, member string) {
 		b.replyError(conn, msg, "org.freedesktop.DBus.Error.UnknownMethod",
 			fmt.Sprintf("org.freedesktop.DBus.%s is not implemented by fakebus", member))
 	}
+}
+
+// handleAuthority answers the polkit capability probe (SPEC-06 §4.4):
+// CheckAuthorization(subject, action, flags, cancelData) → (authorized,
+// challenge, details). The default verdict is authorized=true so a hermetic
+// registry can establish capability through the real PolicyCheck path; a test
+// that needs the missing-policy case flips it with DenyAuthorization.
+func (b *Bus) handleAuthority(conn net.Conn, msg *dbus.Message, member string, path dbus.ObjectPath) {
+	if path != dbus.ObjectPath(polkitAuthorityPath) {
+		b.record(polkitAuthorityIface, member, string(path))
+		b.replyError(conn, msg, "org.freedesktop.DBus.Error.UnknownObject",
+			fmt.Sprintf("%s is not an object of fakebus", path))
+		return
+	}
+	if member != "CheckAuthorization" {
+		b.record(polkitAuthorityIface, member, string(path))
+		b.replyError(conn, msg, "org.freedesktop.DBus.Error.UnknownMethod",
+			fmt.Sprintf("org.freedesktop.PolicyKit1.Authority.%s is not implemented by fakebus", member))
+		return
+	}
+	b.record(polkitAuthorityIface, member, "")
+	b.mu.Lock()
+	authorized := !b.polkitDeny
+	b.mu.Unlock()
+	b.reply(conn, msg, "", authorized, false, map[string]string{})
 }
 
 func (b *Bus) handleManager(conn net.Conn, msg *dbus.Message, member string, path dbus.ObjectPath) {

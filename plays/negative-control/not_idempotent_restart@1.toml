@@ -1,0 +1,42 @@
+# trouble NEGATIVE CONTROL — not_idempotent_restart@1 (SPEC-06 §3.7b, §7a)
+#
+# This play is deliberately non-idempotent, and it must FAIL the conformance
+# harness (internal/registry/testkit playkit, PlayConformance) in CI. It is a
+# loadable, schema-valid play on purpose: the failure is the IDEMPOTENCY
+# obligation, not a parse error. A test asserts the failure exists
+# (internal/registry/plays_catalog_test.go,
+# TestPlayCatalogNegativeControlFailsTestkit).
+#
+# Why it fails: `restart-unguarded` is a once-class task with NO state guard —
+# no when: on a register, no when: on a drift. Re-firing the play through a
+# fresh incident against an already-restarted host executes RestartUnit again:
+# the play replicates its side effect on every re-fire. The guarded catalog
+# plays cannot: their once-class tasks are state-guarded (see
+# service_restart_with_backoff@1, port_bind_conflict@1, tls_expiry@1).
+#
+# Do NOT use this play anywhere; the catalog test never ships it as an
+# executable remediation. It stays in the tree so the harness's idempotency
+# obligation is proven to bite.
+schema_version = 1
+name          = "not_idempotent_restart"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "systemd.crash_loop"
+verify_probe  = "service.status unit=payment-worker.service"
+
+[[task]]
+name     = "probe-unit"
+tool     = "service.status"
+args     = { unit = "payment-worker.service" }
+register = "svc"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "restart-unguarded"
+tool     = "service.restart"
+args     = { unit = "payment-worker.service" }
+register = "restarted"
+retries  = 0
+on_fail  = "abort"

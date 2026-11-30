@@ -1,0 +1,63 @@
+# trouble plays catalog — tls_expiry@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the TLS expiry rule (`tls_cert_expiry_high`) — the worker's serving
+# certificate is inside its expiry window. The play turns auto-renewal on and
+# restarts the renewer — but ONLY when the pre-change read says renewal is
+# still off (`renewal.value == false`): the restart is state-guarded on the
+# drift itself, so a re-fired rule against a host already renewing performs
+# nothing. No shipped module can mint a certificate, so renewing is the
+# renewer's job; the play arms it and escalates the expiry to a human, and
+# that honesty is documented rather than hidden.
+#
+# Check: config.get (pure), the enable dry-run, the restart dry-run predicts
+# its event, the issue dry-runs one EnsureBySig. Apply: one convergent
+# span-edit, one state-guarded once-class RestartUnit, one convergent filing.
+# Verify: config.get re-reads renewal_enabled — `true` is remediated.
+schema_version = 1
+name          = "tls_expiry"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "tls.cert_expiry"
+verify_probe  = "config.get path=/etc/payment-worker/renewal.toml key=renewal_enabled"
+
+[[task]]
+name     = "read-renewal"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/renewal.toml", key = "renewal_enabled", default = false }
+register = "renewal"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "enable-renewal"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/renewal.toml", key = "renewal_enabled", value = true }
+register = "enabled"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "restart-renewer"
+tool     = "service.restart"
+args     = { unit = "cert-renewer.service" }
+when     = 'renewal.value == false'
+register = "restarted"
+retries  = 2
+on_fail  = "continue"
+
+[[task]]
+name     = "escalate"
+tool     = "flow.file_issue"
+args     = { sig = "tls:expiry", title = "TLS certificate expiry: auto-renewal armed", body = "The serving certificate is inside its expiry window. The play armed auto-renewal (renewal_enabled=true) and restarted the renewer; confirm the next renewal lands before the window closes.", labels = ["tls"], severity = "high" }
+register = "escalation"
+retries  = 1
+on_fail  = "continue"
+
+[[task]]
+name     = "confirm"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/renewal.toml", key = "renewal_enabled" }
+register = "confirmed"
+retries  = 0
+on_fail  = "abort"

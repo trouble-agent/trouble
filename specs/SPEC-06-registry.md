@@ -514,7 +514,7 @@ picks the pair for an incident, and the ladder needs exactly one answer.
 | Incident | Play name resolved | Why |
 |---|---|---|
 | born from a rule (`Observation.Rule` non-empty) | `plays/<rule>@<version>.toml` | the rule that admitted the incident names its play; the file name before `@` is the lookup key, highest version wins (§3.7) |
-| rule-less (a sentinel-born group carries no rule name) | `plays/default@<version>.toml` | there is no rule name to resolve, and a `default` play is the only unambiguous fallback the directory can offer |
+| rule-less (a sentinel-born group carries no rule name) | `default@<version>.toml` in the resolved plays directory (`registry.plays_dir`, §3.7) | there is no rule name to resolve, and a `default` play is the only unambiguous fallback the directory can offer |
 | a rule with no play on disk | none | the ladder records its own `T09` (`no_runnable_task`) row and does NOT draft an unrelated play |
 
 Rules:
@@ -527,6 +527,40 @@ Rules:
    not one per incident.
 3. **The ladder reads the same resolved directory the registry does** (`registry.plays_dir`, default
    `<state_root>/plays`), so validation and drafting cannot disagree about which file is a play.
+
+### 3.7b Play catalog metadata and the play-level conformance harness (amendment TRBL-153)
+
+§3.7's key set is closed, and §3.7a resolved which play an incident drafts. It left the shipped
+remediation catalog unwritten: the engine ran, but the loop had almost nothing authored to run. This
+amendment adds the catalog's two provenance fields, the shipped catalog, and its conformance gate.
+
+**Catalog provenance keys.** A play file MAY carry two optional keys, decoded 1:1 onto `types.Play`
+(SPEC-TYPES §3.8) and refused otherwise like every other closed-scheme key:
+
+| Field | Semantics |
+|---|---|
+| `trigger_class` | the signature class the play answers: one token `[a-z][a-z0-9_.:-]{0,127}` (`psi.io`, `systemd.unit_failed`, …). The rule-name lookup of §3.7a is the runtime link; this documents what that rule watches. A malformed token is `TROUBLE-REGISTRY-016` at load |
+| `verify_probe` | the verification probe that proves the remediation, spelled `<shipped module> <key>=<value> ...`. The first whitespace-delimited word MUST name a shipped module — a probe the registry cannot run is refused with `TROUBLE-REGISTRY-016` at load |
+
+Both are optional so a pre-catalog play file decodes unchanged; the catalog harness requires them.
+
+**Where the shipped catalog lives.** `plays/<name>@<version>.toml` at the repository root — the same
+top-level layout the skills release channel ships (`skills/<id>/SKILL.md`) — one file per remediation,
+plus a deliberate negative control under `plays/negative-control/` that the harness must FAIL. A
+catalog play's `source` is `catalog`, an additional value of the §3.7 resolution vocabulary.
+
+**The play-level conformance harness** (`internal/registry/testkit` — `PlayConformance`, the play
+form of §2.4) drives each play over a hermetic sandbox of the shipped module set (fakebus systemd,
+real files, real `EnsureBySig` flow stores) and fails with `TROUBLE-REGISTRY-013` on any of:
+
+| # | Obligation |
+|---|---|
+| 0 | schema: the file loads through `LoadPlay`; every task's literal args satisfy the module schema (`TROUBLE-REGISTRY-002` shape), and §3.7b metadata is present and well formed |
+| 2 | check-vs-apply: a `check_mode` run mutates nothing; each task's predicted diff is exactly its applied change (convergent: entry-set equality; `once`: the event is predicted and executed exactly once); a re-check of the remediated sandbox leaves no convergent change owed |
+| 1 | idempotency: a same-incident replay changes nothing, AND a re-fire through a fresh incident against an already-remediated sandbox changes nothing — every `once`-class task is state-guarded (`when:` on a register or on the drift itself) |
+
+The negative control is the idempotency obligation's proof of life: a loadable play whose `once`-class
+task carries no guard must fail the harness, and a test asserts that failure stays.
 
 ### 3.8 Shipped modules — descriptors
 

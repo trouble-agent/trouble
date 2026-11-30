@@ -1,0 +1,63 @@
+# trouble plays catalog — port_bind_conflict@1 (SPEC-06 §3.7, §3.7b)
+#
+# Trigger: the listen-conflict rule (`port_bind_conflict_high`) — the worker
+# cannot bind because another process holds its port. The play moves the
+# worker to the spare port and restarts it — but ONLY when the pre-change read
+# says the port still carries the drifted value (`port.value == 8080`): the
+# restart is state-guarded on the drift itself, so a re-fired rule against an
+# already-moved host restarts nothing. There is no shipped module that can stop
+# a foreign listener, so the play does not pretend to (SPEC-06 §3.10) — the
+# escalation path of the admitting rule owns that.
+#
+# Check: proc.connections (pure), config.get (pure), the port move dry-runs,
+# the restart dry-run predicts its event, the confirm re-reads. Apply: one
+# convergent span-edit plus one state-guarded once-class RestartUnit.
+# Verify: proc.connections re-listens — the worker bound on the new port.
+schema_version = 1
+name          = "port_bind_conflict"
+version       = 1
+source        = "catalog"
+max_runs      = 2
+trigger_class = "proc.port_bind"
+verify_probe  = "proc.connections proto=tcp states=[listen] limit=50"
+
+[[task]]
+name     = "observe"
+tool     = "proc.connections"
+args     = { proto = "tcp", states = ["listen"], limit = 50 }
+register = "listeners"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "read-port"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/worker.toml", key = "server_port" }
+register = "port"
+retries  = 0
+on_fail  = "abort"
+
+[[task]]
+name     = "move-port"
+tool     = "config.set"
+args     = { path = "/etc/payment-worker/worker.toml", key = "server_port", value = 8081 }
+register = "moved"
+retries  = 0
+on_fail  = "continue"
+
+[[task]]
+name     = "restart"
+tool     = "service.restart"
+args     = { unit = "payment-worker.service" }
+when     = 'port.value == 8080'
+register = "restarted"
+retries  = 2
+on_fail  = "abort"
+
+[[task]]
+name     = "confirm"
+tool     = "config.get"
+args     = { path = "/etc/payment-worker/worker.toml", key = "server_port" }
+register = "confirmed"
+retries  = 0
+on_fail  = "abort"

@@ -207,9 +207,10 @@ func fileMode(t *testing.T, path string) os.FileMode {
 // helper returns a string nobody prints).
 func captureStderr(t *testing.T, fn func()) string {
 	t.Helper()
-	// cfgPathOverride is process-global state written by captureConfig; a test
-	// that passes --config must not leak that path into the next one.
-	t.Cleanup(func() { cfgPathOverride = "" })
+	// cfgPathOverride/cfgPathExplicit are process-global state written by
+	// captureConfig; a test that passes --config must not leak that selection
+	// into the next one.
+	t.Cleanup(func() { cfgPathOverride, cfgPathExplicit = "", false })
 	// os.Pipe is unbuffered, so fn's output must not exceed the pipe buffer
 	// before we drain it: read in a goroutine, then wait.
 	old := os.Stderr
@@ -673,9 +674,10 @@ func TestStateRootSpellingsResolveToTheSameKey(t *testing.T) {
 
 func runCaptured(t *testing.T, args ...string) (stdout, stderr string, code int) {
 	t.Helper()
-	// cfgPathOverride is process-global state written by captureConfig; a test
-	// that passes --config must not leak that path into the next one.
-	t.Cleanup(func() { cfgPathOverride = "" })
+	// cfgPathOverride/cfgPathExplicit are process-global state written by
+	// captureConfig; a test that passes --config must not leak that selection
+	// into the next one.
+	t.Cleanup(func() { cfgPathOverride, cfgPathExplicit = "", false })
 	rOut, wOut, err := os.Pipe()
 	if err != nil {
 		t.Fatalf("pipe: %v", err)

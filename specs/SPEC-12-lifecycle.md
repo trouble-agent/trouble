@@ -285,6 +285,17 @@ A missing, unreadable, empty-path or directory selection is refused with TROUBLE
 naming the exact path and reason, before the daemon touches the state root or binds a listener.
 An absent implicitly discovered file remains optional; explicit selection never falls back to defaults.
 
+### 3.1g.1 Empty configuration files
+
+An explicitly selected file that carries no configuration entry — zero bytes, or only blank lines and
+comments — is refused with TROUBLE-LIFECYCLE-018, naming the path and the reason, exactly like a missing
+one: a file that says nothing would otherwise resolve every key from the operator default while the
+command reports success, which is the silent fallback §3.1g exists to prevent. The rule lives in the
+resolution ladder itself, so the daemon's boot, every CLI verb that resolves configuration and
+`trouble config explain` refuse identically. An empty file DISCOVERED at the implicit `config_path`
+location is the documented no-configuration state and resolves from compiled defaults, exactly as when
+the file is absent: discovery is optional, selection is a promise.
+
 ### 3.1a Declaring projects: the `[[projects]]` array of tables
 
 The sentinel's project set is configuration, not an embedded default: nothing listens for an app until the

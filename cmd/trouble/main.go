@@ -71,8 +71,13 @@ default and ` + "`trouble config explain`" + ` shows which source won.
 
 func main() { os.Exit(run(os.Args[1:])) }
 
-// cfgPathOverride carries the --config value captured before dispatch.
+// cfgPathOverride carries the config-file selection captured before dispatch;
+// cfgPathExplicit records that the operator NAMED it (either documented
+// spelling). The pair — not a non-empty path — is the signal: an explicit
+// empty path is a selection that must be refused, not a missing flag
+// (SPEC-12 §3.1g).
 var cfgPathOverride string
+var cfgPathExplicit bool
 var stateRootOverride string
 
 const stateRootHelp = "state root override; use --state_root (canonical) or --state-root (compatibility alias)"
@@ -83,7 +88,11 @@ func registerStateRootFlags(fs *flag.FlagSet) {
 }
 
 func run(args []string) int {
-	defer func() { stateRootOverride = "" }()
+	defer func() {
+		stateRootOverride = ""
+		cfgPathOverride = ""
+		cfgPathExplicit = false
+	}()
 	// --config is a GLOBAL flag: it is consumed here, before a verb's own flag
 	// set parses, because the verb's flags are parsed first and an unknown flag
 	// there is a usage error (the path is an input to resolution, not a key).
@@ -424,18 +433,31 @@ func defaultConfigPath() string {
 	return filepath.Join(dir, "trouble", "config.toml")
 }
 
-// captureConfig removes `--config <path>` / `--config=<path>` from argv and
-// remembers the path for resolve.
+// captureConfig removes the config-file selector from argv before a verb's own
+// flag set parses, and remembers the path for resolve. Both documented
+// spellings are consumed here: the operator form `--config <path>` (not a
+// config key at all) and the mechanical key form `--config_path <path>`
+// (SPEC-12 §2.5), which the verb parsers would otherwise reject as an unknown
+// flag. resolve re-states the mechanical form so `config explain` still
+// reports that a flag chose the path. The last spelling on argv wins, matching
+// the daemon's splitConfigFlag.
 func captureConfig(args []string) []string {
 	out := make([]string, 0, len(args))
 	for i := 0; i < len(args); i++ {
-		if args[i] == "--config" && i+1 < len(args) {
-			cfgPathOverride = args[i+1]
+		switch {
+		case args[i] == "--config" && i+1 < len(args):
+			cfgPathOverride, cfgPathExplicit = args[i+1], true
 			i++
 			continue
-		}
-		if v, ok := strings.CutPrefix(args[i], "--config="); ok {
-			cfgPathOverride = v
+		case strings.HasPrefix(args[i], "--config="):
+			cfgPathOverride, cfgPathExplicit = strings.TrimPrefix(args[i], "--config="), true
+			continue
+		case args[i] == "--config_path" && i+1 < len(args):
+			cfgPathOverride, cfgPathExplicit = args[i+1], true
+			i++
+			continue
+		case strings.HasPrefix(args[i], "--config_path="):
+			cfgPathOverride, cfgPathExplicit = strings.TrimPrefix(args[i], "--config_path="), true
 			continue
 		}
 		out = append(out, args[i])
@@ -443,25 +465,43 @@ func captureConfig(args []string) []string {
 	return out
 }
 
-// resolvedConfigPath is the config file `resolve` hands to lifecycle.Resolve:
-// the --config override when one was given, else the config_path default. It is
-// factored out so the dashboard token verbs can name the SAME file the daemon
-// would read without re-deriving (or guessing) a path.
+// resolvedConfigPath is the config file `resolve` hands to lifecycle resolution:
+// the explicit selection when one was given (even an empty or missing path,
+// which resolution then refuses), else the config_path default. It is factored
+// out so the dashboard token verbs can name the SAME file the daemon would read
+// without re-deriving (or guessing) a path.
 func resolvedConfigPath() string {
-	if cfgPathOverride != "" {
+	if cfgPathExplicit {
 		return cfgPathOverride
 	}
 	return defaultConfigPath()
 }
 
 // resolve loads the resolved config for a verb. A config problem is exit 13.
+//
+// An EXPLICIT selection (either spelling) goes through lifecycle.ResolveExplicit:
+// a file the operator named must exist, be readable, be a regular file and
+// carry configuration, or resolution refuses with TROUBLE-LIFECYCLE-018 naming
+// the path (SPEC-12 §3.1g) — the same rule the daemon applies at boot. A
+// missing file at the implicit default location stays an optional discovery
+// and resolves from compiled defaults.
 func resolve(args []string) (lifecycle.Resolved, int) {
 	resolvedArgs := captureConfig(args)
+	if cfgPathExplicit {
+		// SPEC-12 §2.5: the mechanical spelling names the file AND stays a
+		// resolved row, so re-state it for the precedence ladder now that the
+		// verb parser has consumed it.
+		resolvedArgs = append(resolvedArgs, "--config_path="+cfgPathOverride)
+	}
 	if stateRootOverride != "" {
 		resolvedArgs = append(resolvedArgs, "--state_root", stateRootOverride)
 	}
 	stateRootOverride = ""
-	res, err := lifecycle.Resolve(resolvedArgs, os.Environ(), resolvedConfigPath())
+	resolveFn := lifecycle.Resolve
+	if cfgPathExplicit {
+		resolveFn = lifecycle.ResolveExplicit
+	}
+	res, err := resolveFn(resolvedArgs, os.Environ(), resolvedConfigPath())
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "config: %v\n", err)
 		return lifecycle.Resolved{}, 13

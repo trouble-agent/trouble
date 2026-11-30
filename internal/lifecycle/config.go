@@ -1967,6 +1967,15 @@ func resolve(args []string, env []string, cfgPath string, explicit bool) (Resolv
 		if info.IsDir() {
 			return Resolved{}, fmt.Errorf("%w: config path %q: is a directory", types.CodeLifecycle018, cfgPath)
 		}
+		// SPEC-12 §3.1g.1: a selected file that carries no configuration entry
+		// (zero bytes, or only blank lines and comments) is refused like a
+		// missing one. Resolving it would report success while every key came
+		// from the operator default — the silent fallback §3.1g exists to
+		// prevent. An empty file DISCOVERED at the implicit location stays the
+		// documented no-configuration state; only selection is a promise.
+		if empty, err := configFileEmpty(cfgPath); err == nil && empty {
+			return Resolved{}, fmt.Errorf("%w: config path %q: file carries no configuration (empty or comments only)", types.CodeLifecycle018, cfgPath)
+		}
 	}
 	fileVals, tableDocs, err := parseTOMLFile(cfgPath)
 	if err != nil {
@@ -2425,6 +2434,25 @@ func parseArgs(args []string, known map[string]keyMeta) (map[string]any, error) 
 		out[key] = val
 	}
 	return out, nil
+}
+
+// configFileEmpty reports whether a config file carries no configuration
+// entry: zero bytes, or every line blank or a comment. The reader is
+// deliberately independent of parseTOMLFile: the SPEC-12 §3.1g.1 rule is about
+// the file's content, not about what the subset parser happened to fold.
+func configFileEmpty(path string) (bool, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		return false, nil
+	}
+	return true, nil
 }
 
 // parseTOMLFile is a minimal TOML subset reader: sections, key = value,

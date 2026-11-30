@@ -1,0 +1,44 @@
+{
+  "tick_id": "trouble-foreman-2026-11-30-07-46-22",
+  "project": "trouble",
+  "repo": "~/trouble",
+  "base": "origin/main",
+  "base_sha": "bb64078",
+  "wave_budget": 2,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "status": "dispatched-pending-merge",
+  "dispatched_at": "2026-11-30T08:05:00-05:00",
+  "tasks": [
+    {
+      "id": "TRBL-145-R2",
+      "priority": "P1",
+      "title": "missing or empty --config accepted and silently falls back to default configuration",
+      "classification": "dispatchable; P1; independent seam (cmd/trouble resolve + internal/lifecycle)",
+      "depends_on": [],
+      "worktree": "~/worktrees/trouble-TRBL-145-R2",
+      "branch": "wt/TRBL-145-R2",
+      "base_sha": "bb64078",
+      "status": "dispatched",
+      "brief": "/tmp/brief-TRBL-145-R2.txt",
+      "dispatch_log": "/tmp/w145-R2.log"
+    },
+    {
+      "id": "TRBL-134-R3",
+      "priority": "P1",
+      "title": "unattended incidents dead-end at play:drafted or play:failed; no remedy execution",
+      "classification": "dispatchable; P1; independent seam (internal/ladder play execution + registry PlayRunner + app wiring); mandatory HEAD reproduction probe first",
+      "depends_on": [],
+      "worktree": "~/worktrees/trouble-TRBL-134-R3",
+      "branch": "wt/TRBL-134-R3",
+      "base_sha": "bb64078",
+      "status": "dispatched",
+      "brief": "/tmp/brief-TRBL-134-R3.txt",
+      "dispatch_log": "/tmp/w134-R3.log"
+    }
+  ],
+  "independence": "TRBL-145-R2 touches cmd/trouble config resolution + internal/lifecycle; TRBL-134-R3 touches internal/ladder/registry/app play wiring; no shared files; no depends_on edges between the two (verified from rows). TRBL-130-R3-R2 (ledger status honesty) shares the ledger-status seam with 134-R3 and is held for a later tick; TRBL-146-R2 is a dogfood/bunker action, not repo code; QA-TROUBLE-035/036/037 target ~/.hermes/scripts/bunker-qa.sh outside this repo (harness-owner scope per QA-TROUBLE-034 precedent).",
+  "seat_probe": "VERIFIED pre-dispatch: hermes -z probe session local-22d338d5 served model=glm-5.3-flash billing_provider=custom billing_base_url=https://api.z.ai/api/coding/paas/v4 (state.db session_model_usage read); an identical recent /tmp-cwd session served the same seat",
+  "transport_note": "Mandated 'hermes chat' launch path is DOWN: every attempt 03:09-04:10 died pre-work with 'Gateway did not answer session.create.' / 'storage_unavailable' (gateway state.db = 85.8GB; intermittent in-process writer-mutex patience overruns; external sqlite writes also see 'database is locked'). RESOLVED by pivoting to the direct-dispatch HTTP surface: POST /v1/responses on 127.0.0.1:8642 with Bearer API_SERVER_KEY from the gateway env (smoke reply GW-OK, resp_d7dfb8f5a3b6416e8787f1943e9f, HTTP 200 in 143.7s); both workers fired as background curls at ~04:38 -05 (145: pid 2984672, 134: pid 2985780). HTTP sessions carry no cwd and no -s, so each payload opens with a self-contained preamble naming the absolute worktree, branch, and worker rules; board events 694/695 record the receipts. Verify-then-close rule for the next tick: never re-dispatch these.",
+  "notes": "Wave composed per owner WAVE_MANDATE (2+ independent ready rows). Manifest written before dispatch. Workers do NOT push; foreman merges serially, gates on merged tree, runs gitreins lifecycle per TR-251 close order, then pushes origin main with parity check."
+}

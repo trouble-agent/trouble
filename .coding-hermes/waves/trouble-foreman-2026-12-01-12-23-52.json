@@ -8,8 +8,12 @@
   "worker_model": "glm-5.3-flash",
   "worker_provider": "zai-glm",
   "kind": "wave-recovery-then-serial",
-  "status": "in-progress",
-  "recovered_waves": ["trouble-foreman-2026-11-30-07-46-22", "trouble-foreman-2026-11-30-17-44-00", "trouble-foreman-2026-12-01-08-47-40"],
+  "status": "closed",
+  "recovered_waves": [
+    "trouble-foreman-2026-11-30-07-46-22",
+    "trouble-foreman-2026-11-30-17-44-00",
+    "trouble-foreman-2026-12-01-08-47-40"
+  ],
   "recovery": {
     "TRBL-151": "rebased bc9cecf -> fbc696a (1 generated-file conflict docs/reference/config.md resolved by regenerating from registry: 163 keys), full suite GREEN (all pkgs ok incl internal/mischief), ff-merged, pushed 12c798b..fbc696a parity 0, CI success",
     "TRBL-152": "rebased 75c8ebe -> dff3fd4 (2 generated-file conflicts docs/reference/config.md + error-codes.md resolved by regeneration: 217 codes), full suite GREEN (all pkgs ok incl internal/deploy), ff-merged, pushed fbc696a..dff3fd4 parity 0",
@@ -30,11 +34,38 @@
     "seat_check": "glm-5.3-flash @ api.z.ai x4 verified from state.db session_model_usage; 1 mid-session fallback call to zai-org/GLM-4.7-Flash @ synthetic disclosed (zai 429 chain)"
   },
   "held_rows": [
-    {"id": "TRBL-150", "reason": "GATE 1 folds QA-TROUBLE-031/033/035/036 (bunker-qa.sh seam outside this repo); GATE 2 product deps (TRBL-151+153) NOW landed this tick — dispatchable once GATE 1 harness rows resolve"},
-    {"id": "TRBL-133/TRBL-146-R2", "reason": "dogfood/bunker actions, not repo code"},
-    {"id": "QA-TROUBLE-* pending", "reason": "harness-owner scope (bunker-qa.sh) or JIT-bunker battery rows routed to the qa lane"},
-    {"id": "QA-TROUBLE-17-R4-R2-R2", "reason": "quiet-host requirement; host load 35->14 during tick, backup xz pipeline active"},
-    {"id": "RELEASE-012", "reason": "owner-gated release cut"}
+    {
+      "id": "TRBL-150",
+      "reason": "GATE 1 folds QA-TROUBLE-031/033/035/036 (bunker-qa.sh seam outside this repo); GATE 2 product deps (TRBL-151+153) NOW landed this tick \u2014 dispatchable once GATE 1 harness rows resolve"
+    },
+    {
+      "id": "TRBL-133/TRBL-146-R2",
+      "reason": "dogfood/bunker actions, not repo code"
+    },
+    {
+      "id": "QA-TROUBLE-* pending",
+      "reason": "harness-owner scope (bunker-qa.sh) or JIT-bunker battery rows routed to the qa lane"
+    },
+    {
+      "id": "QA-TROUBLE-17-R4-R2-R2",
+      "reason": "quiet-host requirement; host load 35->14 during tick, backup xz pipeline active"
+    },
+    {
+      "id": "RELEASE-012",
+      "reason": "owner-gated release cut"
+    }
   ],
-  "notes": "Recovery completed BEFORE new dispatch per tick mandate. Judges sequential (review-state.json single-flight). Board closes per TR-251 after verdicts."
+  "notes": "Recovery completed BEFORE new dispatch per tick mandate. Judges sequential (review-state.json single-flight). Board closes per TR-251 after verdicts.",
+  "finished_at": "2026-12-01T17:05:00Z",
+  "outcomes": {
+    "TRBL-151": "rebased fbc696a, merged+pushed, tier2 PASS f9a39bed/0ffac7f3 @ 8d0e4f9 (degraded class: 2nd-pass note); row complete; tc re-grade cc75d661 FAIL on uncovered restart-mislabel corner (fail-closed) disclosed; gitreins task COMPLETE 14:45:44Z",
+    "TRBL-152": "rebased dff3fd4, merged+pushed, tier2 attempt-2 380ab472 FAIL on ONE uncovered path = live gate arm (TRBL-150 GATE-3 scope; gap mirrored onto TRBL-150 row); narrative confirms every AC clause + fresh green (ledger 234.5s, deploy 5.7s); tc PASS 9a67bba8; gitreins task COMPLETE 16:08:02Z",
+    "TRBL-154": "already merged bfd44ca; tier2 PASS e72c1f6c/9f8b1a00 @ 02b2ab5; tc re-grade 14590d63 FAIL on 2 uncovered paths -> filed TRBL-155 (guard disarmed default) + TRBL-156 (live Jev stub-only); gitreins task COMPLETE 13:32:24Z",
+    "TRBL-130-R3-R2": "serial worker (HTTP fallback session af194e15) delivered fff94e7 -> rebased 2b2e6e3 -> merged 8d0e4f9, pushed; full suite green (one TestRebuildBudget load flake, rerun green); tier2 PASS 495b0e84; row complete; tc infra-FAIL 7428e8f1 (2nd-pass reviewer never reported, degraded class) disclosed; gitreins task COMPLETE 16:38:46Z",
+    "gates": "build/vet/selfcheck green on every merged tree; full go test ./... green on 151 (all pkgs), 152 (all pkgs), 130-R3-R2 (rc=0 rerun)",
+    "ci": "gh runs 3/3 success at 8d0e4f9/975345c/02b2ab5; board commits each green",
+    "gitreins_tasks": "all 5 relevant tasks complete (134-R2 11-15, 154, 151, 152, 130-R3-R2); TRBL-131-R3 does not exist (typo for TRBL-131/134-R3, both complete)",
+    "worktrees": "reaped 153,154,134-R3,151,152,130-R3-R2 + /tmp/trbl134r3_red; wt/* branches kept as evidence",
+    "judge_lanes": "kimi 9router 503 all tick; zai glm-5.3-flash worked with burst-cooldown retries (attempt-1 429 INCOMPLETE on 151/152, attempt-2 PASS/complete)"
+  }
 }

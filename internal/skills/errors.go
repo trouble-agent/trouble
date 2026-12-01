@@ -44,6 +44,7 @@ const (
 	ReasonMaxRuns          = "max_runs"
 	ReasonDemoted          = "demoted"
 	ReasonRejected         = "rejected"
+	ReasonGuardBlocked     = "guard_blocked"
 	ReasonDowngrade        = "downgrade"
 	ReasonPullRef          = "pull_ref"
 	ReasonPullOffline      = "pull_offline"

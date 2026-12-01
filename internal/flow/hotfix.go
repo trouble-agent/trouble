@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/trouble-agent/trouble/internal/guardctl"
 	"github.com/trouble-agent/trouble/internal/types"
 )
 
@@ -242,6 +243,45 @@ func (f *Flow) worktreePath(repo, taskID string) string {
 		return ""
 	}
 	return filepath.Join(repo, base, taskID)
+}
+
+// screenSpawnBrief is surface (b)'s guard (TRBL-154, SPEC-04 §3.11a): the
+// assembled brief — incident title, repo, constraints, research pointers — is
+// the text an acting agent will hold, so it is classified right here, before
+// the lease the spawn would grant or the worktree anyone would cut. The
+// verdict's typed record goes through the flow's own recorder; anything but an
+// un-errored deliver verdict stops the spawn under CodeFlow016 with the
+// refusal's own policy ref attached.
+func (f *Flow) screenSpawnBrief(ctx context.Context, req types.SpawnRequest) (types.SpawnRequest, error) {
+	v := f.deps.Screen.Screen(ctx, guardctl.SurfaceSpawn, req.TaskID, req.Brief)
+	origin := f.originOf(req.Sig)
+	origin.Source = "guard"
+	if _, werr := guardctl.Emit(ctx, f.deps.Recorder, v, req.Sig, origin, f.actor()); werr != nil {
+		// The typed record IS the audit trail of this refusal (or admission):
+		// a ledger that cannot take it stops the spawn too, loudly.
+		req.State = types.SpawnFailed
+		f.recordSpawn(ctx, req, "guard", types.SpawnFailed, map[string]any{
+			"reason": "guard_record_write_failed", "error_code": string(types.CodeFlow016),
+			"policy_ref": v.PolicyRef,
+		})
+		return req, fmt.Errorf("%s: the %s guard record cannot be written: %v", types.CodeFlow016, v.PolicyRef, werr)
+	}
+	if v.Allowed() {
+		return req, nil
+	}
+	req.State = types.SpawnFailed
+	req.LastError = fmt.Sprintf("agent brief refused by guard %s: %s", v.PolicyRef, v.Reason)
+	f.recordSpawn(ctx, req, "guard", types.SpawnFailed, map[string]any{
+		"reason": "guard_blocked", "error_code": string(types.CodeFlow016),
+		"policy_ref": v.PolicyRef, "decision": v.Decision, "route": v.Route,
+		"risk_level": v.RiskLevel, "guard_errored": v.GuardError,
+		"input_sha256": v.InputSHA256,
+	})
+	f.record(ctx, types.Incident{ID: req.Inc, Sig: req.Sig}, map[string]any{
+		"stage": "guard", "decision": v.Decision, "route": v.Route,
+		"reason": v.Reason, "policy_ref": v.PolicyRef, "task_id": req.TaskID,
+	})
+	return req, fmt.Errorf("%s: agent brief refused by guard %s (%s)", types.CodeFlow016, v.PolicyRef, v.Reason)
 }
 
 // requestSpawn is the scheduler's admission call: the ONE place trouble asks for

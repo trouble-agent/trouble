@@ -50,7 +50,7 @@ var (
 	// refuses it. The two token-STORE keys are deliberately NOT in this list:
 	// an explicitly path-shaped value rides argv (TRBL-026, SPEC-12 §2.5a), and
 	// probeValue below drives them with the value an operator would type.
-	wantArgvScanRefused = []string{"server.redis.password_env"}
+	wantArgvScanRefused = []string{"guard.api_key_env", "server.redis.password_env"}
 )
 
 func TestMain(m *testing.M) {

@@ -47,6 +47,7 @@ var configDocGroupOrder = []string{
 	"ingest.auth",
 	"sentinel",
 	"sentinel.routes",
+	"guard",
 	"registry",
 	"ladder",
 	"dashboard",
@@ -683,6 +684,14 @@ var configKeyDocs = map[string]string{
 
 	// [sentinel]
 	"sentinel.dedup_window": "How far back the sentinel folds an identical generic JSON payload into the event it already recorded.",
+	// TRBL-154: the [guard] surface (SPEC-04 §3.11a).
+	"guard.enabled":          "Arm the prompt-injection guard on the loop's actuator surfaces — envelope ingest, the agent spawn brief, skill accept. OFF (default) leaves every actuator exactly as before. ON, a guard that cannot answer (no key in the named env variable, an outage, a budget expiry) FAILS CLOSED on every surface with typed refusal records while the daemon keeps booting and serving.",
+	"guard.endpoint":         "The decisions endpoint the guard's classifier posts to. The default is the Jev decisions endpoint (not a chat-completions URL).",
+	"guard.model":            "The classifier model id the guard screens with.",
+	"guard.api_key_env":      "Name of the environment variable carrying the classifier's API key. The value itself is never read by config resolution; an unset variable means the armed guard fails closed.",
+	"guard.ingest_budget_ms": "Wall-clock budget ONE classification gets on the ingest surface. It is sized inside the sentinel's 2s ledger_wait so screening plus the ledger append still fits the documented on-ramp response window; an overrun is a fail-closed refusal.",
+	"guard.spawn_budget_ms":  "Wall-clock budget ONE classification gets before the agent spawn brief leaves the flow.",
+	"guard.skill_budget_ms":  "Wall-clock budget ONE classification gets in front of a skill accept (pull-install, approve, local promote).",
 
 	// [sentinel.routes]
 	"sentinel.routes.default":   "Route mode applied to a signature with no class entry; empty leaves routing to the sentinel's own compiled default.",

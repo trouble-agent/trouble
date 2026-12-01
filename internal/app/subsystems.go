@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/trouble-agent/trouble/internal/flow"
+	"github.com/trouble-agent/trouble/internal/guardctl"
 	"github.com/trouble-agent/trouble/internal/issues"
 	"github.com/trouble-agent/trouble/internal/ladder"
 	"github.com/trouble-agent/trouble/internal/ledger"
@@ -339,6 +340,11 @@ type SubsystemOptions struct {
 	IssuesCfg        *types.IssueDeskConfig
 	SkillsCfg        *types.SkillsConfig
 	SentinelProjects []types.Project
+	// Screener is the TRBL-154 guard seam (SPEC-04 §3.11a): an explicitly
+	// supplied screener wins over the [guard] config surface, exactly like
+	// SentinelProjects. Nil means the daemon resolves the guard itself —
+	// disarmed by default, armed from the resolved table.
+	Screener guardctl.Screener
 }
 
 // issueDeskConfig resolves the SPEC-09 desk's configuration. Precedence: an
@@ -382,9 +388,16 @@ func buildSubsystems(d *Daemon, hostID string, opts SubsystemOptions) *Subsystem
 	actor := lifecycle.Actor(types.ActorDaemon, "troubled")
 	clock := Clock{Start: d.started}
 
+	// --- TRBL-154 (SPEC-04 §3.11a): ONE guard resolved for every actuator
+	// surface. The posture record is loud on the daemon's own ledger: armed
+	// or disarmed, where the key would come from, whether it is set — never
+	// the key itself.
+	guardScreen := guardScreenerFor(d, opts)
+	recordGuardPosture(d, guardScreen)
+
 	// --- SPEC-04 sentinel (first: its sink bridges group records into the
 	// ladder, which needs nothing but the daemon itself).
-	if srv, reason := buildSentinel(d, hostID, opts.SentinelProjects); srv != nil {
+	if srv, reason := buildSentinel(d, guardScreen, hostID, opts.SentinelProjects); srv != nil {
 		subs.Sentinel = srv
 	} else if opts.SentinelProjects != nil || d.Scrubber != nil {
 		recordSubsystemRefusal(d, subs, ctx, "sentinel", errors.New(reason))
@@ -454,7 +467,10 @@ func buildSubsystems(d *Daemon, hostID string, opts SubsystemOptions) *Subsystem
 	if fl, err := newFlowSubsystem(d, flowCfg, flowBounds); err != nil {
 		recordSubsystemRefusal(d, subs, ctx, "flow", err)
 	} else {
-		fl.SetDeps(flowDeps(d, subs, hostID, actor, clock, flowQueue))
+		depss := flowDeps(d, subs, hostID, actor, clock, flowQueue)
+		// TRBL-154: the guard screens the spawn brief (surface b) when armed.
+		depss.Screen = guardScreen
+		fl.SetDeps(depss)
 		subs.Flow = fl
 	}
 
@@ -465,6 +481,8 @@ func buildSubsystems(d *Daemon, hostID string, opts SubsystemOptions) *Subsystem
 	skCfg, skErr := skillsLoopConfig(d, opts)
 	v, _, _, _ := lifecycle.VersionInfo()
 	skDeps := skillsCollaborators(d, hostID, actor, clock, v)
+	// TRBL-154: the guard screens skill accept (surface c) when armed.
+	skDeps.Screen = guardScreen
 	if skErr != nil {
 		recordSubsystemRefusal(d, subs, ctx, "skills", skErr)
 	} else if sk, err := skills.New(skCfg, skDeps); err != nil {
@@ -580,7 +598,7 @@ func routeModesOf(in map[string]string) map[string]sentinel.RouteMode {
 // set. It returns the human-readable refusal reason instead of an error: a
 // sentinel that cannot build must never fail the daemon (the sensors still
 // detect locally).
-func buildSentinel(d *Daemon, hostID string, projects []types.Project) (*sentinel.Server, string) {
+func buildSentinel(d *Daemon, screen guardctl.Screener, hostID string, projects []types.Project) (*sentinel.Server, string) {
 	if len(projects) == 0 {
 		// The code is part of the reason, not decoration: the health row and
 		// the lifecycle record both carry it, and the `projects` key of
@@ -626,6 +644,9 @@ func buildSentinel(d *Daemon, hostID string, projects []types.Project) (*sentine
 		// record, and the fold stays the compiled default until then.
 		GenericDedupWindow: d.Cfg.Sentinel.DedupWindow,
 	}
+	// TRBL-154: the guard screens the accept funnel when the boot resolved an
+	// armed guard; nil is the disarmed default (no classification at all).
+	cfg.Screen = screen
 	// The sink is the profile's only plumbing decision (SPEC-13 §4.2): with a
 	// light-hub runtime mounted, ingestion goes scrub → sig → dedup gate → XADD →
 	// consumer → ledger.Append and the door returns the LEDGER's record, so the

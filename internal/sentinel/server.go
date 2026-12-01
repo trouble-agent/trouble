@@ -139,6 +139,7 @@ type counters struct {
 	events          atomicCounter
 	groupsCreated   atomicCounter
 	genericFolds    atomicCounter
+	guardBlocked    atomicCounter
 
 	byReason   map[string]uint64
 	byItemType map[string]uint64
@@ -213,6 +214,7 @@ func (c *counters) snapshot() map[string]any {
 		"events_total":               c.events.Get(),
 		"groups_created_total":       c.groupsCreated.Get(),
 		"generic_folds_total":        c.genericFolds.Get(),
+		"guard_blocked_total":        c.guardBlocked.Get(),
 	}
 }
 
@@ -997,6 +999,21 @@ func (s *Server) admitEvent(ctx context.Context, entry *projectEntry, ev *rawEve
 	digest := sig.DigestHex()
 	sigStr := sig.String()
 
+	// TRBL-154 (SPEC-04 §3.11a): the guard screens the event's untrusted text
+	// here — after scrub, before any record, fold, group or quota — so a
+	// hostile payload can never reach a derived brief. A refused event writes
+	// no event record; its refusal is the typed `guard_admission` record the
+	// screen itself filed, and the door answers 200 (the SDK keeps sending,
+	// the record carries the truth, the counter counts).
+	if verdict, allowed, gerr := s.screenForGuard(ctx, ev, sigStr); gerr != nil {
+		return types.Record{}, gerr
+	} else if !allowed {
+		s.counters.guardBlocked.Add(1)
+		s.setSoftCode(ctx, "guard_blocked")
+		return types.Record{RecID: "", Payload: map[string]any{
+			"guard_blocked": true, "native_id": ev.ID, "policy_ref": verdict.PolicyRef,
+		}}, nil
+	}
 	// §3.4a (TRBL-074): the generic-JSON fold. A byte-identical id-less retry
 	// inside the window is absorbed here — answered 200 with the FIRST
 	// occurrence's id (the idempotent-retry answer), folded into the group as

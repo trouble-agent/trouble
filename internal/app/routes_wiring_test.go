@@ -127,7 +127,7 @@ func TestRoutePolicyRefusalIsTheSentinelRefusalRow(t *testing.T) {
 	// and asks for a build: the refusal, never a server.
 	d.Cfg.Routes.Default = "proxy"
 	projects := []types.Project{routesWiringProject()}
-	srv, reason := buildSentinel(d, d.Cfg.Origin.HostID, projects)
+	srv, reason := buildSentinel(d, nil, d.Cfg.Origin.HostID, projects)
 	if srv != nil {
 		t.Fatal("buildSentinel accepted default=proxy with no hub endpoint")
 	}

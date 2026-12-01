@@ -152,15 +152,16 @@ Rules, pinned:
 - **`--config` is consumed before resolution and nothing else is.** The file is an input to resolution rather
   than a key resolution can already have read. Its mechanical twin `--config_path` selects the file *and*
   stays a resolved row, so `trouble config explain` shows that a flag — not the file — chose the path.
-- **Six keys cannot be set from argv.** Five of them are declarations rather than scalars: the four
+- **Seven keys cannot be set from argv.** Five of them are declarations rather than scalars: the four
   tables — `projects` (§3.1a), `issues` and `skills` (§3.1b) and `llm` (§3.1c) — plus the one list of
   tables on the SPEC-03 §4 sensor surface, `sensors.inotify.paths` (§3.1e), whose rows carry the
   `path`/`mask`/`recursive`/`max_depth`/`rule` of each watched path. A scalar value for any of the five
-  is refused by name with 001. The sixth is `server.redis.password_env`: its value is the NAME of an
-  environment variable, which is not a path and is no more separable from a credential than a token is,
-  so the argv-secret control of §3.2 rule 2 refuses it before the daemon can serve. It is set from the
-  file or the environment (`TROUBLE_SERVER_REDIS_PASSWORD_ENV`), which is what the shipped unit does
-  with `EnvironmentFile=`.
+  is refused by name with 001. The sixth is `server.redis.password_env`, and the seventh is
+  `guard.api_key_env` (TRBL-154): both values are the NAME of an environment variable, which is not a
+  path and is no more separable from a credential than a token is, so the argv-secret control of §3.2
+  rule 2 refuses them before the daemon can serve. They are set from the file or the environment
+  (`TROUBLE_SERVER_REDIS_PASSWORD_ENV` / `TROUBLE_GUARD_API_KEY_ENV`), which is what the shipped unit
+  does with `EnvironmentFile=`.
 - **The two token-STORE keys ride argv with a path value, and only with one.** `dashboard.token_file` and
   `hub.token` are addressable: the mandatory `cli_flag_secret` rule (SPEC-02 §3.3 rule 9) leaves an
   explicitly path-shaped VALUE alone — `/…`, `~/…`, `./…` or `../…` in the path alphabet, an absolute

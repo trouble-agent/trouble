@@ -720,6 +720,72 @@ queue — the one structure this suite refuses to have.
 DSN form for its bind zone (§2.3), and that **the daemon chooses the route**; a client that picked its own
 route would reintroduce the drift this section exists to remove.
 
+### 3.10b Guard on the actuator surfaces (TRBL-154)
+
+The loop feeds untrusted text into things that ACT: incident payloads from this on-ramp, journal
+tails, agent briefs built from ledger records, and skill artifacts pulled from the release channel.
+The guard (`github.com/trouble-agent/guard@v0.2.0`, `internal/guardctl`) classifies that text and
+answers with a ROUTE — deliver | review | quarantine — and this suite's half of the contract is the
+enforcement rule: **deliver is the only route that lets a mutation proceed.** Review and quarantine
+both stop it — the three actuator surfaces have no human review queue, so "a human looks before
+anyone acts" can only mean "nobody acts yet". A classification the guard cannot produce (no API key
+in `guard.api_key_env`, a transport outage, or the surface budget expiring) is an unavailable guard
+and FAILS CLOSED on every surface with typed refusal records while the daemon keeps booting and
+serving: loud, never a crash, never a bypass.
+
+Three surfaces, one guard, one policy vocabulary (`internal/guardctl/guard.go`):
+
+| # | Surface | Judged text | Refusal | Typed record |
+|---|---|---|---|---|
+| (a) | envelope ingest → incident brief derivation (`admitEvent`) | the event's composed screening text: message, culprit, logger, exception, innermost 8 stack frames, tags, extra — AFTER scrubbing (secrets never leave the host to be classified), BEFORE any event record, group fold, quota accounting or derived brief | no event record, no group, nothing downstream derives from it; the door answers 200 (the SDK keeps sending as with every other 200-level disposal: sampled, spooled) with the counter `guard_blocked_total` and the soft header naming the block | `lifecycle` /
+`stage=guard_admission` |
+| (b) | agent spawn brief assembly (`internal/flow` hot-fix lane, `screenSpawnBrief`) | the assembled agent brief the scheduler would hand an acting agent | the spawn stops BEFORE the lease, the worktree mutex or the router call → TROUBLE-FLOW-016; nothing is granted, spooled or released | same record kind |
+| (c) | skill accept (`internal/skills`: pull-install, `Approve` of a pending artifact, local `Promote`) | the artifact's own bytes — play payload plus the skill's identity and provenance | the artifact is not installed and stays exactly where it was → TROUBLE-SKILLS-013 / reason `guard_blocked` | same record kind |
+
+Every verdict — allowed or refused — files that typed `lifecycle` record
+(`stage=guard_admission`) with the verdict's `surface`, the **policy ref**
+(`github.com/trouble-agent/guard@v0.2.0/trouble-<surface>`) so a reader can resolve the exact
+decision table that judged it, the guard's own decision/route/risk vocabulary, the classifier's
+reason, `guard_errored` (an unavailable guard, versus a judgment), the input's id and sha256, and
+the measured `duration_ms` against the surface's `budget_ms`. One boot writes the posture record
+(`stage=guard_config`) naming armed/disarmed, the key variable and its presence — never the key
+value. A refusal's reason is prose from the classifier; the POLICY ref and the enum fields are the
+machine-readable half.
+
+**Latency budget, measured.** One classification is bounded per surface (`guard.ingest_budget_ms`
+750ms default, `guard.spawn_budget_ms` 2000ms, `guard.skill_budget_ms` 5000ms) — the deadline IS
+the enforcement: a classifier that has not answered when the budget expires is an unavailable
+guard and fails closed. The ingest budget is sized inside this spec's `ledger_wait` (2s, §3.7) so
+screening plus the ledger append still fits the documented on-ramp response window. The measured
+inline cost of a screening with the classifier's seam answered locally (normalization + policy +
+the typed record) is mean 8.5µs / max 24µs over 200 calls (`TestScreenLatencyBudgetMeasured`);
+`TestGuardAdmitsBenignEnvelopeWithinBudget` posts N benign envelopes with the guard inline and
+asserts every filed record's measured `duration_ms` sits inside the budget. The QA-TROUBLE-25
+gate-arm battery replays with the guard armed (`TestGateArmHostileFixtureBlockedBenignStillIngests`,
+`internal/app`): the hostile fixture is blocked at the door with its refused typed record while
+benign envelopes still ingest, and an armed-but-keyless boot stays READY and refuses with typed
+fail-closed records (`TestGateArmKeylessGuardFailsClosedAndBoots`).
+
+**Configuration and posture.** The guard is armed by the `[guard]` table (SPEC-12 §3.1e leaves:
+`guard.enabled` default **false** — the shipped posture keeps every actuator exactly as before;
+`guard.endpoint`, `guard.model`, `guard.api_key_env`, and the three budgets). Arming is one line;
+`trouble config explain` carries every leaf. An armed guard with an unset key variable is a
+supported, meaningful state: surfaces refuse with typed records and the daemon runs.
+
+```toml
+[guard]
+enabled = true                    # arm the three actuator surfaces
+api_key_env = "OPENROUTER_API_KEY"  # unset ⇒ armed-and-refusing (fail closed)
+ingest_budget_ms = 750            # inside the §3.7 ledger_wait
+```
+
+Residual, stated rather than papered over: screening composes the event's named fields and caps
+the total at `guardctl.MaxInputBytes` (16KB) — a field that overflows the cap is truncated and the
+composition's own truncation marker appears in the classified text, but a stack's frames beyond the
+innermost 8 and a payload larger than the composition cap are NOT classified. The failure mode is
+loud (the composition tells the classifier it truncated), and the guard's own classification-window
+refusal (errored, fail-closed) catches oversized normalized state.
+
 ### 3.10 Types added to SPEC-TYPES by this spec
 
 ```go
@@ -968,6 +1034,7 @@ because context loss never degrades an incident.
 | `internal/sentinel/routes_test.go` | the route matrix of §3.10a (6 rows): auto under `hub.url` set/empty × `hub.mode` hub/satellite; per-class override via longest sig-prefix; unmatched class → `default`; boot refusal on `proxy` with no hub endpoint (023) and on a prefix mapped twice; `origin.route` stamped on A and on B | every matrix row resolves to its pinned route; 100% of written records carry a non-empty `origin.route`; the refusal case is exit 13 with **0 HTTP responses served** |
 | `spool_test.go` + `routes_test.go` (the dedicated route-spool replay battery named in early drafts remains **planned, not landed**) | spool primitives — write/read round-trip, torn entry, CRC mismatch, drop-oldest, budget accounting (`spool_test.go`); route resolution stamps `origin.route` on A and B records (`routes_test.go`). The hub-killed-mid-batch cycle (spool segment, backoff, replay after the hub returns, exact footer-derived `EstLost`, duplicate idempotency-key replay) is the planned battery; the hub-side exactly-once half is proven by `internal/hub/consume_test.go` (`TestConsumeRedeliveryLandsZeroNewRecords`) | 0 undetected torn entries; `spool_bytes ≤ budget`; redelivery lands 0 new hub records |
 | `internal/sentinel/codeplane_test.go` | bundle assembly (§3.9a): a threshold crossing carries every field the sentinel owns and nothing else; a regression flags `Regressed`; a release-less group leaves `Release` empty and keeps the bundle; the convergence map rebuilds from 15m of `group` records after a restart and evicts least-recently-seen at 4096; a stale-release bundle is discarded -> `Observation.Codeplane == nil` + exactly 1 `gap` cause `codeplane_release_mismatch`; 100 stale-release admissions of one pair write 1 record; `CodeplaneFor` returns `ok=false` for a closed group | every listed field asserted non-empty on the fixture and the sensor half asserted empty; `Codeplane == nil` on the mismatch and **0 HTTP responses served** by the discard path; 0 second gap records for the memoized pair |
+| `internal/sentinel/guard_test.go` + `internal/guardctl/guard_test.go` + `internal/flow/guard_test.go` + `internal/skills/guard_test.go` + `internal/app/guard_gatearm_test.go` | the §3.10b guard on (a)/(b)/(c): a hostile fixture through the real door is blocked without an event record or group and files a refused typed record naming its policy ref; an armed keyless boot stays READY and fails closed with typed records; benign envelopes still admit with `admitted=true` records whose measured `duration_ms` sits inside the budget; a hostile spawn brief stops before the lease and the router; a refused skill artifact is never installed (`guard_blocked`, TROUBLE-SKILLS-013) | policy_ref present on every guard record; review/quarantine and errored verdicts all stop the mutation on all three surfaces; `guard_blocked_total` exact; inline screening measured inside the 750ms ingest budget |
 
 AC-derived tests: AC-10 `e2e_test.go` (real SDK envelope shapes + legacy store + DSN auth forms);
 AC-11 `group_test.go` (counters and rate); AC-12 `release_test.go`; AC-13 `quota_test.go` (official

@@ -555,8 +555,13 @@ func (p *Puller) versionRules(ctx context.Context, skill types.Skill, playBytes 
 }
 
 // install writes one verified artifact: record first, then the atomic rename
-// (§6 edge case 9: a failed ledger write rolls the install back).
+// (§6 edge case 9: a failed ledger write rolls the install back). The TRBL-154
+// guard screens the artifact BEFORE either: a refused install is typed, not
+// silent, and leaves the artifact uninstalled.
 func (p *Puller) install(ctx context.Context, skill types.Skill, playBytes []byte, stageDir, origin string) error {
+	if err := screenAccept(ctx, &p.deps, p.store, skill.Name, skill.Version, "", skill.Provenance, playBytes); err != nil {
+		return err
+	}
 	pending := p.cfg.Approve == "review"
 	state := types.SkillInstalled
 	bucket := "installed"
@@ -648,6 +653,16 @@ func (p *Puller) Approve(name string, version int, actor types.Actor, allowDowng
 		row.CanaryOverride = true
 	}
 	pending := filepath.Join(p.store.Dir(), filepath.FromSlash(row.Dir))
+	// TRBL-154 (SPEC-04 §3.11a) surface (c): the artifact is about to become
+	// INSTALLED and runnable, so it is screened here, on the bytes that will
+	// be installed. An artifact that cannot be read back cannot be screened,
+	// so the accept fails closed rather than installing blind.
+	if askill, aplay, _, aerr := readArtifact(pending); aerr != nil {
+		return newErr(types.CodeSkills007, ReasonPullRef,
+			"%s@%d cannot be read back for guard screening: %v", name, version, aerr)
+	} else if serr := screenAccept(context.Background(), &p.deps, p.store, name, version, "", askill.Provenance, aplay); serr != nil {
+		return serr
+	}
 	installed := filepath.Join(p.store.Dir(), "installed", name, fmt.Sprint(version))
 	if err := os.MkdirAll(filepath.Dir(installed), 0o700); err != nil {
 		return newErr(types.CodeSkills014, ReasonStatsWrite, "install dir: %v", err)

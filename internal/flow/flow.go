@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/trouble-agent/trouble/internal/guardctl"
 	"github.com/trouble-agent/trouble/internal/types"
 )
 
@@ -51,6 +52,12 @@ type Deps struct {
 	RuleHotfix func(inc string) bool
 
 	Actors ActorInfo
+
+	// Screen is the TRBL-154 guard seam on actuator surface (b), the agent
+	// spawn brief (SPEC-04 §3.11a). Nil = guard not mounted. Non-nil, the
+	// assembled brief is classified before any lease, worktree or router call,
+	// and a verdict that is not `deliver` stops the spawn.
+	Screen guardctl.Screener
 }
 
 // ActorInfo names the daemon on every record it writes.
@@ -393,6 +400,24 @@ func (f *Flow) Spawn(ctx context.Context, req types.SpawnRequest) (types.SpawnRe
 	f.recordSpawn(ctx, req, "request", types.SpawnRequested, map[string]any{
 		"attempts": req.Attempts, "priority_class": req.PriorityClass, "repo": req.Repo,
 	})
+
+	if req.Brief == "" {
+		req.Brief = f.briefFor(req)
+	}
+	// TRBL-154 (SPEC-04 §3.11a): surface (b), the agent spawn brief. The
+	// assembled brief is what the scheduler hands an acting agent, so it is
+	// screened BEFORE any lease, worktree mutex or router call: a refused
+	// brief grants nothing, spills nothing and releases nothing. The verdict
+	// is filed as a typed `guard_admission` lifecycle record that names its
+	// policy ref; anything but an un-errored deliver verdict stops the
+	// mutation (review has no human queue here, quarantine less so).
+	if req.Brief != "" && f.deps.Screen != nil {
+		screened, ferr := f.screenSpawnBrief(ctx, req)
+		if ferr != nil {
+			return screened, ferr
+		}
+		req = screened
+	}
 
 	lease, err := f.grantLease(inc, req)
 	if err != nil {

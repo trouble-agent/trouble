@@ -396,6 +396,12 @@ func (s *Server) handleGeneric(w http.ResponseWriter, r *http.Request, projectID
 	}
 	s.noteAccept(auth.entry)
 	s.attachRateHeader(w, r)
+	// A soft refusal (a guard block) names itself on the response the same way
+	// the envelope door does: the 200 keeps the SDK sending, the header and
+	// the filed record both carry the truth.
+	if soft := s.takeSoftCode(r.Context()); soft != "" {
+		w.Header().Set("X-Sentry-Error", soft)
+	}
 	s.writeJSON(w, http.StatusOK, map[string]any{"id": rec.Payload["native_id"]})
 }
 

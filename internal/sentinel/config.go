@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/trouble-agent/trouble/internal/guardctl"
 	"github.com/trouble-agent/trouble/internal/types"
 )
 
@@ -110,6 +111,14 @@ type Config struct {
 	// and the bind matrix when the peer address is unavailable (e.g. loopback
 	// listener behind a proxy).
 	Zone string
+
+	// Screen is the TRBL-154 guard seam (SPEC-04 §3.11a). Nil is the shipped
+	// default (`guard.enabled = false`): no event is classified and the
+	// on-ramp behaves exactly as before. Non-nil, every accepted event is
+	// classified inside admitEvent before it can become a record or a group,
+	// and a guard that cannot answer fails closed. SPEC-12 mounts it from the
+	// resolved [guard] table.
+	Screen guardctl.Screener
 }
 
 // CollectorConfig is the [sentinel.collector] block (§2.5).

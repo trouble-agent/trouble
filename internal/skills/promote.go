@@ -263,6 +263,13 @@ func (p *Promoter) Promote(c types.SkillCandidate) (types.Skill, error) {
 	if err != nil {
 		return types.Skill{}, err
 	}
+	// TRBL-154 (SPEC-04 §3.11a) surface (c): a local promotion is also a skill
+	// accept — the candidate's play is about to become INSTALLED and runnable
+	// on this host, so it is screened with the same screen the release channel
+	// faces. The teaching sig rides the record.
+	if serr := screenAccept(context.Background(), &p.deps, p.store, skill.Name, skill.Version, c.Sig, skill.Provenance, playBytes); serr != nil {
+		return types.Skill{}, serr
+	}
 	// Rehearsal proof: the play must be check_mode-clean (already asserted at
 	// draft) and the module allowlist must hold against this build.
 	if err := GateModules(skill, c.Play, p.registered()); err != nil {

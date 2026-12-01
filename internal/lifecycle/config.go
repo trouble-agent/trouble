@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/trouble-agent/trouble/internal/guardctl"
 	"github.com/trouble-agent/trouble/internal/types"
 )
 
@@ -107,6 +108,29 @@ type Config struct {
 	Sentinel struct {
 		DedupWindow types.Duration `toml:"dedup_window"`
 	} `toml:"sentinel"`
+
+	// Guard is the TRBL-154 `[guard]` table (SPEC-04 §3.11a): the prompt-
+	// injection guard placed in front of the loop's actuator surfaces —
+	// envelope ingest, the agent spawn brief, skill accept. Registered leaf
+	// by leaf like every other plane (SPEC-12 §3.1e), so each key resolves
+	// with the ordinary precedence and has its own `trouble config explain`
+	// row.
+	//
+	// The shipped default is DISARMED (`enabled = false`): the on-ramp and the
+	// other actuators behave exactly as before. Arming is one line; an armed
+	// guard that cannot answer — no API key in the named environment
+	// variable, a transport outage, or the surface budget expiring — FAILS
+	// CLOSED on every guarded surface with typed refusal records while the
+	// daemon keeps booting and serving (loud but survivable).
+	Guard struct {
+		Enabled        bool   `toml:"enabled"`
+		Endpoint       string `toml:"endpoint"`
+		Model          string `toml:"model"`
+		APIKeyEnv      string `toml:"api_key_env"`
+		IngestBudgetMS int    `toml:"ingest_budget_ms"`
+		SpawnBudgetMS  int    `toml:"spawn_budget_ms"`
+		SkillBudgetMS  int    `toml:"skill_budget_ms"`
+	} `toml:"guard"`
 
 	// Registry is the SPEC-06 §4.3 key surface internal/registry decodes from
 	// the resolved values. `plays_dir` is registered here because the ladder's
@@ -578,6 +602,13 @@ func defaults() *Config {
 	// `0` is the documented OFF. This default MUST match internal/sentinel's
 	// own compiled default — both sides pin it so a drift is caught.
 	c.Sentinel.DedupWindow = "2m"
+	c.Guard.Enabled = false
+	c.Guard.Endpoint = "https://openrouter.ai/api/alpha/decisions"
+	c.Guard.Model = "typesafe/jev-1.13"
+	c.Guard.APIKeyEnv = "OPENROUTER_API_KEY"
+	c.Guard.IngestBudgetMS = int(guardctl.DefaultIngestBudget / time.Millisecond)
+	c.Guard.SpawnBudgetMS = int(guardctl.DefaultSpawnBudget / time.Millisecond)
+	c.Guard.SkillBudgetMS = int(guardctl.DefaultSkillBudget / time.Millisecond)
 	// SPEC-05 §4.4a: the ladder's rung driver ticks every 30s by default. The
 	// default MUST match internal/ladder's own DefaultConfig — both sides pin
 	// it, so a drift between the daemon's loop and the ladder's documented
@@ -1706,6 +1737,47 @@ func registry(c *Config) []keyMeta {
 		{"sentinel.dedup_window", "sentinel", "dedup_window", c.Sentinel.DedupWindow, func(cfg *Config, v any) error {
 			d, err := asDuration(v)
 			cfg.Sentinel.DedupWindow = d
+			return err
+		}},
+		// ---- TRBL-154: the [guard] surface (SPEC-04 §3.11a), registered
+		// leaf by leaf so arming the guard is ordinary config with full
+		// precedence and provenance. The budgets are judged by
+		// internal/guardctl at mount (a non-positive budget there falls back
+		// to its documented default), the same split every plane uses (this
+		// package resolves, the owning surface judges).
+		{"guard.enabled", "guard", "enabled", c.Guard.Enabled, func(cfg *Config, v any) error {
+			b, err := asBool(v)
+			cfg.Guard.Enabled = b
+			return err
+		}},
+		{"guard.endpoint", "guard", "endpoint", c.Guard.Endpoint, func(cfg *Config, v any) error {
+			s, err := asString(v)
+			cfg.Guard.Endpoint = s
+			return err
+		}},
+		{"guard.model", "guard", "model", c.Guard.Model, func(cfg *Config, v any) error {
+			s, err := asString(v)
+			cfg.Guard.Model = s
+			return err
+		}},
+		{"guard.api_key_env", "guard", "api_key_env", c.Guard.APIKeyEnv, func(cfg *Config, v any) error {
+			s, err := asString(v)
+			cfg.Guard.APIKeyEnv = s
+			return err
+		}},
+		{"guard.ingest_budget_ms", "guard", "ingest_budget_ms", c.Guard.IngestBudgetMS, func(cfg *Config, v any) error {
+			i, err := asInt(v)
+			cfg.Guard.IngestBudgetMS = i
+			return err
+		}},
+		{"guard.spawn_budget_ms", "guard", "spawn_budget_ms", c.Guard.SpawnBudgetMS, func(cfg *Config, v any) error {
+			i, err := asInt(v)
+			cfg.Guard.SpawnBudgetMS = i
+			return err
+		}},
+		{"guard.skill_budget_ms", "guard", "skill_budget_ms", c.Guard.SkillBudgetMS, func(cfg *Config, v any) error {
+			i, err := asInt(v)
+			cfg.Guard.SkillBudgetMS = i
 			return err
 		}},
 		// SPEC-05 §4.4a: the ladder's rung-driver cadence, registered leaf by

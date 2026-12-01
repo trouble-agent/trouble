@@ -180,6 +180,13 @@ it from `registry()` and fails on any key whose row is missing):
 | `sentinel.routes.default` | `TROUBLE_SENTINEL_ROUTES_DEFAULT` |  |
 | `sentinel.routes.per_class` | `TROUBLE_SENTINEL_ROUTES_PER_CLASS` |  |
 | `sentinel.dedup_window` | `TROUBLE_SENTINEL_DEDUP_WINDOW` |  |
+| `guard.enabled` | `TROUBLE_GUARD_ENABLED` |  |
+| `guard.endpoint` | `TROUBLE_GUARD_ENDPOINT` |  |
+| `guard.model` | `TROUBLE_GUARD_MODEL` |  |
+| `guard.api_key_env` | `TROUBLE_GUARD_API_KEY_ENV` (this variable names *where* the guard key lives — see §4; the key itself stays out of argv) |  |
+| `guard.ingest_budget_ms` | `TROUBLE_GUARD_INGEST_BUDGET_MS` |  |
+| `guard.spawn_budget_ms` | `TROUBLE_GUARD_SPAWN_BUDGET_MS` |  |
+| `guard.skill_budget_ms` | `TROUBLE_GUARD_SKILL_BUDGET_MS` |  |
 | `ladder.drive_interval` | `TROUBLE_LADDER_DRIVE_INTERVAL` |  |
 | `server.profile` | `TROUBLE_SERVER_PROFILE` |  |
 | `server.hub_id` | `TROUBLE_SERVER_HUB_ID` |  |

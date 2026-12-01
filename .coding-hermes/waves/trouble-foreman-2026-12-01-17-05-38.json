@@ -8,37 +8,56 @@
   "worker_model": "glm-5.3-flash",
   "worker_provider": "zai-glm",
   "kind": "wave-recovery-verified-then-wave",
-  "status": "dispatched",
+  "status": "closed",
   "recovery_verified": {
     "wave": "trouble-foreman-2026-11-30-07-46-22",
-    "result": "already recovered by tick trouble-foreman-2026-11-30-17-44-00 and closed by 2026-12-01-12-23-52; re-verified this tick: TRBL-145-R2 + TRBL-134-R3 rows complete, both branches merged into main (git branch --merged main), worktrees reaped (git worktree list), manifest status=recovered with finished_at. Only unmerged wt/* branches are wt/TRBL-099 + wt/TRBL-105 (older evidence, preserved). No merge, rebase or board change owed."
+    "result": "already recovered by tick 2026-11-30-17-44-00 and closed by 2026-12-01-12-23-52; re-verified this tick: TRBL-145-R2 + TRBL-134-R3 rows complete, both branches merged into main, worktrees reaped, manifest status=recovered. Only unmerged wt/* branches are wt/TRBL-099 + wt/TRBL-105 (older evidence, preserved). Nothing owed."
   },
   "tasks": [
     {
       "id": "TRBL-155",
       "priority": "P3",
-      "title": "guard ships DISARMED by default with no observable signal",
-      "depends_on": [],
       "worktree": "/home/kara/worktrees/trouble-TRBL-155",
       "branch": "wt/TRBL-155",
       "base_sha": "a80c112",
-      "status": "dispatched",
-      "seat": "glm-5.3-flash @ zai-glm",
-      "brief": "/tmp/brief-TRBL-155-w20261201b.txt"
+      "seat": "glm-5.3-flash @ zai-glm (session daf30de0, state.db verified)",
+      "brief": "/tmp/brief-TRBL-155-w20261201b.txt",
+      "delivered": "560bba4 (rebased over board commit 0b25358), ff-merged, pushed",
+      "judge": "d17b378e PASS (degraded class); task-complete re-grade 9c0ee1ab PASS (degraded class)",
+      "row": "complete, evidence d17b378e"
     },
     {
       "id": "TRBL-156",
       "priority": "P3",
-      "title": "live Jev classifier only exercised through deterministic stubs",
-      "depends_on": [],
       "worktree": "/home/kara/worktrees/trouble-TRBL-156",
       "branch": "wt/TRBL-156",
       "base_sha": "a80c112",
-      "status": "dispatched",
-      "seat": "glm-5.3-flash @ zai-glm",
-      "brief": "/tmp/brief-TRBL-156-w20261201b.txt"
+      "seat": "glm-5.3-flash @ zai-glm (state.db verified)",
+      "brief": "/tmp/brief-TRBL-156-w20261201b.txt",
+      "delivered": "8fe41e7 (rebased onto 560bba4 as f8e985a), ff-merged, pushed",
+      "judge": "a6f6233c PASS (degraded); task-complete re-grade 2d9ca34e FAILED on one live drift-classification path -> fixed under TRBL-157, disclosed on the row",
+      "row": "complete, evidence a6f6233c"
+    },
+    {
+      "id": "TRBL-157",
+      "priority": "P2",
+      "worktree": "/home/kara/worktrees/trouble-TRBL-157",
+      "branch": "wt/TRBL-157",
+      "base_sha": "f8e985a",
+      "seat": "foreman-direct (trivial 2-file fix, judge-found)",
+      "delivered": "332c928 (model-word+qualifier drift rule) then 29928b1 (qualifier narrowed after judge a2c5f1c5 false-positive finding), ff-merged, pushed",
+      "judge": "c4db6f05 PASS (degraded); task-complete re-grade 001a842f PASS",
+      "row": "complete, evidence c4db6f05"
     }
   ],
-  "independence": "TRBL-155 touches internal/app/guard_wiring.go + sentinel/lifecycle config + health surface + docs/reference; TRBL-156 touches internal/guardctl (live classifier probe) + its tests. No shared files, no depends_on edges in either row (verified from JSONL rows).",
-  "notes": "Workers do NOT push and do NOT touch .coding-hermes/board/*. Foreman merges serially, gates each merged tree, runs gitreins complete per TR-251 close order, pushes main with parity check."
+  "independence": "TRBL-155 = app/health/lifecycle/types surface; TRBL-156 = guardctl probe + docs; disjoint file sets, no depends_on edges. TRBL-157 was minted mid-tick from the 156 re-grade finding.",
+  "outcomes": {
+    "pushes": "0b25358 (board), 560bba4 (TRBL-155), f8e985a (TRBL-156), 332c928 + 29928b1 (TRBL-157) — parity 0 after each",
+    "ci": "gh runs: 560bba4 success, f8e985a success; no failure to file",
+    "gates": "go build ./... + go vet ./... clean at every merged pin; go test app 149-166s, lifecycle 11.7s, sentinel 60.8s, dashboard 65.7s, types, guardctl all ok",
+    "transport": "gateway session.create DOWN (2 concurrent + 1 serial retry all refused) -> direct POST /v1/responses :8642 proved with an HTTP-PROBE-OK reply, then used for both workers (HTTP 200 each)",
+    "worktrees": "reaped trouble-TRBL-155/156/157; wt/* branches kept as evidence",
+    "judge_class": "all tier-2 passes this tick were pass_class=degraded: the second-pass reviewer produced empty/unparseable replies on z.ai"
+  },
+  "finished_at": "2026-12-01T19:35:00Z"
 }

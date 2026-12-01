@@ -112,7 +112,7 @@ type Config struct {
 	// listener behind a proxy).
 	Zone string
 
-	// Screen is the TRBL-154 guard seam (SPEC-04 §3.11a). Nil is the shipped
+	// Screen is the TRBL-154 guard seam (SPEC-04 §3.10b). Nil is the shipped
 	// default (`guard.enabled = false`): no event is classified and the
 	// on-ramp behaves exactly as before. Non-nil, every accepted event is
 	// classified inside admitEvent before it can become a record or a group,

@@ -340,7 +340,7 @@ type SubsystemOptions struct {
 	IssuesCfg        *types.IssueDeskConfig
 	SkillsCfg        *types.SkillsConfig
 	SentinelProjects []types.Project
-	// Screener is the TRBL-154 guard seam (SPEC-04 §3.11a): an explicitly
+	// Screener is the TRBL-154 guard seam (SPEC-04 §3.10b): an explicitly
 	// supplied screener wins over the [guard] config surface, exactly like
 	// SentinelProjects. Nil means the daemon resolves the guard itself —
 	// disarmed by default, armed from the resolved table.
@@ -388,7 +388,7 @@ func buildSubsystems(d *Daemon, hostID string, opts SubsystemOptions) *Subsystem
 	actor := lifecycle.Actor(types.ActorDaemon, "troubled")
 	clock := Clock{Start: d.started}
 
-	// --- TRBL-154 (SPEC-04 §3.11a): ONE guard resolved for every actuator
+	// --- TRBL-154 (SPEC-04 §3.10b): ONE guard resolved for every actuator
 	// surface. The posture record is loud on the daemon's own ledger: armed
 	// or disarmed, where the key would come from, whether it is set — never
 	// the key itself.

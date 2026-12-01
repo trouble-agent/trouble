@@ -1,6 +1,6 @@
 package sentinel
 
-// guard.go — TRBL-154, SPEC-04 §3.11a: the guard on actuator surface (a),
+// guard.go — TRBL-154, SPEC-04 §3.10b: the guard on actuator surface (a),
 // envelope ingest -> incident brief derivation.
 //
 // The on-ramp is where untrusted text enters the loop: an exception message,

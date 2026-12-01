@@ -1,5 +1,5 @@
 // Package guardctl places the prompt-injection guard (github.com/trouble-agent/guard)
-// in front of the loop's actuator surfaces (TRBL-154, SPEC-04 §3.11a).
+// in front of the loop's actuator surfaces (TRBL-154, SPEC-04 §3.10b).
 //
 // The guard classifies untrusted text and answers with a ROUTE (deliver |
 // review | quarantine), never a bare boolean. This package is the single place
@@ -27,7 +27,7 @@ import (
 	"github.com/trouble-agent/trouble/internal/types"
 )
 
-// Surface is one actuator the guard sits in front of (SPEC-04 §3.11a).
+// Surface is one actuator the guard sits in front of (SPEC-04 §3.10b).
 type Surface string
 
 const (
@@ -117,7 +117,7 @@ type Verdict struct {
 // Allowed reports whether the mutation may proceed. Only an un-errored
 // deliver verdict allows: a review or quarantine route, a block decision, or
 // an unavailable classifier all stop it (the caller's enforcement of the
-// guard's handling recommendation, SPEC-04 §3.11a).
+// guard's handling recommendation, SPEC-04 §3.10b).
 func (v Verdict) Allowed() bool {
 	return v.Decision == string(guard.DecisionAllow) &&
 		v.Route == string(guard.RouteDeliver) && !v.GuardError

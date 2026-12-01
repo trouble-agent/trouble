@@ -263,7 +263,7 @@ func (p *Promoter) Promote(c types.SkillCandidate) (types.Skill, error) {
 	if err != nil {
 		return types.Skill{}, err
 	}
-	// TRBL-154 (SPEC-04 §3.11a) surface (c): a local promotion is also a skill
+	// TRBL-154 (SPEC-04 §3.10b) surface (c): a local promotion is also a skill
 	// accept — the candidate's play is about to become INSTALLED and runnable
 	// on this host, so it is screened with the same screen the release channel
 	// faces. The teaching sig rides the record.

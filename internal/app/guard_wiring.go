@@ -1,7 +1,7 @@
 package app
 
 // guard_wiring.go — TRBL-154: mounting the prompt-injection guard on the
-// loop's actuator surfaces (SPEC-04 §3.11a).
+// loop's actuator surfaces (SPEC-04 §3.10b).
 //
 // ONE guard is built at boot and handed to every surface, so all three ledger
 // records trace to the same classifier and the same policy refs. The posture

@@ -1,6 +1,6 @@
 package sentinel
 
-// guard_test.go — TRBL-154 (SPEC-04 §3.11a): the guard on actuator surface
+// guard_test.go — TRBL-154 (SPEC-04 §3.10b): the guard on actuator surface
 // (a), envelope ingest -> incident brief derivation. This is the GATE ARM the
 // board row names: the QA-TROUBLE-25 on-ramp battery replayed with the guard
 // inline. What is pinned through the real HTTP door (`postGenericBody`):

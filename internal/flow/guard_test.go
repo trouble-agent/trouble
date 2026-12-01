@@ -1,6 +1,6 @@
 package flow
 
-// guard_test.go — TRBL-154 (SPEC-04 §3.11a): the guard on actuator surface
+// guard_test.go — TRBL-154 (SPEC-04 §3.10b): the guard on actuator surface
 // (b), the agent spawn brief. What is pinned:
 //
 //   - a hostile brief stops the spawn BEFORE the lease, the worktree mutex or

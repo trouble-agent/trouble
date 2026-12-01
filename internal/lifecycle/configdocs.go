@@ -684,7 +684,7 @@ var configKeyDocs = map[string]string{
 
 	// [sentinel]
 	"sentinel.dedup_window": "How far back the sentinel folds an identical generic JSON payload into the event it already recorded.",
-	// TRBL-154: the [guard] surface (SPEC-04 §3.11a).
+	// TRBL-154: the [guard] surface (SPEC-04 §3.10b).
 	"guard.enabled":          "Arm the prompt-injection guard on the loop's actuator surfaces — envelope ingest, the agent spawn brief, skill accept. OFF (default) leaves every actuator exactly as before. ON, a guard that cannot answer (no key in the named env variable, an outage, a budget expiry) FAILS CLOSED on every surface with typed refusal records while the daemon keeps booting and serving.",
 	"guard.endpoint":         "The decisions endpoint the guard's classifier posts to. The default is the Jev decisions endpoint (not a chat-completions URL).",
 	"guard.model":            "The classifier model id the guard screens with.",

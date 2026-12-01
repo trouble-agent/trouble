@@ -999,7 +999,7 @@ func (s *Server) admitEvent(ctx context.Context, entry *projectEntry, ev *rawEve
 	digest := sig.DigestHex()
 	sigStr := sig.String()
 
-	// TRBL-154 (SPEC-04 §3.11a): the guard screens the event's untrusted text
+	// TRBL-154 (SPEC-04 §3.10b): the guard screens the event's untrusted text
 	// here — after scrub, before any record, fold, group or quota — so a
 	// hostile payload can never reach a derived brief. A refused event writes
 	// no event record; its refusal is the typed `guard_admission` record the

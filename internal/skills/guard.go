@@ -1,6 +1,6 @@
 package skills
 
-// guard.go — TRBL-154, SPEC-04 §3.11a: the guard on actuator surface (c),
+// guard.go — TRBL-154, SPEC-04 §3.10b: the guard on actuator surface (c),
 // skill accept.
 //
 // "Accepted" here is the moment an artifact becomes INSTALLED and therefore

@@ -1,6 +1,6 @@
 package skills
 
-// guard_test.go — TRBL-154 (SPEC-04 §3.11a): the guard on actuator surface
+// guard_test.go — TRBL-154 (SPEC-04 §3.10b): the guard on actuator surface
 // (c), skill accept. What is pinned:
 //
 //   - pull-install with approve auto: a blocked artifact is REFUSED, never

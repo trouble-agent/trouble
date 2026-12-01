@@ -653,7 +653,7 @@ func (p *Puller) Approve(name string, version int, actor types.Actor, allowDowng
 		row.CanaryOverride = true
 	}
 	pending := filepath.Join(p.store.Dir(), filepath.FromSlash(row.Dir))
-	// TRBL-154 (SPEC-04 §3.11a) surface (c): the artifact is about to become
+	// TRBL-154 (SPEC-04 §3.10b) surface (c): the artifact is about to become
 	// INSTALLED and runnable, so it is screened here, on the bytes that will
 	// be installed. An artifact that cannot be read back cannot be screened,
 	// so the accept fails closed rather than installing blind.

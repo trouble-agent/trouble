@@ -109,7 +109,7 @@ type Config struct {
 		DedupWindow types.Duration `toml:"dedup_window"`
 	} `toml:"sentinel"`
 
-	// Guard is the TRBL-154 `[guard]` table (SPEC-04 §3.11a): the prompt-
+	// Guard is the TRBL-154 `[guard]` table (SPEC-04 §3.10b): the prompt-
 	// injection guard placed in front of the loop's actuator surfaces —
 	// envelope ingest, the agent spawn brief, skill accept. Registered leaf
 	// by leaf like every other plane (SPEC-12 §3.1e), so each key resolves
@@ -1739,7 +1739,7 @@ func registry(c *Config) []keyMeta {
 			cfg.Sentinel.DedupWindow = d
 			return err
 		}},
-		// ---- TRBL-154: the [guard] surface (SPEC-04 §3.11a), registered
+		// ---- TRBL-154: the [guard] surface (SPEC-04 §3.10b), registered
 		// leaf by leaf so arming the guard is ordinary config with full
 		// precedence and provenance. The budgets are judged by
 		// internal/guardctl at mount (a non-positive budget there falls back

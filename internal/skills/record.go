@@ -43,7 +43,7 @@ type Deps struct {
 	Registered func() []string
 
 	// Screen is the TRBL-154 guard seam on actuator surface (c), skill accept
-	// (SPEC-04 §3.11a). Nil = guard not mounted. Non-nil, every accept that
+	// (SPEC-04 §3.10b). Nil = guard not mounted. Non-nil, every accept that
 	// turns a pulled or pending artifact into INSTALLED screens the artifact's
 	// play payload first; a verdict that is not `deliver` refuses the accept.
 	Screen guardctl.Screener

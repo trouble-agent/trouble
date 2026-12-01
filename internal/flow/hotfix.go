@@ -245,7 +245,7 @@ func (f *Flow) worktreePath(repo, taskID string) string {
 	return filepath.Join(repo, base, taskID)
 }
 
-// screenSpawnBrief is surface (b)'s guard (TRBL-154, SPEC-04 §3.11a): the
+// screenSpawnBrief is surface (b)'s guard (TRBL-154, SPEC-04 §3.10b): the
 // assembled brief — incident title, repo, constraints, research pointers — is
 // the text an acting agent will hold, so it is classified right here, before
 // the lease the spawn would grant or the worktree anyone would cut. The

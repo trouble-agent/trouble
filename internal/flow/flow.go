@@ -54,7 +54,7 @@ type Deps struct {
 	Actors ActorInfo
 
 	// Screen is the TRBL-154 guard seam on actuator surface (b), the agent
-	// spawn brief (SPEC-04 §3.11a). Nil = guard not mounted. Non-nil, the
+	// spawn brief (SPEC-04 §3.10b). Nil = guard not mounted. Non-nil, the
 	// assembled brief is classified before any lease, worktree or router call,
 	// and a verdict that is not `deliver` stops the spawn.
 	Screen guardctl.Screener
@@ -404,7 +404,7 @@ func (f *Flow) Spawn(ctx context.Context, req types.SpawnRequest) (types.SpawnRe
 	if req.Brief == "" {
 		req.Brief = f.briefFor(req)
 	}
-	// TRBL-154 (SPEC-04 §3.11a): surface (b), the agent spawn brief. The
+	// TRBL-154 (SPEC-04 §3.10b): surface (b), the agent spawn brief. The
 	// assembled brief is what the scheduler hands an acting agent, so it is
 	// screened BEFORE any lease, worktree mutex or router call: a refused
 	// brief grants nothing, spills nothing and releases nothing. The verdict

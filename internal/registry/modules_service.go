@@ -477,7 +477,7 @@ var serviceStatusDescriptor = types.Descriptor{
 	Mutating:    false,
 }
 
-func (m *serviceStatusModule) bind(e *moduleEnv)            { m.env = e }
+func (m *serviceStatusModule) bind(e *moduleEnv)           { m.env = e }
 func (m serviceStatusModule) Descriptor() types.Descriptor { return serviceStatusDescriptor }
 
 func (m serviceStatusModule) NormalizeArgs(args map[string]any) (map[string]any, error) {
@@ -594,7 +594,7 @@ var serviceReloadDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m *serviceReloadModule) bind(e *moduleEnv)            { m.env = e }
+func (m *serviceReloadModule) bind(e *moduleEnv)           { m.env = e }
 func (m serviceReloadModule) Descriptor() types.Descriptor { return serviceReloadDescriptor }
 func (m serviceReloadModule) RollbackInvertible() bool     { return false }
 
@@ -738,7 +738,7 @@ var serviceRestartDescriptor = types.Descriptor{
 	Mutating:    true,
 }
 
-func (m *serviceRestartModule) bind(e *moduleEnv)            { m.env = e }
+func (m *serviceRestartModule) bind(e *moduleEnv)           { m.env = e }
 func (m serviceRestartModule) Descriptor() types.Descriptor { return serviceRestartDescriptor }
 func (m serviceRestartModule) RollbackInvertible() bool     { return false }
 

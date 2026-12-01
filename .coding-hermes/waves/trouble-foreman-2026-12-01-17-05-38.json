@@ -1,0 +1,44 @@
+{
+  "tick_id": "trouble-foreman-2026-12-01-17-05-38",
+  "project": "trouble",
+  "repo": "/home/kara/trouble",
+  "base": "origin/main",
+  "base_sha": "a80c112",
+  "wave_budget": 12,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "kind": "wave-recovery-verified-then-wave",
+  "status": "dispatched",
+  "recovery_verified": {
+    "wave": "trouble-foreman-2026-11-30-07-46-22",
+    "result": "already recovered by tick trouble-foreman-2026-11-30-17-44-00 and closed by 2026-12-01-12-23-52; re-verified this tick: TRBL-145-R2 + TRBL-134-R3 rows complete, both branches merged into main (git branch --merged main), worktrees reaped (git worktree list), manifest status=recovered with finished_at. Only unmerged wt/* branches are wt/TRBL-099 + wt/TRBL-105 (older evidence, preserved). No merge, rebase or board change owed."
+  },
+  "tasks": [
+    {
+      "id": "TRBL-155",
+      "priority": "P3",
+      "title": "guard ships DISARMED by default with no observable signal",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/trouble-TRBL-155",
+      "branch": "wt/TRBL-155",
+      "base_sha": "a80c112",
+      "status": "dispatched",
+      "seat": "glm-5.3-flash @ zai-glm",
+      "brief": "/tmp/brief-TRBL-155-w20261201b.txt"
+    },
+    {
+      "id": "TRBL-156",
+      "priority": "P3",
+      "title": "live Jev classifier only exercised through deterministic stubs",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/trouble-TRBL-156",
+      "branch": "wt/TRBL-156",
+      "base_sha": "a80c112",
+      "status": "dispatched",
+      "seat": "glm-5.3-flash @ zai-glm",
+      "brief": "/tmp/brief-TRBL-156-w20261201b.txt"
+    }
+  ],
+  "independence": "TRBL-155 touches internal/app/guard_wiring.go + sentinel/lifecycle config + health surface + docs/reference; TRBL-156 touches internal/guardctl (live classifier probe) + its tests. No shared files, no depends_on edges in either row (verified from JSONL rows).",
+  "notes": "Workers do NOT push and do NOT touch .coding-hermes/board/*. Foreman merges serially, gates each merged tree, runs gitreins complete per TR-251 close order, pushes main with parity check."
+}

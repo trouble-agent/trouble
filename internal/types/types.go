@@ -57,7 +57,9 @@ const (
 	PSpawn Prefix = "sp_"
 )
 
-// RecordKind enumerates the 17 record kinds (SPEC-TYPES §3.2).
+// RecordKind enumerates the 18 record kinds (SPEC-TYPES §3.2); `deploy` is the
+// hot-fix deploy leg's kind (SPEC-08 §3.12a, TRBL-152, appended after the
+// frozen seventeen — existing kinds never renumber).
 type RecordKind string
 
 const (
@@ -78,15 +80,17 @@ const (
 	KCanary    RecordKind = "canary"
 	KConfig    RecordKind = "config"
 	KLifecycle RecordKind = "lifecycle"
+	KDeploy    RecordKind = "deploy"
 )
 
 // RecordKinds lists every valid kind in SPEC-TYPES order.
 var RecordKinds = []RecordKind{
 	KEvent, KGroup, KIncident, KPlayRun, KAgentRun, KToolCall, KResearch, KVerify,
 	KIssue, KFlow, KSpawn, KSkill, KBreaker, KGap, KCanary, KConfig, KLifecycle,
+	KDeploy,
 }
 
-// Valid reports whether k is one of the 17 frozen kinds.
+// Valid reports whether k is one of the 18 frozen kinds.
 func (k RecordKind) Valid() bool {
 	for _, v := range RecordKinds {
 		if v == k {
@@ -110,7 +114,8 @@ func (k RecordKind) SigRequired() bool {
 func (k RecordKind) SpineKind() bool {
 	switch k {
 	case KIncident, KGroup, KVerify, KPlayRun, KAgentRun, KToolCall, KResearch,
-		KIssue, KFlow, KSpawn, KSkill, KBreaker, KConfig, KLifecycle, KGap, KCanary:
+		KIssue, KFlow, KSpawn, KSkill, KBreaker, KConfig, KLifecycle, KGap, KCanary,
+		KDeploy:
 		return true
 	}
 	return false

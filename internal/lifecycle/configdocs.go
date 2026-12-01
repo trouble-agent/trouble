@@ -84,6 +84,7 @@ var configDocTypeOverrides = map[string]reflect.Type{
 	"issues": reflect.TypeOf(SubsystemTable{}),
 	"skills": reflect.TypeOf(SubsystemTable{}),
 	"llm":    reflect.TypeOf(SubsystemTable{}),
+	"deploy": reflect.TypeOf(SubsystemTable{}),
 }
 
 // configDocStructPath maps a registry key to its path in the Config struct when
@@ -643,6 +644,7 @@ var configKeyDocs = map[string]string{
 	"issues":      "The `[issues]` table exactly as declared; core config carries it verbatim and the issues subsystem's own loader is the only judge of its contents.",
 	"skills":      "The `[skills]` table exactly as declared; core config carries it verbatim and the skills loop's own loader is the only judge of its contents.",
 	"llm":         "The agent stage's `[llm]` table exactly as declared; unlike the other subsystem tables a declaration that cannot be built refuses the boot.",
+	"deploy":      "The hot-fix loop's `[deploy]` table (SPEC-08 §3.12a) exactly as declared: `enabled` plus one `[[deploy.targets]]` row per repo (repo, binary, action command, receipt re-probe, timeout). The deploy leg's own loader is the only judge of its contents.",
 
 	// [secrets]
 	"secrets.environment_file": "Path of the 0600 env file resolution loads variable values from; the credentials live in that file, and this page carries the path only.",

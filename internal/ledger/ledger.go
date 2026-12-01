@@ -227,7 +227,7 @@ func spineKindNames() []string {
 		string(types.KResearch), string(types.KIssue), string(types.KFlow),
 		string(types.KSpawn), string(types.KSkill), string(types.KBreaker),
 		string(types.KConfig), string(types.KLifecycle), string(types.KGap),
-		string(types.KCanary),
+		string(types.KCanary), string(types.KDeploy),
 	}
 	return out
 }

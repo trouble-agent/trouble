@@ -5,7 +5,7 @@ Area prefix: TROUBLE-LEDGER
 Package: `internal/ledger`
 Consumed types: Record, RecordDraft, Origin, Actor, Sig, SigSource, Prefix, RecordKind, Incident, Group, GroupCounters, GapRecord, Evidence, Duration, IndexStats, QueryInfo, LedgerStatus, GroupStat, SourceAge, EvidenceBundle, RotationPolicy, RetentionPolicy, CompactionResult, PageToken, GenerationIndex, LedgerArchiveMarker
 Local types: batch, part, dayEntry, seqOffset, groupRing, writerState, headFile, reader, ref, groupSort, pageWalk, sidecarRow
-ACs: AC-6, AC-22, AC-24, AC-26, AC-30, AC-35, AC-36
+ACs: AC-6, AC-22, AC-24, AC-26, AC-30, AC-35, AC-36, AC-37
 PRD: §03, §04a, §06b, §11
 
 ## 1. Purpose
@@ -1078,6 +1078,39 @@ recorded that the escalation did NOT happen. All three are appended beside the �
 absent-never-zero per §3.10b (0 on a clean ledger is a measurement of nothing-happened), and `--json`
 stays additive.
 
+### 3.10e The deploy leg's counters — `deploy_pending` / `deployed` (amendment TRBL-152)
+
+The hot-fix loop's deploy leg (SPEC-08 §3.12a) writes the `deploy` kind (SPEC-TYPES §3.2), and the
+status surface answers one question the promotion records cannot: did the merged fix PROVE it reached
+the running binary, or is the loop's deploy gate still open? Three counters carry that answer:
+
+| Field | JSON | Derived from |
+|---|---|---|
+| `DeployPending` | `deploy_pending` | the number of `deploy` records in the day's partitions whose payload carries `status: "deploy_pending"` |
+| `Deployed` | `deployed` | the subset whose payload carries `status: "deployed"` — only the proven-recovery records |
+| `DeployRefused` | `deploy_refused` | the subset whose payload carries `status: "deploy_refused"` — the per-repo gate's refusals |
+
+The same three derivation properties §3.10a states hold, and one is added for the deploy chain: a
+count is attributed only to a `deploy` record whose payload carries one of the three pinned statuses —
+a `flow` or `incident` record that merely mentions the status strings counts nothing, and a `deploy`
+record that lost its `status` counts nothing (the walk's answer is the ledger's, not a string scan).
+The counters therefore expose the loop's deploy gate directly:
+
+1. **`deploy_pending` is the open side.** One pending record per open step (binary behind the merge,
+   failed action, unproven receipt), each carrying its `merge_commit` (SPEC-08 §3.12a's binding), so
+   `deploy_pending: 0` beside promoted hot-fixes is the statement that every merged fix the loop
+   recorded was either proven to reach the running binary or refused at the gate.
+2. **`deployed` is the close.** Only a receipt that re-ran the fault class (SPEC-08 §3.12a) produces
+   one; the counter can never be advanced by an action alone.
+3. **`deploy_refused` is the honest edge.** The per-repo gate's typed refusals are counted, never
+   silent — a spike in refusals is the fleet's signal that the `[deploy]` table lags the
+   `allowed_repos` list.
+
+The counters are appended beside the §3.10d execution counters, are ledger-derived on the read-only
+walk exactly like them (the writer's live snapshot does not re-derive §3.10a/d/e folds — the
+read-only walk is the surface that answers them), and `--json` stays additive; the text stanza gains
+one line (`deploy: pending=… deployed=… refused=…`).
+
 ## 4. Wiring
 
 ### 4.1 Producers and the single write path
@@ -1093,7 +1126,7 @@ emitting spec and are indexed generically here:
 | SPEC-05 ladder | incident, verify, breaker | SPEC-05 §3.7 |
 | SPEC-06 registry | play_run, tool_call | SPEC-06 §3.4 |
 | SPEC-07 research | research | SPEC-07 §3.6 |
-| SPEC-08 flow | flow, spawn | SPEC-08 §3.3 |
+| SPEC-08 flow | flow, spawn, deploy | SPEC-08 §3.3, §3.12a |
 | SPEC-09 issues | issue | SPEC-09 §3.4 |
 | SPEC-11 skills | skill | SPEC-11 §3.2 |
 | SPEC-12 lifecycle | config, lifecycle | SPEC-12 §3.5 |

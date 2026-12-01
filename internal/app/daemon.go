@@ -141,7 +141,7 @@ var bootPhaseNames = []string{
 	"config_resolve", "state_root", "secrets", "schema_compat", "ledger_open",
 	"config_record", "projects", "hub_gate", "bind_preflight", "scrubber",
 	"sensors_build", "subsystems", "registry", "skill_library", "llm_port",
-	"ladder", "sensors_probe", "checker_mirror", "dashboard_config",
+	"ladder", "deploy_leg", "sensors_probe", "checker_mirror", "dashboard_config",
 	"sensors_start", "dashboard_serve", "hub_runtime", "sentinel_start",
 	"background_loops", "ingest_admission", "ready",
 }
@@ -551,6 +551,18 @@ func RunDaemon(ctx context.Context, o BootOptions) (*Daemon, error) {
 	// a previous process refused. A resume failure is logged, never a boot
 	// refusal: the ladder is authoritative and its pending set is derived, so the
 	// cadence loop below retries it.
+	// 10d. the hot-fix loop's deploy leg (SPEC-08 §3.12a, TRBL-152): built only
+	// from a declared `[deploy]` table, exactly like the LLM port above. A
+	// declared table that cannot be built is a boot refusal — a malformed
+	// deploy gate must never silently switch the loop's deploy gate off.
+	phase("deploy_leg")
+	deployLeg, depErr := buildDeployLeg(d, hostID, actor)
+	if depErr != nil {
+		d.bootFailure(ctx, types.CodeLifecycle001, depErr)
+		return nil, depErr
+	}
+	d.Subsystems.Deploy = deployLeg
+
 	if resumed, rerr := d.Ladder.ResumePending(ctx); rerr != nil {
 		log.Warn("ladder resume", "err", rerr)
 	} else {

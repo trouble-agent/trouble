@@ -107,6 +107,7 @@ it from `registry()` and fails on any key whose row is missing):
 | `issues` | `TROUBLE_ISSUES` |  |
 | `skills` | `TROUBLE_SKILLS` |  |
 | `llm` | `TROUBLE_LLM` |  |
+| `deploy` | `TROUBLE_DEPLOY` |  |
 | `sensors.sample_fold_window` | `TROUBLE_SENSORS_SAMPLE_FOLD_WINDOW` |  |
 | `sensors.merge_window` | `TROUBLE_SENSORS_MERGE_WINDOW` |  |
 | `sensors.psi.enabled` | `TROUBLE_SENSORS_PSI_ENABLED` |  |

@@ -4,8 +4,8 @@ Every `TROUBLE-*` code the binary can emit, generated from the `ErrorCode`
 declarations in `internal/types`. The declarations are authoritative: this page
 is derived from them, and a Go test fails when the two drift apart.
 
-* **Measured code count at HEAD (generator run on this tree):** 211
-* **Shaped `TROUBLE-<FAMILY>-<NNN>` codes:** 210 across 13 families
+* **Measured code count at HEAD (generator run on this tree):** 217
+* **Shaped `TROUBLE-<FAMILY>-<NNN>` codes:** 216 across 14 families
 * **Codes outside that shape:** 1
 * **Regenerate with:** `python3 specs/tools/generate_error_codes.py`
 * **Drift gate:** `go test ./internal/types/ -run TestErrorCodeReference` — fails
@@ -14,9 +14,9 @@ is derived from them, and a Go test fails when the two drift apart.
 
 Re-running the regeneration command on an unchanged tree produces no diff.
 
-**Family histogram:** `HUB` 16 · `SENSORS` 26 · `LIFECYCLE` 18 · `FLOW` 19 · `REGISTRY` 18 · `SENTINEL` 23 · `LADDER` 23 · `LEDGER` 12 · `ISSUES` 10 · `RESEARCH` 10 · `SCRUB` 8 · `SKILLS` 14 · `DASHBOARD` 13.
+**Family histogram:** `HUB` 16 · `SENSORS` 26 · `LIFECYCLE` 18 · `DEPLOY` 6 · `FLOW` 19 · `REGISTRY` 18 · `SENTINEL` 23 · `LADDER` 23 · `LEDGER` 12 · `ISSUES` 10 · `RESEARCH` 10 · `SCRUB` 8 · `SKILLS` 14 · `DASHBOARD` 13.
 
-**Class histogram:** `permanent` 147 · `policy_refused` 3 · `transient` 61.
+**Class histogram:** `permanent` 152 · `policy_refused` 3 · `transient` 62.
 
 ## How this file is produced, and why the count can be trusted
 
@@ -35,10 +35,9 @@ page is no longer declared, when a class column disagrees with `CodeClass` (the 
 daemon's retry and refusal decisions actually read), or when the measured count above
 disagrees with the declarations.
 
-The declaration walk counts 208 `ErrorCode` constants — 207 shaped
-`TROUBLE-<FAMILY>-<NNN>` codes plus the unshaped `TROUBLE-REDIS-REFUSING`. A repo-wide
-regex walk (`TROUBLE-[A-Z][A-Z0-9]*-[0-9]{3}`) also returns 208 tokens, but a different
-208: it counts the `TROUBLE-A-000` sentinel described below and misses the unshaped
+The declaration walk counts 217 `ErrorCode` constants — 216 shaped `TROUBLE-<FAMILY>-<NNN>` codes plus the unshaped `TROUBLE-REDIS-REFUSING`. A repo-wide
+regex walk (`TROUBLE-[A-Z][A-Z0-9]*-[0-9]{3}`) also returns 217 tokens, but a different
+217: it counts the `TROUBLE-A-000` sentinel described below and misses the unshaped
 code. The two walks agree on the thing that matters — no declared code is absent here.
 
 ## How to read an entry
@@ -155,6 +154,19 @@ spec that owned it says, not this page.
 | `TROUBLE-LIFECYCLE-016` | `permanent` | unit missing escalation wiring | Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
 | `TROUBLE-LIFECYCLE-017` | `transient` | clock skew beyond tolerance | Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused. Retry once the named dependency recovers; if it recurs, treat it as a chronic fault rather than a blip. |
 | `TROUBLE-LIFECYCLE-018` | `permanent` | explicitly selected config file unavailable | Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
+
+### TROUBLE-DEPLOY
+
+6 code(s). Inspect the `[deploy]` table the loop's deploy leg reads (`trouble config explain`), the declared binary's build info and the `deploy` records in `trouble ledger status`.
+
+| Code | Class | Meaning (from the declaration) | Operator action |
+|---|---|---|---|
+| `TROUBLE-DEPLOY-001` | `permanent` | deploy leg disabled by config | Inspect the `[deploy]` table the loop's deploy leg reads (`trouble config explain`), the declared binary's build info and the `deploy` records in `trouble ledger status`. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
+| `TROUBLE-DEPLOY-002` | `permanent` | invalid [deploy] declaration or deploy request | Inspect the `[deploy]` table the loop's deploy leg reads (`trouble config explain`), the declared binary's build info and the `deploy` records in `trouble ledger status`. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
+| `TROUBLE-DEPLOY-003` | `permanent` | repo has no declared deploy target (typed NotConfiguredError) | Inspect the `[deploy]` table the loop's deploy leg reads (`trouble config explain`), the declared binary's build info and the `deploy` records in `trouble ledger status`. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
+| `TROUBLE-DEPLOY-004` | `permanent` | revision probe failed (binary missing/unreadable or no vcs.revision) | Inspect the `[deploy]` table the loop's deploy leg reads (`trouble config explain`), the declared binary's build info and the `deploy` records in `trouble ledger status`. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
+| `TROUBLE-DEPLOY-005` | `transient` | deploy action failed (non-zero exit or timeout) | Inspect the `[deploy]` table the loop's deploy leg reads (`trouble config explain`), the declared binary's build info and the `deploy` records in `trouble ledger status`. Retry once the named dependency recovers; if it recurs, treat it as a chronic fault rather than a blip. |
+| `TROUBLE-DEPLOY-006` | `permanent` | post-deploy receipt mismatch (revision behind or fault still reproduces) | Inspect the `[deploy]` table the loop's deploy leg reads (`trouble config explain`), the declared binary's build info and the `deploy` records in `trouble ledger status`. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
 
 ### TROUBLE-FLOW
 

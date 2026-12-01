@@ -3,9 +3,9 @@
 Spec: SPEC-08
 Area prefix: TROUBLE-FLOW
 Package: internal/flow
-Consumed types: BoardRow, BoardEvent, FileTaskRequest, FileTaskResult, FlowDriver, FlowProject, FlowTimelineStep, RouterConfig, ForemanBrief, SpawnRequest, HotfixLease, Promotion, FlowConfig, HotfixConfig, DriverHealth, IssueRef, SpoolEntry, Record, RecordKind, Sig, Duration, Prefix, Actor, Origin, Severity, Incident, AutonomyGates, Evidence, VerifyResultKind, Rule, ResearchOutcome, DoNotTouch, ToolCall, Descriptor, Diff, DiffEntry, IdempotencyClass, ErrorClass
+Consumed types: BoardRow, BoardEvent, FileTaskRequest, FileTaskResult, FlowDriver, FlowProject, FlowTimelineStep, RouterConfig, ForemanBrief, SpawnRequest, HotfixLease, Promotion, FlowConfig, HotfixConfig, DriverHealth, IssueRef, SpoolEntry, Record, RecordKind, Sig, Duration, Prefix, Actor, Origin, Severity, Incident, AutonomyGates, Evidence, VerifyResultKind, Rule, ResearchOutcome, DoNotTouch, ToolCall, Descriptor, Diff, DiffEntry, IdempotencyClass, ErrorClass, DeployConfig, DeployTarget, DeployRequest, DeployAction, DeployReceipt, DeployDecision
 Local types: rowStyle, boardIndex, leaseKey, spawnKey, budgetClock, recordSink, issueDesk, briefSource, moduleRegistrar
-ACs: AC-9, AC-19, AC-21, AC-22, AC-26, AC-32, AC-33
+ACs: AC-9, AC-19, AC-21, AC-22, AC-26, AC-32, AC-33, AC-37
 PRD: §08, §11, §12
 
 ## 1. Purpose
@@ -655,6 +655,64 @@ leaves a half-applied worktree unrecorded.**
 - Promotion closes the loop in the board: task `completed_at`/`status` remain the owner's writes; the
   `flow`/`spawn` records plus `Promotion` are the audit trail AC-19 renders.
 
+### 3.12a The deploy leg — the fix must reach the running binary (amendment TRBL-152)
+
+Promotion is not loop completion. The loop is done when the RUNNING binary reports the merged fix's
+revision AND the same fault class no longer reproduces. The deploy leg (a new package,
+`internal/deploy`, owned by this spec) is the gate between "merged" and "done", and its decision
+(`DeployDecision.LoopDone`) is the loop's completion gate:
+
+- a `deploy_pending` decision — the binary is behind the merge, the action failed, the revision still
+  mismatches, the fault class still reproduces, or no receipt command is configured — keeps the loop
+  open, and the caller MUST NOT mark the loop done; the record's `loop_done=false` states the same
+  fact the decision states;
+- a `deploy_refused` decision is a TYPED error plus one record — never a silent skip;
+- the `deployed` decision is the ONLY loop-done record, and it requires BOTH the revision match and a
+  receipt re-probe whose exit 0 proves the fault class no longer reproduces.
+
+**Gate chain (first failure wins, every refusal recorded).** 1. the host master gate `deploy.enabled`
+(default `false`, TROUBLE-DEPLOY-001); 2. the request names `merge_commit` — a chain that cannot bind
+is refused (TROUBLE-DEPLOY-002), never deployed blind; 3. the per-repo gate: exactly one
+`[[deploy.targets]]` row whose `repo` matches the incident's repo (TROUBLE-DEPLOY-003, delivered as
+the typed `NotConfiguredError` for `errors.As` callers); 4. the revision probe (TROUBLE-DEPLOY-004:
+binary missing, binary unreadable, or no `vcs.revision` — an unstamped build is a fact about the
+binary, not a deployable state).
+
+**Config.** The `[deploy]` table is a declared subsystem table (SPEC-12 §3.1b) carried verbatim to the
+leg's own strict loader: an unknown key is refused by name (TROUBLE-DEPLOY-002). Keys:
+`deploy.enabled`; per target row — `repo` (the hot-fix allowed repo this entry serves), `binary` (the
+deployed binary the leg probes), `command` (the deploy action, an argv array — never a shell string;
+the only process the leg opens), `receipt_cmd` (the fault-class re-probe, an argv array; exit 0 = the
+fault class does not reproduce, any other exit = still reproducing), `timeout` (per run, default
+`10m`). An action's or a re-probe's OUTPUT is never recorded: the receipt is the revision match plus
+the re-probe's exit, never the child's bytes.
+
+**The revision probe is the receipt's hard fact.** The leg reads the binary's own build info
+(`debug/buildinfo` — the `vcs.revision` setting `go build` stamps inside a git checkout), which says
+which commit the running binary was built from without asking the daemon or the repo.
+`deployed` = the post-action probe matches `merge_commit` AND `receipt_cmd` exits 0. A repo without a
+declared `receipt_cmd` can claim the revision but never recovery: the record stays `deploy_pending`
+with reason `receipt_cmd_not_configured`, because a loop-done receipt that did not re-run the fault
+class would be a claim the ledger cannot prove.
+
+**Ledger payloads (one record kind, `deploy`; AC-37/4).** Pinned keys: `status`
+(`deploy_pending|deployed|deploy_refused`), `inc`, `sig`, `task_id`, `spawn_id`, `repo`,
+`merge_commit`, `binary`, `reason`, `running_revision`, `loop_done`, `error_code`; when an action ran
+— `command`, `action_rc`, `action_ms`; when a receipt probe ran — `receipt_revision`,
+`receipt_revision_match`, `receipt_cmd`, `receipt_exit`, `receipt_ms`, `recovered`. The binding is a
+fold over `(inc, merge_commit)`: the open record carries the running revision, the action's keys ride
+the next record, and the `deployed` record carries the full receipt — one ledger walk binds merge
+commit → deploy action → post-deploy receipt. The `deploy` kind is an audit-spine kind (SPEC-01
+§3.1): its payloads never expire and `trouble ledger status` counts the chain (SPEC-01 §3.10e).
+
+**Wiring.** The composition root builds the leg only from a declared `[deploy]` table (nil otherwise
+— the shipped posture) at the `deploy_leg` boot phase; a declared table that cannot be built refuses
+the boot, because a malformed deploy gate must never silently switch the loop's completion gate off.
+The leg is NOT a member of the SPEC-12 §3.3a health set: five subsystem rows stay five. The
+promotion path is the leg's caller — it reports the merge commit the repo's PR machinery produced and
+consumes the decision; until that call site is armed live (the gate arm recorded as the follow-up in
+SPEC-INDEX §6.1) the decision contract above is what this spec ships and the AC is partial.
+
 ### 3.13 Ledger payloads (`flow`, `spawn`)
 
 `flow` (kind `flow`; one record per filing, comment, dispatch, gate refusal, promotion decision):
@@ -858,6 +916,7 @@ parked `spawn` record carries `reason="kill_switch"` (SPEC-05 §3 owns the check
 | Producer | Consumes | Emits (kinds) |
 |---|---|---|
 | internal/ladder | `Flow.File`, `Flow.Comment`, `Flow.Spawn`, `Flow.Promote` via `flow.*` modules | `flow`, `spawn` (forwarded through the ladder's stage) |
+| internal/deploy | the promotion path's merge-commit report; `DeployRequest`/`DeployTarget` (§3.12a) | `deploy` |
 | internal/registry | `Descriptor` for `flow.create_task/comment_task/spawn_foreman/promote/rollback` | `tool_call` |
 | internal/issues | `IssueRef` for `issue_refs`; `Comment` on recurrence | `issue` |
 | internal/research | `ResearchOutcome` for `ForemanBrief.ResearchBrief` | `research` |
@@ -875,6 +934,8 @@ sensor/sentinel event → dedup (sig) → incident detected → record
   → accepted → worktree exists in <repo>/.worktrees/<tsk_id> → leased + brief_sha256
   → SPEC-05 verify window (evidence tuple)
   → promotion (human default) → PR merge by the repo → skill candidate
+  → the deploy leg (§3.12a): deploy_pending while the running binary reports a
+    revision the merged fix is not in; deployed only with the proven receipt
   → reconcile: worktree reaped, lease released, worktrees-meta/<spawn>.json closed
 ```
 
@@ -890,7 +951,10 @@ router.*,projects.*}` and
 max_concurrent,min_free_disk_gb,worktree_base,worktree_exempt,lease_ttl,spawn_ack_timeout,
 spawn_worktree_timeout,max_attempts,min_severity,models,capability_tags,mutex_wait,test_hint_cmd}`.
 `trouble config explain` prints each resolved value with its provenance (flag > env > file > default) —
-for `flow.hotfix.enabled` that includes the fact that the default is `false`.
+for `flow.hotfix.enabled` that includes the fact that the default is `false`. The deploy leg's
+`[deploy]` table (§3.12a) is NOT part of this leaf registry: it is a declared subsystem table carried
+verbatim to the leg's own loader, and `trouble config explain` renders it by its declared key names,
+never its values.
 
 `examples/config.toml` (fleet-shaped, every value an example): `allowed_repos = ["/srv/src/payment-api"]`,
 `unit_repo_map = {"payment-worker" = "/srv/src/payment-api"}`,
@@ -930,6 +994,18 @@ at load: bad `worktree_base`, `max_concurrent > 4`, unknown `priority_class`, `r
 `hotfix=true`), TROUBLE-SCRUB-* (brief scrubbing), TROUBLE-ISSUES-* (issue desk degradation while the
 `issue_refs` are empty), TROUBLE-LEDGER-* (record append), TROUBLE-LIFECYCLE-015 (spool budget).
 
+The deploy leg's own area (SPEC-08 §3.12a; allocated in SPEC-INDEX §3.5 as TROUBLE-DEPLOY-001..006,
+each mirrored into the `deploy` record's `error_code` per SPEC-INDEX §5 rule 3):
+
+| Code | Class | Trigger | Recovery |
+|---|---|---|---|
+| TROUBLE-DEPLOY-001 | permanent | the host master gate `deploy.enabled=false` (or no deployed leg was built) | refuse with the typed error + one `deploy_refused` record; the loop stays open |
+| TROUBLE-DEPLOY-002 | permanent | the declared `[deploy]` table carries an unknown key, a target without `repo`/`binary`/`command`, a duplicated `repo`, or a non-positive `timeout`; or a deploy request names no `merge_commit` | declared-and-unbuildable = boot refusal; a request-shape refusal = typed error + `deploy_refused` |
+| TROUBLE-DEPLOY-003 | permanent | the incident's repo has no matching `[[deploy.targets]]` row | typed `NotConfiguredError` + `deploy_refused`; never a guessed binary, never a silent skip |
+| TROUBLE-DEPLOY-004 | permanent | the revision probe failed: binary missing/unreadable, or no `vcs.revision` (built unstamped) | one `deploy_pending` record naming the probe failure; the loop stays open until a receipt can run on a stamped binary |
+| TROUBLE-DEPLOY-005 | transient | the deploy action exited non-zero, timed out, or could not run | one `deploy_pending` record with `action_rc`; the loop stays open; the caller re-drives when the failure is cleared |
+| TROUBLE-DEPLOY-006 | permanent | the receipt is unproven after the action: the revision still mismatches, `receipt_cmd` still reproduces the fault class, or no `receipt_cmd` is declared | `deploy_pending` with the reason; the loop is done only on the proven receipt |
+
 ## 6. Edge cases
 
 | # | Case | Rule |
@@ -954,14 +1030,17 @@ at load: bad `worktree_base`, `max_concurrent > 4`, unknown `priority_class`, `r
 | 18 | Brief exceeds its caps | samples/stack/journal tails are truncated to the §3.14 limits and `redactions` is recorded; a brief is trimmed, never dropped, and the trim is visible in the `brief_sha256`-pinned content |
 | 19 | Research degraded, hot-fix still on | the spawn proceeds with `ResearchBrief={}` (research never blocks the lane, AC-20); the incident links the degraded research record |
 | 20 | Acknowledged, but no worktree within `spawn_worktree_timeout` | `spawn` record `state="spawn_pending"`, `reason="worktree_timeout"`, one retry, then escalate (FLOW-011) |
+| 21 | Merged, but the running binary is still the pre-fix build | the deploy leg opens the loop's deploy gate: one `deploy_pending` record (`running_binary_behind_merge`, the probed revision, `loop_done=false`, §3.12a) and NO loop-done record |
+| 22 | Deployed, but the fault class still reproduces | TROUBLE-DEPLOY-006: the receipt re-probe's exit decides — a non-zero exit keeps `deploy_pending` and `loop_done=false`, because only a receipt that re-ran the fault class proves recovery |
 
 Every case above is exercised by a named test in §7; a case with no test is a case that will be
 discovered in production instead.
 
 ## 7. Testing
 
-All tests are `internal/flow` package tests plus one end-to-end harness; `-count=1` everywhere
-(no cached greens). Numeric thresholds are pass/fail, not guidance.
+All tests are `internal/flow` package tests plus one end-to-end harness; the deploy leg's own tests
+live in `internal/deploy` and its composition tests in `internal/app` and `internal/ledger` (§3.12a).
+`-count=1` everywhere (no cached greens). Numeric thresholds are pass/fail, not guidance.
 
 | File | Cases | Threshold / assertion |
 |---|---|---|
@@ -982,6 +1061,8 @@ All tests are `internal/flow` package tests plus one end-to-end harness; `-count
 | `spool_test.go` | **AC-32**/**AC-33** (§3.9a): an `Enqueue`-only sink (the desk adapter's shape) yields EXACTLY ONE outcome — an honest `unspooled` record naming the coupling — and zero `spooled` claims; a typed-nil store is not adopted; with the flow's own store a parked spawn is one `0600` file under `<state_root>/spool/flow/spawn/` and the record says `spooled`; a drain re-dispatches with the SAME idem key against a real HTTP router, deletes the entry on success, re-drains to zero, and leaves an empty queue after a simulated restart; an entry written by one store instance is listed, decoded and replayed by a second one; `attempts`, `ttl`, `corrupt` and overflow each drop the entry with a `flow` + `spawn` record pair and zero `gap` records; overflow evicts the OLDEST entry, never the incoming one; `Flow.Run` drains the queue on its ticker. `flow_spool_wiring_test.go` (internal/app, **AC-32** at the composition root) drives the REAL `flowDeps` with the issue desk OFF (the shipped posture): the flow still receives a replayable queue, the wired sink writes one `0600` entry under the state root, and a store that cannot be built leaves the flow reporting "no queue" | 0 `spooled` records while no replayable queue is wired; exactly 1 file per entry, mode `0600`, directory `0700`; queue depth 0 after a successful replay and 0 after the restart; 2 overflow drops for 4 writes at a bound of 2; the loop test's deadline is generous by design (wall-clock driven), every other assertion is clock-injected. **AC-32 enforced by** `TestDispatchIsRefusedHonestlyWhenTheSinkIsNotReplayable`, `TestDispatchIsDurablyQueuedOnTheFlowOwnedStore`, `TestDispatchIsRecordedAsSpoolFailedWhenTheStoreRefusesTheWrite`, `TestFlowDoesNotAdoptTheDeskSpool`, `TestFlowDoesNotAdoptATypedNilStore`, `TestReplayRefusesHonestlyWithNoQueue`, `TestFlowOwnedSpoolReplayRedispatchesWithTheSameIdemKey`, `TestSpoolSurvivesRestartAndReplaysAfterIt`, `TestReplayHoldsOneInFlightDispatchPerIdemKey`, `TestReplayAcceptsA409DuplicateOnReplay`, `TestFlowSpoolSkipsForeignAndTornFiles` (internal/flow) and `TestFlowDepsWiresAQueueTheFlowCanReplayWithTheDeskOff` / `TestFlowDepsWiresNoQueueWhenTheStoreCannotBeBuilt` (internal/app); **AC-33 enforced by** `TestFlowSpoolBoundsDropOldestWithALedgerNote`, `TestReplayDropsAfterTheAttemptBudgetLeavesNothingSilent`, `TestReplayDropsAnExpiredEntry`, `TestReplayDropsACorruptEntryInsteadOfLoopingForever`, `TestReplayDueIsFalseOnAnEmptyOrBackedOffQueue`, `TestFlowRunDrainsTheQueueAndProbes` |
 | `replay_seal_test.go` | §3.9b, reproduction first and the posture second: one §3.6 dispatch 500s and parks; the project's board path MOVES and the daemon reports another `host_id` while the entry is queued; the replay's body is then byte-identical to the failed attempt's, and the record carries `payload_origin:"sealed"`, `delivered` and `diverged_fields` naming `board_path`, `priority`, `complexity`, `capability_tags`, `severity` and `host_id`; a second drain dispatches nothing; a pre-§3.9b entry (the bare marshalled `SpawnRequest`) still replays — delivered, `payload_origin:"rederived"` + `rederived_fields` — instead of being dropped as corrupt | the replayed body equals the failed attempt's on the canonical (key-sorted) JSON; 2 router requests for 2 attempts, both carrying the same `idem_key`; 0 further dispatches on a second drain; RED against the pre-§3.9b code shows the replay mutating 6 secondary fields (`board_path` moved, `P1` for `P3`, `high` for `low`, no tags, empty complexity, the new `host_id`) plus `title`/`submitted_ts` while `idem_key`/`task_id` stayed stable |
 | `internal/app/flow_bounds_wiring_test.go` | **AC-33**: the §3.9a bounds as resolved SPEC-12 §3.1d keys at the composition root: `flowSpoolBounds` over a config file with `[flow] spool_max_entries = 3` carries 3 and the §3.9a defaults for the four undeclared keys; four `Put`s through `newFlowSpool` leave three entries, report exactly one `overflow` drop for the OLDEST id and leave it off disk — where the same four writes with no `[flow]` table leave four; a two-hour-old, undecodable entry is dropped with `drop_reason:"ttl"` through `newFlowSubsystem` + `Replay` under `flow.spool_ttl = 1h`, and never with `"ttl"` under the compiled default | 2 eviction cases (configured 3 → depth 3 + oldest gone; default → depth 4); the TTL case is a 2-row table whose control row must NOT produce a `ttl` drop; reverting either the projection or the flow's construction fails the suite. Enforced by `TestFlowQueueEvictsAtTheConfiguredBoundNotAtTheConstant` and `TestFlowReplayUsesTheConfiguredTTLNotTheConstant` |
+| `internal/deploy/deploy_test.go` + `internal/deploy/config_test.go` | **AC-37** (§3.12a): the behind binary files `deploy_pending` with the probed revision and `LoopDone=false` (AC-37/1, case 21); the full chain — a REAL deploy action (argv, no shell), the probe then reading the merge commit, the receipt re-probe proving the fault class no longer reproduces — records `deployed` with `LoopDone=true` (AC-37/2, case 22's negation); the per-repo gate refuses with the typed `NotConfiguredError` + one `deploy_refused` record (AC-37/3); every record carries `merge_commit` and the `deployed` record carries `command`/`action_rc` + the receipt keys (AC-37/4); the refusals (disabled, no `merge_commit`) are typed errors with records; an unstamped binary stays pending (DEPLOY-004); no `receipt_cmd` can never close the loop; the nil leg refuses without panicking. **The receipt probe's real proof** is `TestBuildInfoProbeReadsVcsRevision`: a temp git checkout, a real `go build`, and the production probe reading back exactly the built commit — with the `-buildvcs=false` control refused as TROUBLE-DEPLOY-004 (skipped under `-short` or without go/git on PATH) | one status chain per case, asserted on the recorded statuses and payloads; the typed refusals answer `errors.As`; the integration test's shas equal `git rev-parse HEAD` |
+| `internal/app/deploy_wiring_test.go` + `internal/ledger/deploy_status_test.go` | **AC-37 at the composition root and the status surface**: `buildDeployLeg` returns nil with no declared table, a resolved leg from a valid `[deploy]` declaration, and a refusal naming the unknown key; a REAL boot with the table constructs the leg AND leaves the §3.3a health block at exactly its five late-landing rows (the AC-34 five, not six); the §3.10e counters derive `deploy_pending`/`deployed`/`deploy_refused` from the day's records only, never from other kinds that merely mention the statuses or from a status-less record; the `deploy` kind is an audit-spine kind on BOTH sides (types.SpineKind + the retention list) | 3 wiring cases + one live boot; the health assertion names the five-row set; 2/1/1 counters over the seven-record fixture (two pending, one deployed, one refused, one unpinned status, one status-less, one mentioning `flow` record) |
 
 Regression numbers carried from the judges' measurements: worktree creation cost is a full checkout
 (68 MB / 242 MB / 464 MB / 8.9 GB measured) so the disk gate and cap are exercised with those sizes
@@ -998,7 +1079,13 @@ the number the ≤30 s worktree budget must never approach in a test.
   `brief.go` (`ForemanBrief` assembly + caps), `budget.go` (the 60 s clock and per-spawn measurement),
   `timeline.go` (dashboard read model), `spool.go` + `replay.go` (§3.9a: the flow-owned dispatch queue,
   its bounds and the drain `Flow.Run` owns; §3.9b: the sealed entry payload a replay delivers, and the
-  divergence record that tells a delivered payload from a re-derived one).
+  divergence record that tells a delivered payload from a re-derived one). The deploy leg (§3.12a,
+  TRBL-152) is a second package this spec owns: `internal/deploy` with `deploy.go` (the Leg and the
+  gate → pending → action → receipt chain), `config.go` (the declared `[deploy]` table's strict
+  loader), `probe.go` (the `debug/buildinfo` receipt probe), `run.go` (the bounded argv runner) and
+  `errors.go` (the typed refusals); the composition root holds it as `Subsystems.Deploy` (a
+  non-health member) built by `internal/app/deploy.go`, and its status surface is `internal/ledger`'s
+  §3.10e counters (SPEC-01) with the CLI line in `cmd/trouble/ledger.go`.
 - **Fan-out:** `internal/flow` imports `internal/types` (all shared types) and calls
   `internal/ledger` (record append), `internal/issues` (EnsureBySig/Comment), `internal/research`
   (brief read), `internal/skills` (candidate/refusal), `internal/registry` (module registration for

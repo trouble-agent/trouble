@@ -209,6 +209,11 @@ func ReadStatus(root string) (types.LedgerStatus, error) {
 	// that sits far above an execution count is the dead-end signature: the
 	// ladder walked into the rung but nothing ran.
 	var playExecutions, playExecutionsCompleted, escalations int64
+	// SPEC-01 §3.10e (TRBL-152): the deploy leg's counters, derived from the
+	// same fold — the day's deploy records by payload status. deploy_pending
+	// is the loop-completion gate's open side (a fix merged but not proven to
+	// reach the running binary); deployed is its close.
+	var deployPending, deployed, deployRefused int64
 	// SPEC-01 §3.5b: the recorded backpressure surface, derived from the day's
 	// partitions exactly like the §3.10a rung counters — a read-only status must
 	// see a fold the writer persisted, and must agree with the live writer.
@@ -247,6 +252,18 @@ func ReadStatus(root string) (types.LedgerStatus, error) {
 				playExecutions++
 				if playRunCompleted(outcomeString(rec.Payload)) {
 					playExecutionsCompleted++
+				}
+			case rec.Kind == types.KDeploy:
+				// SPEC-01 §3.10e (TRBL-152): one counter per deploy status;
+				// only the pinned statuses count, an unparsable payload
+				// counts nothing — attributed, not inferred.
+				switch statusOf(rec.Payload) {
+				case types.DeployStatusPending:
+					deployPending++
+				case types.DeployStatusDone:
+					deployed++
+				case types.DeployStatusRefused:
+					deployRefused++
 				}
 			case typedEscalation(rec.Payload):
 				escalations++
@@ -288,6 +305,11 @@ func ReadStatus(root string) (types.LedgerStatus, error) {
 	st.PlayExecutions = playExecutions
 	st.PlayExecutionsCompleted = playExecutionsCompleted
 	st.Escalations = escalations
+	// SPEC-01 §3.10e (TRBL-152): the deploy leg's counters, published beside
+	// the rung and execution counters they extend.
+	st.DeployPending = deployPending
+	st.Deployed = deployed
+	st.DeployRefused = deployRefused
 
 	// SPEC-01 §3.5b: likewise the recorded backpressure surface. Both status
 	// paths answer the same numbers for the same ledger.
@@ -562,6 +584,14 @@ func ReadVerify(root string, day string) (VerifyReport, error) {
 // outcome is never promoted to a completion.
 func outcomeString(p map[string]any) string {
 	s, _ := p["outcome"].(string)
+	return s
+}
+
+// statusOf reads a deploy record's status field (SPEC-01 §3.10e). A record
+// that lost or never carried the field answers "", which no counter accepts —
+// an unknown status is never promoted to a count.
+func statusOf(p map[string]any) string {
+	s, _ := p["status"].(string)
 	return s
 }
 

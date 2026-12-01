@@ -43,7 +43,7 @@ var (
 	// skills, llm) and the one list of tables on the SPEC-03 §4 sensor surface,
 	// `sensors.inotify.paths` (SPEC-12 §3.1e: one `[[sensors.inotify.paths]]`
 	// table per watched path).
-	wantTableRefused = []string{"issues", "llm", "projects", "sensors.inotify.paths", "skills"}
+	wantTableRefused = []string{"deploy", "issues", "llm", "projects", "sensors.inotify.paths", "skills"}
 	// Refused by the argv secret scan (SPEC-12 §3.2): the flag NAME matches the
 	// mandatory cli_flag_secret rule and the value this inventory drives it with
 	// — the NAME of an environment variable — is not path-shaped, so the scan

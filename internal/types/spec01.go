@@ -163,8 +163,16 @@ type LedgerStatus struct {
 	// incident transitions whose payload carries pending_human:true (T18/T26
 	// and the rest of the escalation rows). It is the operator's answer to
 	// "did the ladder hand this to a human, or park it quietly?".
-	Escalations int64      `json:"escalations"`
-	Index       IndexStats `json:"index"`
+	Escalations int64 `json:"escalations"`
+	// DeployPending, Deployed and DeployRefused are the hot-fix deploy leg's
+	// ledger-derived counters (SPEC-01 §3.10e, TRBL-152): the deploy records
+	// the day's partitions carry, by payload status. deploy_pending is the
+	// loop-completion gate's open side — a fix merged but not proven to
+	// reach the running binary — and `deployed` is its close.
+	DeployPending int64      `json:"deploy_pending"`
+	Deployed      int64      `json:"deployed"`
+	DeployRefused int64      `json:"deploy_refused"`
+	Index         IndexStats `json:"index"`
 }
 
 // Reasons a status member can be absent (SPEC-01 §3.10b). They are wire values:

@@ -85,6 +85,13 @@ type Config struct {
 	// decoded by internal/llm's own strict decoder; unlike them it is core config,
 	// so a declaration that cannot be built is a file-key refusal.
 	LLMTable SubsystemTable `toml:"-"`
+	// DeployTable is the hot-fix loop's `[deploy]` table (SPEC-08 §3.12a,
+	// TRBL-152): the per-repo deploy paths (binary, argv action, receipt
+	// re-probe) captured verbatim exactly like the two subsystem tables. It is
+	// carried as declared text because the table's keys are the deploy leg's
+	// own surface; the composition root hands the text to internal/deploy's
+	// own loader, which refuses an unknown key with TROUBLE-DEPLOY-002.
+	DeployTable SubsystemTable `toml:"-"`
 
 	// Routes is the `[sentinel.routes]` surface (SPEC-04 §3.10a), registered
 	// leaf by leaf (`sentinel.routes.default`, `sentinel.routes.per_class`,
@@ -1554,6 +1561,10 @@ func registry(c *Config) []keyMeta {
 		{"issues", "", "issues", SubsystemTable{}, func(cfg *Config, v any) error { return setSubsystemTable(&cfg.IssuesTable, "issues", v) }},
 		{"skills", "", "skills", SubsystemTable{}, func(cfg *Config, v any) error { return setSubsystemTable(&cfg.SkillsTable, "skills", v) }},
 		{"llm", "", "llm", SubsystemTable{}, func(cfg *Config, v any) error { return setSubsystemTable(&cfg.LLMTable, "llm", v) }},
+		// SPEC-08 §3.12a: the hot-fix loop's deploy gate, carried verbatim like
+		// the other subsystem tables — the leg's own loader (internal/deploy)
+		// is the only judge of the keys.
+		{"deploy", "", "deploy", SubsystemTable{}, func(cfg *Config, v any) error { return setSubsystemTable(&cfg.DeployTable, "deploy", v) }},
 		// ---- the SPEC-03 §4 detection-plane surface (SPEC-12 §3.1e) ----
 		// Every key of internal/sensors' own config switch is registered
 		// leaf-by-leaf, so each resolves with ordinary precedence (flag > env >
@@ -2318,6 +2329,11 @@ func resolve(args []string, env []string, cfgPath string, explicit bool) (Resolv
 			// Same rule as the two subsystem tables: the row names the declared
 			// keys and never a value — a base_url or a key_ref is a value.
 			cv.Value = resolved.Config.LLMTable.Summary()
+		case "deploy":
+			// Same rule (SPEC-08 §3.12a): the row names the declared keys and
+			// never a value — a deploy target's binary and command paths are
+			// values the operator's environment owns.
+			cv.Value = resolved.Config.DeployTable.Summary()
 		}
 	}
 

@@ -126,7 +126,7 @@ deferred table), <code>deferred</code> (specified at interface level only; see �
 <td>SPEC-01</td>
 <td>ledger: record schema, sig format, ids, durability</td>
 <td>§03, §04a, §06b, §11</td>
-<td>AC-6, AC-22, AC-24, AC-26, AC-30, AC-35, AC-36</td>
+<td>AC-6, AC-22, AC-24, AC-26, AC-30, AC-35, AC-36, AC-37</td>
 <td>frozen</td>
 </tr>
 <tr>
@@ -175,7 +175,7 @@ deferred table), <code>deferred</code> (specified at interface level only; see �
 <td>SPEC-08</td>
 <td>flow: board-jsonl row, task-router, hot-fix spawn</td>
 <td>§08, §11, §12</td>
-<td>AC-9, AC-19, AC-21, AC-22, AC-26, AC-32, AC-33</td>
+<td>AC-9, AC-19, AC-21, AC-22, AC-26, AC-32, AC-33, AC-37</td>
 <td>frozen</td>
 </tr>
 <tr>
@@ -444,6 +444,12 @@ item ships — see §6.1) · <strong>D</strong> = deferred to v1.0 (AC text reta
 <td>SPEC-01 §3.10b</td>
 <td>B</td>
 </tr>
+<tr>
+<td>AC-37</td>
+<td>AC-37 Deploy leg: a resolved incident whose fix is merged but whose running binary still reports the pre-fix <code>vcs.revision</code> files a <code>deploy_pending</code> record and does NOT mark the loop done; after the deploy leg runs, the binary reports the fix commit and the same fault class re-fails to reproduce (the post-deploy receipt proves recovery on the NEW binary); the leg is per-repo config-gated and refuses repos without a declared deploy path with a typed error, never a silent skip; and the ledger records bind merge commit → deploy action → post-deploy receipt, with the deploy chain counted on the status surface (<code>deploy_pending</code>/<code>deployed</code>/<code>deploy_refused</code>).</td>
+<td>SPEC-08 (§3.12a), SPEC-01 (§3.10e)</td>
+<td>P</td>
+</tr>
 </tbody>
 </table>
 <p><code>[carried]</code> ACs: see §6.2 — prd-v2.3.html references AC-1..AC-17 as "carry" but does not restate their
@@ -560,7 +566,7 @@ SPEC-INDEX §6.1 — never inside a numbered spec section.</p>
 <td>SPEC-07</td>
 </tr>
 <tr>
-<td>flow, spawn</td>
+<td>flow, spawn, deploy</td>
 <td>SPEC-08</td>
 </tr>
 <tr>
@@ -653,12 +659,17 @@ SPEC-INDEX §6.1 — never inside a numbered spec section.</p>
 <tr>
 <td>TROUBLE-LIFECYCLE-0NN</td>
 <td>SPEC-12</td>
-<td>001–017</td>
+<td>001–018</td>
 </tr>
 <tr>
 <td>TROUBLE-HUB-0NN</td>
 <td>SPEC-13</td>
 <td>001–016</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-0NN</td>
+<td>SPEC-08</td>
+<td>001–006</td>
 </tr>
 </tbody>
 </table>
@@ -714,6 +725,11 @@ disjoint, two specs can never mint the same code.</p>
 <td>internal/flow</td>
 <td>SPEC-08</td>
 <td>BoardRow, SpawnRequest, HotfixLease, Promotion, FlowConfig, HotfixConfig</td>
+</tr>
+<tr>
+<td>internal/deploy</td>
+<td>SPEC-08 §3.12a</td>
+<td>DeployConfig, DeployTarget, DeployRequest, DeployAction, DeployReceipt, DeployDecision, RecordKind</td>
 </tr>
 <tr>
 <td>internal/issues</td>
@@ -842,6 +858,11 @@ resolved config, the ledger writer and the spool, and nothing consumes it in rev
 <td>none — the pointer/omitempty <code>LedgerStatus</code> shape, the <code>unmeasured</code> reason map, the writer-seat accessors and the verify report's normalized collections are shipped behaviour inside the §3.3 cut line (<code>internal/types/spec01.go</code>, <code>internal/ledger/writer.go</code>, <code>internal/ledger/ledger.go</code>, <code>internal/ledger/readonly.go</code>, <code>internal/ledger/recover.go</code>, <code>cmd/trouble/ledger.go</code>), and no deferred item is a passing condition</td>
 <td>Status <code>B</code>: the change removes a value rather than adding a consumer or a deferred artifact, and it is purely additive on the wire apart from the five members that go from a fabricated 0 to an omission plus a published reason. Named enforcing tests are <code>internal/ledger/unmeasured_status_test.go</code> (both status paths, both directions: the read-only document omits the writer-seat counters and names them, the writer-seat document carries them, the <code>no_records</code> absences, and the verify report's arrays on both paths) and <code>cmd/trouble/ledger_cli_test.go</code> (<code>TestLedgerJSONCarriesNoFabricatedZeroOrNullSpec01Section310b</code> — the real CLI's <code>--json</code> output carries no <code>fsync_calls</code>, no <code>queue_depth</code> and no <code>"seq_holes": null</code>, and the text form prints <code>unmeasured</code>).</td>
 </tr>
+<tr>
+<td>AC-37 (allocated for SPEC-08 §3.12a)</td>
+<td>the AC's gate-arm half — the promotion path calling the leg with a merge commit the repo's PR machinery reported, on a live host — is not armed in this round; the leg, its typed refusals, the record chain, the receipt probing and the status counters are shipped and tested</td>
+<td>Status <code>P</code>: everything the AC names is proven at the leg boundary and the composition root (<code>internal/deploy/deploy_test.go</code> + <code>internal/app/deploy_wiring_test.go</code> + <code>internal/ledger/deploy_status_test.go</code>, named in SPEC-08 §7): the behind binary files <code>deploy_pending</code> with <code>loop_done=false</code>, the full chain records <code>deployed</code> with the proven receipt, the per-repo gate refuses with the typed <code>NotConfiguredError</code>, and the merge commit rides every record. The one step between the shipped library and a live host is the promotion path's call site reporting the merge commit (the gate arm: merging a real canary through the loop and observing <code>deploy_pending → deployed → post-deploy receipt</code> in the ledger); landing that call site flips the AC to <code>B</code>.</td>
+</tr>
 </tbody>
 </table>
 <h3 id="62-ac-1ac-17-text-absence">6.2 AC-1..AC-17 text absence</h3>
@@ -912,7 +933,7 @@ git grep -nE 'TBD|Phase 2|TODO|consider' -- specs/   # step 6 (manual review of 
 <li>Every spec file is a new node under <code>~/trouble/specs/</code>; <code>specs/tools/selfcheck.py</code> is the
   only executable artifact in the suite (stdlib-only Python, no deps) and is the CI entry point for the
   consistency loop. Since v0.1.1 it also validates <code>SPEC-13</code> (file set 01..13) and the AC range —
-  <code>AC-1..AC-36</code> as of the AC-36 allocation for SPEC-01 §3.10b, derived from §3.2 rather than
+  <code>AC-1..AC-37</code> as of the AC-37 allocation for SPEC-08 §3.12a, derived from §3.2 rather than
   hardcoded — plus the matrix→metadata declaration check of §7 step 2b, which is the mechanical half of
   keeping this index honest.</li>
 <li>No fleet repository is modified: trouble is greenfield at <code>~/trouble</code>.</li>
@@ -924,7 +945,7 @@ Area prefix: TROUBLE-LEDGER
 Package: <code>internal/ledger</code>
 Consumed types: Record, RecordDraft, Origin, Actor, Sig, SigSource, Prefix, RecordKind, Incident, Group, GroupCounters, GapRecord, Evidence, Duration, IndexStats, QueryInfo, LedgerStatus, GroupStat, SourceAge, EvidenceBundle, RotationPolicy, RetentionPolicy, CompactionResult, PageToken, GenerationIndex, LedgerArchiveMarker
 Local types: batch, part, dayEntry, seqOffset, groupRing, writerState, headFile, reader, ref, groupSort, pageWalk, sidecarRow
-ACs: AC-6, AC-22, AC-24, AC-26, AC-30, AC-35, AC-36
+ACs: AC-6, AC-22, AC-24, AC-26, AC-30, AC-35, AC-36, AC-37
 PRD: §03, §04a, §06b, §11</p>
 <h2 id="1-purpose">1. Purpose</h2>
 <p><code>internal/ledger</code> is the single durable store of trouble: one append-only JSONL ledger per host, written by
@@ -2070,6 +2091,9 @@ not a separate mount, so an unconfigured ledger there is a disk-fill waiting for
 <span class="w">    </span><span class="nx">DiskBudgetBytes</span><span class="w">   </span><span class="kt">int64</span><span class="w">     </span><span class="s">`json:"disk_budget_bytes"`</span>
 <span class="w">    </span><span class="nx">PlayRuns</span><span class="w">          </span><span class="kt">int64</span><span class="w">     </span><span class="s">`json:"play_runs"`</span><span class="w">   </span><span class="c1">// §3.10a: rung entries recorded</span>
 <span class="w">    </span><span class="nx">AgentRuns</span><span class="w">         </span><span class="kt">int64</span><span class="w">     </span><span class="s">`json:"agent_runs"`</span><span class="w">  </span><span class="c1">// §3.10a: rung entries recorded</span>
+<span class="w">    </span><span class="nx">PlayExecutions</span><span class="w">          </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"play_executions"`</span><span class="w">           </span><span class="c1">// §3.10d: real PlayRunner runs recorded</span>
+<span class="w">    </span><span class="nx">PlayExecutionsCompleted</span><span class="w"> </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"play_executions_completed"`</span><span class="w"> </span><span class="c1">// §3.10d: runs whose outcome was a completion</span>
+<span class="w">    </span><span class="nx">Escalations</span><span class="w">             </span><span class="kt">int64</span><span class="w"> </span><span class="s">`json:"escalations"`</span><span class="w">               </span><span class="c1">// §3.10d: typed terminal escalations recorded</span>
 <span class="w">    </span><span class="nx">Index</span><span class="w">             </span><span class="nx">IndexStats</span><span class="w"> </span><span class="s">`json:"index"`</span>
 <span class="p">}</span>
 
@@ -2176,7 +2200,7 @@ not a separate mount, so an unconfigured ledger there is a disk-fill waiting for
 every counter is measured: no member is listed in <code>unmeasured</code> and none is absent. <code>trouble ledger status
 --json</code> — the read-only walk (§2.4) — omits the five members marked §3.10b (<code>last_seq_pending</code>,
 <code>fsync_calls</code>, <code>fsync_per_record</code>, <code>queue_depth</code>, <code>backpressure_total</code>) and names each in <code>unmeasured</code>
-with <code>in_process_counter</code>; everything else is identical.</p>
+with <code>in_process_counter</code>; the unbuilt index exception is specified in §3.10c.</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="nt">"last_seq"</span><span class="p">:</span><span class="mi">41207</span><span class="p">,</span><span class="nt">"last_seq_pending"</span><span class="p">:</span><span class="mi">41209</span><span class="p">,</span><span class="nt">"last_ts"</span><span class="p">:</span><span class="s2">"2026-09-16T09:14:03.221Z"</span><span class="p">,</span><span class="nt">"stall_s"</span><span class="p">:</span><span class="mf">1.2</span><span class="p">,</span><span class="nt">"loss_window_ms"</span><span class="p">:</span><span class="mi">200</span><span class="p">,</span><span class="nt">"day"</span><span class="p">:</span><span class="s2">"2026-09-16"</span><span class="p">,</span><span class="nt">"gen"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"part"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"file"</span><span class="p">:</span><span class="s2">"2026-09-16.jsonl"</span><span class="p">,</span><span class="nt">"bytes"</span><span class="p">:</span><span class="mi">30408704</span><span class="p">,</span><span class="nt">"records"</span><span class="p">:</span><span class="mi">41207</span><span class="p">,</span><span class="nt">"fsync_calls"</span><span class="p">:</span><span class="mi">11</span><span class="p">,</span><span class="nt">"fsync_per_record"</span><span class="p">:</span><span class="mf">0.000267</span><span class="p">,</span><span class="nt">"queue_depth"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"queue_cap"</span><span class="p">:</span><span class="mi">65536</span><span class="p">,</span><span class="nt">"backpressure_total"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"gap_records"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"est_lost_total"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"writer_pid"</span><span class="p">:</span><span class="mi">2028599</span><span class="p">,</span><span class="nt">"writer_version"</span><span class="p">:</span><span class="s2">"0.1.0"</span><span class="p">,</span><span class="nt">"disk_bytes"</span><span class="p">:</span><span class="mi">30408704</span><span class="p">,</span><span class="nt">"disk_budget_bytes"</span><span class="p">:</span><span class="mi">2147483648</span><span class="p">,</span><span class="nt">"index"</span><span class="p">:{</span><span class="nt">"entries"</span><span class="p">:</span><span class="mi">41207</span><span class="p">,</span><span class="nt">"groups"</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span><span class="nt">"groups_cold"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"incidents"</span><span class="p">:</span><span class="mi">2</span><span class="p">,</span><span class="nt">"sources"</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="nt">"days"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"files_scanned"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"bytes_scanned"</span><span class="p">:</span><span class="mi">30408704</span><span class="p">,</span><span class="nt">"lines_scanned"</span><span class="p">:</span><span class="mi">41207</span><span class="p">,</span><span class="nt">"torn_lines"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"corrupt_lines"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"skipped_newer_schema"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"build_ms"</span><span class="p">:</span><span class="mi">412</span><span class="p">,</span><span class="nt">"budget_ms"</span><span class="p">:</span><span class="mi">9000</span><span class="p">,</span><span class="nt">"budget_bytes"</span><span class="p">:</span><span class="mi">536870912</span><span class="p">,</span><span class="nt">"index_bytes"</span><span class="p">:</span><span class="mi">4194304</span><span class="p">,</span><span class="nt">"scan_rate_mibs"</span><span class="p">:</span><span class="mf">148.2</span><span class="p">,</span><span class="nt">"degraded"</span><span class="p">:</span><span class="kc">false</span><span class="p">,</span><span class="nt">"degraded_reason"</span><span class="p">:</span><span class="s2">""</span><span class="p">,</span><span class="nt">"truncated_before_ts"</span><span class="p">:</span><span class="s2">""</span><span class="p">,</span><span class="nt">"cold_evictions_per_min"</span><span class="p">:</span><span class="mi">0</span><span class="p">}}</span>
 <span class="p">{</span><span class="nt">"host_id"</span><span class="p">:</span><span class="s2">"7f3a91c2d4e5b607"</span><span class="p">,</span><span class="nt">"source"</span><span class="p">:</span><span class="s2">"sentinel:payment-worker"</span><span class="p">,</span><span class="nt">"zone"</span><span class="p">:</span><span class="s2">"loopback"</span><span class="p">,</span><span class="nt">"last_event_ts"</span><span class="p">:</span><span class="s2">"2026-09-16T09:14:03.221Z"</span><span class="p">,</span><span class="nt">"last_event_age_s"</span><span class="p">:</span><span class="mf">0.2</span><span class="p">,</span><span class="nt">"last_seq"</span><span class="p">:</span><span class="mi">41207</span><span class="p">,</span><span class="nt">"events_total"</span><span class="p">:</span><span class="mi">6401</span><span class="p">,</span><span class="nt">"events_24h"</span><span class="p">:</span><span class="mi">6401</span><span class="p">,</span><span class="nt">"gaps_24h"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"dropped_24h"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"redactions_24h"</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="nt">"canary_seen"</span><span class="p">:</span><span class="kc">true</span><span class="p">,</span><span class="nt">"canary_last_ts"</span><span class="p">:</span><span class="s2">"2026-09-16T09:13:00.000Z"</span><span class="p">}</span>
 <span class="p">{</span><span class="nt">"group_id"</span><span class="p">:</span><span class="s2">"grp_01J9Z6Q0M2X4T8V1K7B3N5R8WH"</span><span class="p">,</span><span class="nt">"sig"</span><span class="p">:</span><span class="s2">"sentinel:sha256v1:9f2c1d3e4b5a6c7d"</span><span class="p">,</span><span class="nt">"digest"</span><span class="p">:</span><span class="s2">"9f2c1d3e4b5a6c7d0123456789abcdef0123456789abcdef0123456789abcdef"</span><span class="p">,</span><span class="nt">"merge_key"</span><span class="p">:</span><span class="s2">"bcc48494f2190f4f"</span><span class="p">,</span><span class="nt">"source"</span><span class="p">:</span><span class="s2">"sentinel"</span><span class="p">,</span><span class="nt">"title"</span><span class="p">:</span><span class="s2">"queue wedge: pool exhausted"</span><span class="p">,</span><span class="nt">"count"</span><span class="p">:</span><span class="mi">6401</span><span class="p">,</span><span class="nt">"rate_1m"</span><span class="p">:</span><span class="mf">18.4</span><span class="p">,</span><span class="nt">"rate_5m"</span><span class="p">:</span><span class="mf">12.1</span><span class="p">,</span><span class="nt">"rate_60m"</span><span class="p">:</span><span class="mf">6.7</span><span class="p">,</span><span class="nt">"trend"</span><span class="p">:</span><span class="mf">0.52</span><span class="p">,</span><span class="nt">"first_seen_ts"</span><span class="p">:</span><span class="s2">"2026-09-16T06:00:00.000Z"</span><span class="p">,</span><span class="nt">"last_seen_ts"</span><span class="p">:</span><span class="s2">"2026-09-16T09:14:03.221Z"</span><span class="p">,</span><span class="nt">"incident_id"</span><span class="p">:</span><span class="s2">"inc_01J9Z6Q0M2X4T8V1K7B3N5R8WE"</span><span class="p">,</span><span class="nt">"counters"</span><span class="p">:{</span><span class="nt">"events"</span><span class="p">:</span><span class="mi">6401</span><span class="p">,</span><span class="nt">"suppressed"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"redacted_values"</span><span class="p">:</span><span class="mi">3</span><span class="p">,</span><span class="nt">"dropped_events"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"sample_rate"</span><span class="p">:</span><span class="mi">1</span><span class="p">},</span><span class="nt">"cold"</span><span class="p">:</span><span class="kc">false</span><span class="p">}</span>
@@ -2289,6 +2313,102 @@ no holes" and cannot be mistaken for silence.</p>
 <p><code>--json</code> stays additive apart from those five members, which go from a value to an omission. A consumer that
 read <code>status.fsync_calls</code> must now branch on presence (<code>unmeasured</code> is what to branch on); a consumer that
 silently read the old absence as 0 was reading a number the command never measured.</p>
+<h3 id="310c-unbuilt-index-incident-count">3.10c Unbuilt index incident count</h3>
+<p>The read-only status walk does not build the writer's bounded incident projection (§3.6). Its <code>index</code>
+reports <code>measured: false</code> and <code>unmeasured_reason: "read_only_path_did_not_build_index"</code>, and omits
+<code>incidents</code> from JSON rather than publishing an unmeasured zero. The writer's measured index reports its
+actual count, including zero. Counting T01 records alone is not equivalent to the writer's distinct,
+bounded incident projection; the text status likewise identifies the index as unmeasured.</p>
+<h3 id="310d-execution-counters-play-executions-and-typed-terminal-escalations-amendment-trbl-134-r3">3.10d Execution counters — play executions and typed terminal escalations (amendment TRBL-134-R3)</h3>
+<p>The §3.10a counters say the ladder ENTERED a rung; they cannot say whether anything actually ran. The
+defect they masked (TRBL-134): an incident could sit at <code>play:drafted</code> or <code>play:failed</code> forever —
+rung entries recorded, zero remedies executed, no operator notified. Three counters disambiguate:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>JSON</th>
+<th>Derived from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PlayExecutions</code></td>
+<td><code>play_executions</code></td>
+<td>the number of <code>play_run</code> records in the day's partitions</td>
+</tr>
+<tr>
+<td><code>PlayExecutionsCompleted</code></td>
+<td><code>play_executions_completed</code></td>
+<td>the subset whose payload outcome is a non-failure completion (<code>applied</code> / <code>check_only</code>; <code>failed</code>, <code>rolled_back</code>, <code>parked</code> and an absent outcome never complete)</td>
+</tr>
+<tr>
+<td><code>Escalations</code></td>
+<td><code>escalations</code></td>
+<td>the number of incident transitions whose payload carries <code>pending_human: true</code> and does not carry <code>refused: true</code></td>
+</tr>
+</tbody>
+</table>
+<p>The same three derivation properties §3.10a states hold (read-only, durable, attributed not inferred),
+and one is added for executions: a rung ENTRY is a transition record; a play_run RECORD is written by
+the registry's own append path (SPEC-06 §3.5), so <code>play_executions</code> counts runs the ledger PROVES ran.
+A <code>play_runs</code> entry count that sits far above <code>play_executions</code> is the dead-end signature this counter
+exists to name. Escalations are the typed terminal escalations of SPEC-05 §3.2 (T18/T26 and the other
+<code>pending_human: true</code> rows): the operator's answer to "did the ladder hand this to a human, or park it
+quietly?" — with <code>refused: true</code> excluded, because a refusal that names <code>escalated</code> as its <code>to</code> state
+recorded that the escalation did NOT happen. All three are appended beside the §3.10a counters, are
+absent-never-zero per §3.10b (0 on a clean ledger is a measurement of nothing-happened), and <code>--json</code>
+stays additive.</p>
+<h3 id="310e-the-deploy-legs-counters-deploy_pending-deployed-amendment-trbl-152">3.10e The deploy leg's counters — <code>deploy_pending</code> / <code>deployed</code> (amendment TRBL-152)</h3>
+<p>The hot-fix loop's deploy leg (SPEC-08 §3.12a) writes the <code>deploy</code> kind (SPEC-TYPES §3.2), and the
+status surface answers one question the promotion records cannot: did the merged fix PROVE it reached
+the running binary, or is the loop's deploy gate still open? Three counters carry that answer:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>JSON</th>
+<th>Derived from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DeployPending</code></td>
+<td><code>deploy_pending</code></td>
+<td>the number of <code>deploy</code> records in the day's partitions whose payload carries <code>status: "deploy_pending"</code></td>
+</tr>
+<tr>
+<td><code>Deployed</code></td>
+<td><code>deployed</code></td>
+<td>the subset whose payload carries <code>status: "deployed"</code> — only the proven-recovery records</td>
+</tr>
+<tr>
+<td><code>DeployRefused</code></td>
+<td><code>deploy_refused</code></td>
+<td>the subset whose payload carries <code>status: "deploy_refused"</code> — the per-repo gate's refusals</td>
+</tr>
+</tbody>
+</table>
+<p>The same three derivation properties §3.10a states hold, and one is added for the deploy chain: a
+count is attributed only to a <code>deploy</code> record whose payload carries one of the three pinned statuses —
+a <code>flow</code> or <code>incident</code> record that merely mentions the status strings counts nothing, and a <code>deploy</code>
+record that lost its <code>status</code> counts nothing (the walk's answer is the ledger's, not a string scan).
+The counters therefore expose the loop's deploy gate directly:</p>
+<ol>
+<li><strong><code>deploy_pending</code> is the open side.</strong> One pending record per open step (binary behind the merge,
+   failed action, unproven receipt), each carrying its <code>merge_commit</code> (SPEC-08 §3.12a's binding), so
+   <code>deploy_pending: 0</code> beside promoted hot-fixes is the statement that every merged fix the loop
+   recorded was either proven to reach the running binary or refused at the gate.</li>
+<li><strong><code>deployed</code> is the close.</strong> Only a receipt that re-ran the fault class (SPEC-08 §3.12a) produces
+   one; the counter can never be advanced by an action alone.</li>
+<li><strong><code>deploy_refused</code> is the honest edge.</strong> The per-repo gate's typed refusals are counted, never
+   silent — a spike in refusals is the fleet's signal that the <code>[deploy]</code> table lags the
+   <code>allowed_repos</code> list.</li>
+</ol>
+<p>The counters are appended beside the §3.10d execution counters, are ledger-derived on the read-only
+walk exactly like them (the writer's live snapshot does not re-derive §3.10a/d/e folds — the
+read-only walk is the surface that answers them), and <code>--json</code> stays additive; the text stanza gains
+one line (<code>deploy: pending=… deployed=… refused=…</code>).</p>
 <h2 id="4-wiring">4. Wiring</h2>
 <h3 id="41-producers-and-the-single-write-path">4.1 Producers and the single write path</h3>
 <p>Every subsystem appends through <code>Ledger.Append</code>; nothing else opens a file in <code>ledger/</code>. The ledger is the
@@ -2330,8 +2450,8 @@ emitting spec and are indexed generically here:</p>
 </tr>
 <tr>
 <td>SPEC-08 flow</td>
-<td>flow, spawn</td>
-<td>SPEC-08 §3.3</td>
+<td>flow, spawn, deploy</td>
+<td>SPEC-08 §3.3, §3.12a</td>
 </tr>
 <tr>
 <td>SPEC-09 issues</td>
@@ -2668,12 +2788,13 @@ same commit rebuilt the same 512 MiB fixture in 9,747 ms at 51.6 MiB/s on a clea
 (bar 9,000 ms / 60 MiB/s → FAIL) while a dev box at load_avg 10.78 was graded 30,000 ms / 20 MiB/s → PASS —
 a 3.3× looser bar for the busier box. <code>internal/loadfence</code> resolves a per-host <strong>Profile</strong> from two pilots
 plus load: an I/O pilot (write+read 8 MiB, then 16 fsyncs of 4 KiB blocks, expressed as a multiple of the
-§1 reference numbers), a CPU pilot (fixed integer workload vs a 21.3 ms reference cost), and load_avg_1m
-over 16 reference cores. The scale a budget consumes is
-<code>max(1, measured_multiple) × (1 + load_avg_1m / 16)</code> — clamped so a host can only ever LOOSEN a budget
-relative to the reference numbers, never tighten one (a budget the reference host meets must stay meetable
-here), and <code>TROUBLE_HOST_CALIB</code> pins the multiples so an operator override still wins over automatic
-calibration. Rules the tests follow:</p>
+§1 reference numbers), a CPU pilot (a mixed workload — tight integer work, allocation, mutex handoff and
+memory traffic — against a 26.1 ms reference-class cost, §7b), and load_avg_1m over the measuring HOST's
+own cores. The scale a budget consumes is
+<code>max(1, measured_multiple) × (1 + load_avg_1m / host cores)</code> — clamped so a host can only ever LOOSEN a
+budget relative to the reference numbers, never tighten one (a budget the reference host meets must stay
+meetable here), and <code>TROUBLE_HOST_CALIB</code> pins the multiples so an operator override still wins over
+automatic calibration. Rules the tests follow:</p>
 <ol>
 <li><code>TestRebuildBudget</code> (§7 row <code>index_test.go</code>): the enforced 9,000 ms budget is multiplied by <code>Scale()</code>, and
    the 60 MiB/s scan-rate floor is divided by it (<code>60 / Scale()</code>) — a TIME scales up with the box's
@@ -2762,6 +2883,44 @@ calibration. Rules the tests follow:</p>
 </ol>
 <p>No §7 number is relaxed: a reference-class host meets every original figure, and every scaled assertion
 still fails on a genuine multi-x regression regardless of which host it lands on.</p>
+<h3 id="7b-contention-divides-by-the-hosts-own-cores-and-the-cpu-pilot-is-mixed-qa-trouble-17">7b. Contention divides by the host's own cores, and the CPU pilot is mixed (QA-TROUBLE-17)</h3>
+<p>Four clean-machine QA batteries graded one product tree red on the §7 host-measured budgets while hosted
+CI was green at the same SHA. Both defects were in the calibration, not in the product, and both are in
+the line the failing run printed: <code>io x1.22 cpu x0.71 load 1.01/16 cores</code> on a box whose <code>nproc</code> is 8.</p>
+<ol>
+<li><strong>The contention divisor is the measuring host's core count.</strong> load_avg_1m counts THIS host's runnable
+   threads, so the per-core pressure it states is <code>load_avg_1m / runtime.NumCPU()</code>. Dividing by the
+   reference host's 16 priced the 8-vCPU bunker at <code>1 + 3.45/16 = 1.22×</code> when its own run queue was
+   <code>1 + 3.45/8 = 1.43×</code> per core, so the loosening was systematically too small on exactly the smaller
+   boxes the batteries run on. <code>CalibReferenceCores</code> (16) remains the reference baseline the pilots'
+   absolute costs and these floors describe; it is no longer a divisor anywhere. A <code>Profile</code> records the
+   core count it measured on (<code>Cores</code>), a profile that records none means the current host, and the
+   calibration summary line prints the divisor actually used (<code>load 3.45/8 cores</code>), so the arithmetic can
+   be checked against <code>nproc</code> on the box that produced it. The regression over the old arithmetic is
+   <code>TestContentionDividesByHostCores</code>: 8 cores at load 3.45 must read ≈1.43×, and a 16-denominator
+   reading (≈1.22×) fails it.</li>
+<li><strong>The CPU pilot prices mixed work, not an ALU.</strong> A tight integer loop measured the 8-vCPU bunker
+   FASTER than the reference class (0.71, clamped to 1.0 — no loosening) while the gated workloads on
+   that box ran ~3x slower, because their cost is allocation, lock handoff and memory traffic, none of
+   which a register loop touches. <code>MeasureComputePilot</code> now pays four prices in one wall-clock window:
+   tight integer work, 96-byte heap objects held in a small ring (allocator plus scavenger), a fixed
+   number of goroutines taking one mutex (lock handoff and wake-up), and a cache-line-strided
+   read-modify-write sweep of a 16 MiB buffer (memory traffic). Phase sizes and the worker count are
+   fixed, so the pilot prices ONE unit of work and a larger box does not win it for free. The
+   reference-class cost of the whole mixed pilot is 26.1 ms (16 cores, kernel 7.0.0-38-generic, Go
+   1.26.11; minimum of twelve freshly-started binaries' best-of-five runs on 2026-11-17), replacing the
+   integer pilot's 21.3 ms.</li>
+<li><strong>The floors stay the §1 reference-class measurements.</strong> The absolute numbers in §7 are unchanged:
+   they are what the reference class — kernel 7.0.0-30-generic or later, Go 1.26.x, 16 cores, 1,421 MiB/s
+   block I/O, fsync p50 2.0 ms — meets on a quiet host, and the per-host factor above is the only thing
+   that moves them. A quiet reference-class host measures both multiples at or below 1, both clamps hold
+   them at 1, and every §7 figure is asserted exactly. A slower or smaller host loosens by its own
+   measured cost and its own per-core load, which is the only direction a budget may move.</li>
+</ol>
+<p><code>TestComputePilotMeasuresMixedWork</code> proofs item 2 in both directions: the mixed pilot must cost
+materially more than its integer phase alone, each non-integer phase must cost measurable time, the
+memory phase must cost orders of magnitude more over 16 MiB than over 1 KiB, and the allocation phase
+must cost more than the same iteration count writing into one reused object.</p>
 <h2 id="8-hilo-impact">8. hilo impact</h2>
 <p><strong>Packages/files created by this spec</strong> (greenfield repository <code>~/trouble</code>; no fleet repository is
 touched — the only repository in scope is the new one):</p>
@@ -2998,7 +3157,7 @@ its generic flattening, so this package owns its schema without the precedence e
 <div class="codehilite"><pre><span></span><code><span class="k">[scrub]</span>
 <span class="n">rules_version</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="w">              </span><span class="c1"># bumped ONLY when the mandatory set changes (§4)</span>
 <span class="n">max_bytes_default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">262144</span>
-<span class="n">rule_timeout</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"250ms"</span>
+<span class="n">rule_timeout</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="s2">"250ms"</span><span class="w">       </span><span class="c1"># CPU time for ONE rule evaluation, not wall time (§3.8)</span>
 <span class="n">prefilter</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w">           </span><span class="c1"># anchored alternation fast path</span>
 <span class="n">boundary_verify</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w">           </span><span class="c1"># fixed; any other value is SCRUB-002</span>
 <span class="n">entropy</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w">           </span><span class="c1"># optional rule 14</span>
@@ -3374,7 +3533,7 @@ value. <code>ByRule</code> keys are rule names from the closed set of §3.3 plus
 <tr>
 <td>A rule's evaluation exceeds <code>rule_timeout</code> (250 ms default)</td>
 <td>TROUBLE-SCRUB-005 (transient)</td>
-<td>fail closed: <code>Value=nil</code>, <code>Redactions=0</code>, <code>fail_closed</code> incremented, caller emits a <code>gap</code> with cause <code>scrub_failed</code></td>
+<td>fail closed: <code>Value=nil</code>, <code>Redactions=0</code>, <code>fail_closed</code> incremented, caller emits a <code>gap</code> with cause <code>scrub_failed</code>. The budget is <strong>CPU time for that rule</strong>: the engine samples the running thread's runqueue wait (<code>/proc/thread-self/schedstat</code>) and charges the rule its elapsed time minus that wait, so host descheduling cannot fail a payload closed. A host without schedstat measures 0 wait and the raw wall clock applies</td>
 </tr>
 <tr>
 <td>A rule returns an engine error (bad state, counter overflow)</td>
@@ -3661,7 +3820,7 @@ which table scrubbed each ledger line, so a forensic read never has to guess.</p
 <tr>
 <td>TROUBLE-SCRUB-005</td>
 <td>transient</td>
-<td>rule evaluation exceeded <code>rule_timeout</code> (250 ms)</td>
+<td>rule evaluation exceeded <code>rule_timeout</code> (250 ms of CPU time for that rule; runqueue wait the host imposed is discounted, §3.8)</td>
 <td>fail closed; <code>timeouts</code> incremented</td>
 <td>caller's <code>gap</code> record, cause <code>scrub_failed</code></td>
 </tr>
@@ -8115,6 +8274,13 @@ a guard, a refusal or an edge's legality; both are record-side attribution.</p>
 <li><strong>The refusal path is unchanged.</strong> <code>refuseLocked</code> writes its own payload (§3.3) and never carries
    <code>rung_entry</code>.</li>
 </ol>
+<h3 id="32c-amendment-trbl-143-human-close-of-a-failed-play-t50a">3.2c Amendment TRBL-143 — human close of a failed play (T50a)</h3>
+<p>T50a permits <code>play:failed</code> → <code>resolved</code> on <code>human_close</code>, with the human as
+resolution evidence, the same non-stage semantics as T50, and an incident transition
+record carrying <code>state</code> and <code>resolved_ts</code>. The timestamp is set at the transition.
+A daemon must not take this human edge. Other close edges and refusals remain unchanged.
+The dashboard close action accepts a reason and resolution and records the human decision
+as specified in SPEC-10 §4.2.</p>
 <h3 id="33-refused-transitions-trouble-ladder-001">3.3 Refused transitions — TROUBLE-LADDER-001</h3>
 <p>A refusal appends <code>I⟨refused:true, from, to, illegal:true, error_code:TROUBLE-LADDER-001⟩</code>, increments the
 incident's <code>illegal_transitions</code> counter, leaves the state untouched, and returns the error to the caller.</p>
@@ -8530,7 +8696,17 @@ correlation:</p>
   inside <code>reopen_window</code> → T42 (same incident id, <code>reopen_count++</code>); else T01 (new incident).
   The idempotency key inside the fold is the arriving <code>ev_</code> event id: replaying the same arrival yields one
   record and one counter increment. <strong>Never a duplicate</strong> — one incident, one group, one issue, one board
-  row for a given sig at any time (INV-1).</li>
+  row for a given sig at any time (INV-1).
+  T01 records the incident's <strong>subject</strong> — <code>&lt;identifier&gt;: &lt;message&gt;</code>, where the identifier is the merge
+  subject of this section (the unescaped unit name for <code>unit</code>, <code>unit:&lt;name&gt;</code>/<code>project:&lt;id&gt;</code> for <code>app</code>, the
+  <code>sensor|scope</code> pair for <code>resource</code>) and the message is the source's own text (<code>detail.msg</code> for journald
+  and psi) or, for a D-Bus unit arrival that publishes no log line, the state transition it reported
+  (<code>unit_substate=&lt;s&gt; via &lt;arrival_path&gt;</code>). An identifier with no message records the identifier alone, a
+  message with no identifier records the message alone, and a signal with neither records none — every
+  surface then falls back to the group title / sig id it already carries. The subject is a projection
+  field (<code>Incident.Subject</code>, SPEC-TYPES §3.7), rehydrated on a boot rebuild exactly like <code>state</code>/<code>grp</code>,
+  and it is rendered by the dashboard incident row (SPEC-10 §2.1.2) and by <code>trouble topology</code>
+  (SPEC-12 §3.7) so an operator never opens the ledger to learn which unit failed (TRBL-126).</li>
 <li><strong>Secondary key <code>inKey</code></strong> (the cross-plane link for AC-22):
   <code>inKey = "ink_" + hex(sha256(source_class + US + subject + US + taxonomy + US + app_kind))[:16]</code>
   where <code>source_class</code> ∈ {<code>app</code> (sentinel, collector, generic), <code>unit</code> (journald, dbus),
@@ -9240,7 +9416,8 @@ admitted incident stayed in <code>recorded</code> until a person clicked the das
 never drafted and the remediation half of the product was inert end to end.</p>
 <p>The driver is the missing production caller. <code>Ladder.Drive(ctx)</code> walks the open incidents that are in
 <code>recorded</code>, and <code>Ladder.DriveOne(ctx, inc)</code> advances one of them to the FIRST rung its ceiling admits,
-in ladder order play → research → agent. Both are table-driven, not hand-rolled:</p>
+in ladder order play → research → agent (the walk then continues through the rung's own rows, §4.4b).
+Both are table-driven, not hand-rolled:</p>
 <table>
 <thead>
 <tr>
@@ -9297,7 +9474,67 @@ in ladder order play → research → agent. Both are table-driven, not hand-rol
 <p><code>Ladder.DriveStats()</code> exposes the process-local seam counters (<code>ResumeCalls</code>, <code>DriveCalls</code>,
 <code>Advanced</code>) so a boot test can prove the boot leg ran without waiting for a tick. It is a trace of
 this process, never a health surface: the authoritative answer to "how much remediation happened" is
-the ledger's <code>play_runs</code> / <code>agent_runs</code> fold (SPEC-01 §3.10a).</p>
+the ledger's <code>play_runs</code> / <code>agent_runs</code> fold (SPEC-01 §3.10a) and its §3.10d execution counters.</p>
+<h3 id="44b-the-terminal-walk-an-unattended-incident-reaches-a-run-a-next-rung-or-the-operator-amendment-trbl-134-r3">4.4b The terminal walk — an unattended incident reaches a run, a next rung, or the operator (amendment TRBL-134-R3)</h3>
+<p>Rule 1 above made <code>Ladder.DriveOne</code> advance an incident to the FIRST rung its ceiling admits — and stop
+there. The dead-end the stop left behind (TRBL-134): <code>play:drafted</code> with no runnable task, <code>play:failed</code>
+and <code>research:skipped</code> are legal states, so a paused driver rested in them forever. Nothing executed a
+remedy and nothing escalated, yet every such incident LOOKED handled: rung entries existed, no operator
+was notified. R3 amends the driver: one <code>DriveOne</code> pass now walks the incident as far as the §3.2 table
+lets it go (bounded by an internal step fence, a runaway guard — not policy), within one
+<code>ladder.drive_interval</code> tick of the admission.</p>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>Driver rows (table order)</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>play:drafted</code></td>
+<td><code>T08</code> when a play and runner exist (candidate), then <code>T09</code></td>
+<td><code>T08</code> enters the run-started checkpoint (<code>play:check_only</code>); <code>T09</code> fails the rung closed (<code>play:failed</code>, <code>reason:no_runnable_task</code>)</td>
+</tr>
+<tr>
+<td><code>play:failed</code></td>
+<td><code>T13</code> (transient failure, runs left), else <code>T14</code> (research driver wired) / <code>T15</code> (no driver), <code>T18</code> at a <code>play</code> ceiling</td>
+<td>retry (<code>play:drafted</code>), rung advance (<code>research:requested</code> / <code>research:skipped</code>), or the typed terminal escalation (<code>escalated</code>, <code>pending_human: true</code>)</td>
+</tr>
+<tr>
+<td><code>research:skipped</code></td>
+<td><code>T25</code> when the agent rung is reachable (port, lease, budget, strikes), else <code>T26</code></td>
+<td><code>agent:running</code>, or the typed terminal escalation at a <code>research</code> ceiling / exhausted agent budget (<code>pending_human: true</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Rules:</p>
+<ol>
+<li><strong>T08 and T09 are complements, and the drafted rung is never a resting place.</strong> <code>T08</code>'s guard refuses
+   a play that declares <code>check_mode=false</code> under the current gate (<code>TROUBLE-LADDER-011</code>); exactly that
+   class is <code>T09</code>'s accept set ("no runnable task under the current gate", §3.2). A play that exists but
+   cannot run therefore exits through <code>T09</code>, and a missing play never reaches <code>T08</code> (which would claim a
+   run started without one). A driver that offers only <code>T08</code> strands the incident at <code>play:drafted</code>.</li>
+<li><strong>A refusal never stops the walk.</strong> The guard's refusal is recorded by the ladder's one refusal path
+   (<code>refused: true</code>, the code, the reason); the next candidate row in table order is the table's own
+   answer. Only two codes hold the whole incident — <code>TROUBLE-LADDER-010</code> (kill-switch) and
+   <code>TROUBLE-LADDER-014</code> (open scope breaker) — and a store-level ledger failure aborts the walk with a
+   reported error rather than walking on a broken ledger (<code>DriveReport.Failed</code>).</li>
+<li><strong>The walk ends where the table's rows end.</strong> <code>play:check_only</code>, <code>play:applied</code>, <code>research:requested</code>
+   and <code>agent:running</code> have no driver row: continuing progress belongs to the run's own checkpoints
+   (<code>T10</code>/<code>T11</code>, the research driver's return rows), the sensors' verify evidence (<code>T38</code>–<code>T41</code>) and the
+   human edges (<code>T49</code>/<code>T50</code>) — never to the cadence loop. A terminal state is never re-entered.</li>
+<li><strong>The operator-resolution path is the escalation itself.</strong> <code>T18</code>/<code>T26</code> records carry
+   <code>pending_human: true</code>; they are visible to an operator as <code>escalations</code> on <code>trouble ledger status</code>
+   (SPEC-01 §3.10d) in one drive interval, and a refused stage entry stays in <code>ResumePending</code>'s set for
+   re-evaluation after a freeze (§4.4a rule 5). A transition that names <code>escalated</code> as its <code>to</code> state
+   but was REFUSED (<code>refused: true</code>) is recorded as a refusal and never counts as an escalation.</li>
+<li><strong>The walk fabricates nothing.</strong> No <code>agent_run</code> record is written without an actual agent stage run,
+   no play_run without an actual <code>PlayRunner</code> run, and an incident whose every candidate row refused
+   keeps its state byte-identical (INV-6). The §3.10a/§3.10d counters are the ledger-level proof that
+   entries and executions never diverge silently.</li>
+</ol>
 <h2 id="5-errors">5. Errors</h2>
 <table>
 <thead>
@@ -9492,9 +9729,9 @@ re-minted here.</p>
 </ol>
 <h2 id="7-testing">7. Testing</h2>
 <p><code>internal/ladder/statemachine_test.go</code>
-- The transition table is data: 50 legal vectors (T01–T50) + 14 refusal vectors (R01–R14) asserted
+- The transition table is data: 51 legal vectors (T01–T50 and T50a) + 14 refusal vectors (R01–R14) asserted
   cell-by-cell — resulting <code>LadderState</code>, emitted record kind, the exact <code>payload</code> keys, and the exact
-  error code. A count guard asserts <code>len(legal)=50 &amp;&amp; len(refused)=14</code> so a table edit cannot silently drop
+  error code. A count guard asserts <code>len(legal)=51 &amp;&amp; len(refused)=14</code> so a table edit cannot silently drop
   an edge. Threshold: 0 uncovered rows.
 - The human ack/close edges (§3.2a): T49 lands in <code>acknowledged</code> and its record stamps <code>state</code>; T50 closes
   from there with no evidence tuple and stamps <code>resolved_ts</code>; <code>acknowledged</code> has no edge into <code>resolved</code>
@@ -11226,6 +11463,316 @@ cycle. Changes to the frozen <code>types.Module</code> interface are blast-radiu
 forbidden in v0.1; changes inside the package stay behind <code>Call</code>. No fleet repo, unit, board or
 configuration is modified by this spec: <code>${STATE_ROOT}</code> is a default, not a fleet path, and the polkit
 artifact is written only by an explicit <code>trouble install --polkit</code> on the host that runs the daemon.</p>
+<h2 id="8a-toolset-the-wrap-vs-build-verdict-amendment-trbl-139">8a. Toolset — the wrap-vs-build verdict (amendment TRBL-139)</h2>
+<p>Provenance: kanban card <code>t_4a8a2008</code> (toolset verdict, 2026-09-16), landed as board row TRBL-139. This
+section adds nothing to the frozen surface above; it records, for each external tool the verdict
+considered, which way the wrap-vs-build call went, which stage of the §2.3 call contract governs an
+invocation of it, and — the part that decays fastest — where the shipped tree diverged and why.</p>
+<p>Two laws govern every entry below:</p>
+<ul>
+<li><strong>The wrap-vs-build verdict never adds a dependency silently.</strong> <code>go.mod</code> at this amendment carries
+  exactly four direct requires (<code>BurntSushi/toml</code> v1.6.0, <code>godbus/dbus/v5</code>, <code>redis/go-redis/v9</code>,
+  <code>golang.org/x/sys</code>). Any entry whose verdict is <em>wrap</em> must either already appear there or be recorded
+  as deferred; an entry that appears in neither list is a bug in this section, not a licence to add one.</li>
+<li><strong>The no-shell rule outranks convenience.</strong> §3.11 refuses a shell and arbitrary argv without exception,
+  so a tool whose only interface is a CLI process is only reachable as a <em>fixed, module-owned argv</em> (the
+  <code>internal/lifecycle/ops.go</code> pattern), never as a user-supplied command line. Where a library exists,
+  the wrap-vs-build verdict prefers it; where the only option is a GPL CLI whose output the daemon would
+  have to parse, the verdict is build.</li>
+</ul>
+<p>Status vocabulary used below: <strong>shipped</strong> (code in the tree does the job today), <strong>seam</strong> (an interface
+exists and is compiled only behind a build tag), <strong>deferred</strong> (no code; the verdict is recorded so a
+future round inherits the decision rather than re-litigating it).</p>
+<h3 id="8a1-gopsutil-process-metrics">8a.1 gopsutil — process metrics</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source library + licence</td>
+<td><code>github.com/shirou/gopsutil/v4</code> — BSD-3-Clause</td>
+</tr>
+<tr>
+<td>wrap-vs-build verdict</td>
+<td><strong>build</strong>: read procfs directly in Go, do not wrap gopsutil</td>
+</tr>
+<tr>
+<td>Governing guard</td>
+<td><code>validate</code> (typed args only) then <code>dry-run</code> — every consumer is a pure read, so stages 3 and 6 run and stage 4 never does; <code>proc.*</code> mutation modules additionally pass <code>authorize</code> (scope grants, a3–a7)</td>
+</tr>
+<tr>
+<td>Shipped status</td>
+<td><strong>shipped</strong> — <code>internal/app/proc.go</code>, <code>internal/registry/modules_proc.go</code>, <code>internal/sensors/psi.go</code>, <code>internal/sensors/disk_statfs_linux.go</code>, <code>internal/loadfence/{loadfence,memcap,threadwait}.go</code></td>
+</tr>
+<tr>
+<td>Divergence + reason</td>
+<td>gopsutil is absent from <code>go.mod</code>. The wrap-vs-build verdict flipped to build because (a) the artifacts must cross-compile cgo-free to <code>windows/amd64</code> and <code>darwin</code>, and (b) the fields this daemon actually fences on — PSI pressure, <code>statfs</code> headroom, cgroup memory ceilings, per-thread runnable counts — are either unavailable or shaped differently in gopsutil. The divergence is accepted, not pending: gopsutil would be a second, weaker source for data already read exactly.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a2-go-systemd-sdjournal-journald-reading">8a.2 go-systemd / sdjournal — journald reading</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source library + licence</td>
+<td><code>github.com/coreos/go-systemd/v22</code> (<code>sdjournal</code>) — Apache-2.0</td>
+</tr>
+<tr>
+<td>wrap-vs-build verdict</td>
+<td><strong>wrap</strong>, behind an explicit build tag; the default artifact uses a supervised <code>journalctl -f</code> child</td>
+</tr>
+<tr>
+<td>Governing guard</td>
+<td><code>dry-run</code> only (<code>check_mode</code>); the follower never mutates, so its records are SPEC-05 <code>kind=verify</code> evidence, not §2.3 apply records</td>
+</tr>
+<tr>
+<td>Shipped status</td>
+<td><strong>seam</strong> — <code>internal/sensors/journald_sdjournal.go</code> carries <code>//go:build journald_sdjournal</code> and fixes the interface only; <code>internal/sensors/journald_subprocess.go</code> carries <code>//go:build !journald_sdjournal</code> and <code>journalBackend()</code> returns <code>"subprocess"</code>; the child is located by <code>exec.LookPath("journalctl")</code> (<code>internal/sensors/psi.go</code>, <code>internal/sensors/substrate.go</code>)</td>
+</tr>
+<tr>
+<td>Divergence + reason</td>
+<td>The wrap-vs-build verdict was wrap, and the tree honours it as a <em>seam</em> rather than a live path: cgo would break the static, cross-compiled release artifacts, so the tag is off in every v0.1 artifact and the interface is left for a v1.0 implementation to fill without touching a caller. Recorded as seam, not as shipped — <code>/health</code> reporting through <code>journalBackend()</code> is the only observable today.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a3-yq-or-dasel-logconfig-query">8a.3 yq or dasel — log/config query</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source library + licence</td>
+<td><code>mikefarah/yq</code> (MIT) / <code>tomwright/dasel</code> (MIT) — both CLI-first</td>
+</tr>
+<tr>
+<td>wrap-vs-build verdict</td>
+<td><strong>build</strong>: typed decode in Go, no query CLI</td>
+</tr>
+<tr>
+<td>Governing guard</td>
+<td><code>validate</code> (schema + unknown-key rejection); config never reaches <code>apply</code></td>
+</tr>
+<tr>
+<td>Shipped status</td>
+<td><strong>shipped</strong> — <code>internal/registry/modules_config.go</code> plus the <code>BurntSushi/toml</code> v1.6.0 decoder (MIT) already in <code>go.mod</code></td>
+</tr>
+<tr>
+<td>Divergence + reason</td>
+<td>Neither yq nor dasel appears in the tree (the only <code>yq</code> matches are substrings of <code>quickstart</code>). The wrap-vs-build verdict went to build because a config query language is exactly the arbitrary-evaluation surface §3.11 forbids, and because the config surface is a fixed struct whose unknown-key rejection is part of the <code>validate</code> stage's contract — a query CLI cannot make that guarantee.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a4-git-apply-patch-application">8a.4 git apply — patch application</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source library + licence</td>
+<td><code>git</code>'s <code>apply</code> subcommand — GPL-2.0</td>
+</tr>
+<tr>
+<td>wrap-vs-build verdict</td>
+<td><strong>build</strong>: an in-process unified-diff applier, not a <code>git apply</code> child</td>
+</tr>
+<tr>
+<td>Governing guard</td>
+<td>all six (§2.3 stages 1–6, <code>authorize</code> → <code>audit</code>) — <code>file.patch</code> mutates, so the intent record must precede the write and <code>verify</code> must see the post-image</td>
+</tr>
+<tr>
+<td>Shipped status</td>
+<td><strong>shipped</strong> — <code>internal/registry/modules_file.go</code> (<code>filePatchModule</code>): all-or-nothing through a temp file plus a rename, <code>RollbackInvertible() == true</code></td>
+</tr>
+<tr>
+<td>Divergence + reason</td>
+<td>No code shells out to <code>git apply</code>; <code>git</code> appears only as a read-only probe in <code>internal/boardintegrity/integrity.go</code> (<code>cat-file</code>, <code>branch --contains</code>, <code>reflog</code>). The wrap-vs-build verdict flipped to build for three reasons: a GPL child cannot be relied on inside the appliance, §3.11 forbids handing it a user-supplied patch argument, and §3.5's point-of-no-return rule needs the before-image in Go memory so <code>Rollback</code> can be produced without re-reading a file that is already half-written.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a5-iproute2-json-network-state">8a.5 iproute2 JSON — network state</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source library + licence</td>
+<td><code>iproute2</code> (<code>ip -j</code>) — GPL-2.0</td>
+</tr>
+<tr>
+<td>wrap-vs-build verdict</td>
+<td><strong>build</strong>: netlink/procfs in Go; never <code>ip -j</code></td>
+</tr>
+<tr>
+<td>Governing guard</td>
+<td><code>dry-run</code> (read-only observation), <code>audit</code> on the outcome record</td>
+</tr>
+<tr>
+<td>Shipped status</td>
+<td><strong>deferred</strong> — no <code>ip -j</code> invocation exists anywhere in the tree, and no netlink reader has landed. The only shipped network primitive is bind-host resolution: <code>internal/lifecycle/bindholder_linux.go</code> calls <code>net.LookupHost</code> to confirm the host the daemon binds for (stdlib <code>net</code>, no licence surface)</td>
+</tr>
+<tr>
+<td>Divergence + reason</td>
+<td>The wrap-vs-build verdict is build, and the honest status is deferred: the interface, address and route dimensions the verdict imagined have no consumer in v0.1, so inventing a reader would be code without a caller. Recorded here so the next round starts from the decision, not from <code>ip -j</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a6-bubblewrap-sandboxed-exec">8a.6 bubblewrap — sandboxed exec</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source library + licence</td>
+<td><code>containers/bubblewrap</code> — LGPL-2.0-or-later</td>
+</tr>
+<tr>
+<td>wrap-vs-build verdict</td>
+<td><strong>build</strong> (no exec surface to sandbox); wrap only if v1.0 adds a real exec module</td>
+</tr>
+<tr>
+<td>Governing guard</td>
+<td>would be <code>authorize</code> (a4 capability) then <code>apply</code>; today the guard that matters is the <em>absence</em> of a stage 4 path</td>
+</tr>
+<tr>
+<td>Shipped status</td>
+<td><strong>deferred</strong> — <code>git grep -i bubblewrap</code> returns zero hits</td>
+</tr>
+<tr>
+<td>Divergence + reason</td>
+<td>The wrap-vs-build verdict is build because there is nothing to contain: the daemon never executes an agent-chosen command (§3.11), and the only children it spawns are module-owned fixed argvs — <code>systemctl</code> in <code>internal/lifecycle/ops.go</code>, <code>journalctl</code> in <code>internal/sensors/psi.go</code>. Wrapping bubblewrap now would add an LGPL binary to the artifact to sandbox a process that is never created.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a7-gojq-json-filtering">8a.7 gojq — JSON filtering</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source library + licence</td>
+<td><code>itchyny/gojq</code> — MIT</td>
+</tr>
+<tr>
+<td>wrap-vs-build verdict</td>
+<td><strong>build</strong>: <code>encoding/json</code> plus typed structs</td>
+</tr>
+<tr>
+<td>Governing guard</td>
+<td><code>validate</code>; JSON filtering happens at ingest (<code>internal/scrub/</code>), below the registry</td>
+</tr>
+<tr>
+<td>Shipped status</td>
+<td><strong>deferred</strong> — zero hits for <code>gojq</code>; the tree filters with <code>encoding/json</code> into concrete types</td>
+</tr>
+<tr>
+<td>Divergence + reason</td>
+<td>The wrap-vs-build verdict is build for the same reason as 8a.3: a general expression evaluator over untrusted payloads is an arbitrary-evaluation surface, and the ingest path needs byte-exact, bounded decoding — not a query language whose per-expression cost the daemon cannot fence.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a8-smartctl-disk-health">8a.8 smartctl — disk health</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source library + licence</td>
+<td><code>smartmontools</code> (<code>smartctl</code>) — GPL-2.0</td>
+</tr>
+<tr>
+<td>wrap-vs-build verdict</td>
+<td><strong>build</strong>: <code>statfs</code> headroom in Go; SMART is not a v0.1 sensor</td>
+</tr>
+<tr>
+<td>Governing guard</td>
+<td><code>dry-run</code> + <code>audit</code> (pure read); none of the mutating stages</td>
+</tr>
+<tr>
+<td>Shipped status</td>
+<td><strong>deferred</strong> for SMART — <code>smartctl</code> appears nowhere; the disk signal that does ship is <code>internal/sensors/disk_statfs_linux.go</code> (with <code>disk_statfs_other.go</code> for non-Linux)</td>
+</tr>
+<tr>
+<td>Divergence + reason</td>
+<td>The wrap-vs-build verdict is build, and the divergence from the verdict's ambition is deliberate: SMART needs a privileged device handle, breaks the cross-compile matrix, and answers a question (<code>is this disk dying?</code>) the daemon's headroom fence does not depend on. Headroom is <code>statfs</code>; SMART waits for a consumer that acts on it.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a9-thin-go-carve-outs-signal-dns-certificate-readout">8a.9 Thin-Go carve-outs — signal, DNS, certificate readout</h3>
+<p>These are the cases where the wrap-vs-build verdict was <em>build</em> from the start because the platform
+already ships the primitive. They are listed so the next round does not mistake their absence for an
+oversight.</p>
+<table>
+<thead>
+<tr>
+<th>Carve-out</th>
+<th>Primitive</th>
+<th>Shipped status</th>
+<th>Divergence + reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signal handling</td>
+<td>stdlib <code>os/signal</code></td>
+<td><strong>shipped</strong> — <code>cmd/troubled/main.go</code> (<code>signal.NotifyContext</code> for SIGTERM/SIGINT), <code>internal/sensors/sensors.go</code> (SIGHUP reload)</td>
+<td>none; wrapping a signal library over <code>os/signal</code> would be pure indirection</td>
+</tr>
+<tr>
+<td>DNS resolution</td>
+<td>stdlib <code>net</code> (<code>LookupHost</code>)</td>
+<td><strong>shipped, narrow</strong> — <code>internal/lifecycle/bindholder_linux.go</code> only, to confirm the bind host resolves before the listener is created</td>
+<td>The wrap-vs-build verdict is build and stays narrow on purpose: a resolver module would put attacker-influenced names on a code path with a timeout, and nothing in v0.1 needs it</td>
+</tr>
+<tr>
+<td>Certificate readout</td>
+<td>stdlib <code>crypto/x509</code></td>
+<td><strong>deferred</strong> — zero <code>x509</code> references in the tree</td>
+<td>The wrap-vs-build verdict is build (stdlib), but there is no consumer: expiry monitoring is a sentinel concern that has not been specified. Recorded as deferred rather than implemented blind</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8a10-what-this-amendment-does-not-change">8a.10 What this amendment does not change</h3>
+<ul>
+<li>No frozen surface (§2.1, §2.3, §3.6, §3.11) is edited, renumbered or relaxed. §8a is an addition.</li>
+<li>No dependency is added: the wrap-vs-build verdict as written adds zero modules to <code>go.mod</code>.</li>
+<li>Three entries are <strong>seam</strong> or <strong>deferred</strong>, and they stay that way until a consumer exists. A future
+  round closing one of them re-opens this section by letter suffix (§8a.1a, §8a.5a, …) rather than
+  rewriting the verdict, so the divergence history remains readable.</li>
+</ul>
 </section><section id="spec-07-research"><div class="filetag">SPEC-07-research.md</div>
 <h1 id="spec-07-research-the-off-by-one-rung-class-slug-derivation-degrade-paths-trouble-v01">SPEC-07 — research: the Off-by-One rung, class-slug derivation, degrade paths (trouble v0.1)</h1>
 <p>Spec: SPEC-07
@@ -12264,9 +12811,9 @@ each of the five gap conditions and none on the clean path; the package's tests 
 <p>Spec: SPEC-08
 Area prefix: TROUBLE-FLOW
 Package: internal/flow
-Consumed types: BoardRow, BoardEvent, FileTaskRequest, FileTaskResult, FlowDriver, FlowProject, FlowTimelineStep, RouterConfig, ForemanBrief, SpawnRequest, HotfixLease, Promotion, FlowConfig, HotfixConfig, DriverHealth, IssueRef, SpoolEntry, Record, RecordKind, Sig, Duration, Prefix, Actor, Origin, Severity, Incident, AutonomyGates, Evidence, VerifyResultKind, Rule, ResearchOutcome, DoNotTouch, ToolCall, Descriptor, Diff, DiffEntry, IdempotencyClass, ErrorClass
+Consumed types: BoardRow, BoardEvent, FileTaskRequest, FileTaskResult, FlowDriver, FlowProject, FlowTimelineStep, RouterConfig, ForemanBrief, SpawnRequest, HotfixLease, Promotion, FlowConfig, HotfixConfig, DriverHealth, IssueRef, SpoolEntry, Record, RecordKind, Sig, Duration, Prefix, Actor, Origin, Severity, Incident, AutonomyGates, Evidence, VerifyResultKind, Rule, ResearchOutcome, DoNotTouch, ToolCall, Descriptor, Diff, DiffEntry, IdempotencyClass, ErrorClass, DeployConfig, DeployTarget, DeployRequest, DeployAction, DeployReceipt, DeployDecision
 Local types: rowStyle, boardIndex, leaseKey, spawnKey, budgetClock, recordSink, issueDesk, briefSource, moduleRegistrar
-ACs: AC-9, AC-19, AC-21, AC-22, AC-26, AC-32, AC-33
+ACs: AC-9, AC-19, AC-21, AC-22, AC-26, AC-32, AC-33, AC-37
 PRD: §08, §11, §12</p>
 <h2 id="1-purpose">1. Purpose</h2>
 <p><code>internal/flow</code> turns a finding into work in a work system, and — for a confirmed code bug on an
@@ -13105,6 +13652,58 @@ leaves a half-applied worktree unrecorded.</strong></p>
 <li>Promotion closes the loop in the board: task <code>completed_at</code>/<code>status</code> remain the owner's writes; the
   <code>flow</code>/<code>spawn</code> records plus <code>Promotion</code> are the audit trail AC-19 renders.</li>
 </ul>
+<h3 id="312a-the-deploy-leg-the-fix-must-reach-the-running-binary-amendment-trbl-152">3.12a The deploy leg — the fix must reach the running binary (amendment TRBL-152)</h3>
+<p>Promotion is not loop completion. The loop is done when the RUNNING binary reports the merged fix's
+revision AND the same fault class no longer reproduces. The deploy leg (a new package,
+<code>internal/deploy</code>, owned by this spec) is the gate between "merged" and "done", and its decision
+(<code>DeployDecision.LoopDone</code>) is the loop's completion gate:</p>
+<ul>
+<li>a <code>deploy_pending</code> decision — the binary is behind the merge, the action failed, the revision still
+  mismatches, the fault class still reproduces, or no receipt command is configured — keeps the loop
+  open, and the caller MUST NOT mark the loop done; the record's <code>loop_done=false</code> states the same
+  fact the decision states;</li>
+<li>a <code>deploy_refused</code> decision is a TYPED error plus one record — never a silent skip;</li>
+<li>the <code>deployed</code> decision is the ONLY loop-done record, and it requires BOTH the revision match and a
+  receipt re-probe whose exit 0 proves the fault class no longer reproduces.</li>
+</ul>
+<p><strong>Gate chain (first failure wins, every refusal recorded).</strong> 1. the host master gate <code>deploy.enabled</code>
+(default <code>false</code>, TROUBLE-DEPLOY-001); 2. the request names <code>merge_commit</code> — a chain that cannot bind
+is refused (TROUBLE-DEPLOY-002), never deployed blind; 3. the per-repo gate: exactly one
+<code>[[deploy.targets]]</code> row whose <code>repo</code> matches the incident's repo (TROUBLE-DEPLOY-003, delivered as
+the typed <code>NotConfiguredError</code> for <code>errors.As</code> callers); 4. the revision probe (TROUBLE-DEPLOY-004:
+binary missing, binary unreadable, or no <code>vcs.revision</code> — an unstamped build is a fact about the
+binary, not a deployable state).</p>
+<p><strong>Config.</strong> The <code>[deploy]</code> table is a declared subsystem table (SPEC-12 §3.1b) carried verbatim to the
+leg's own strict loader: an unknown key is refused by name (TROUBLE-DEPLOY-002). Keys:
+<code>deploy.enabled</code>; per target row — <code>repo</code> (the hot-fix allowed repo this entry serves), <code>binary</code> (the
+deployed binary the leg probes), <code>command</code> (the deploy action, an argv array — never a shell string;
+the only process the leg opens), <code>receipt_cmd</code> (the fault-class re-probe, an argv array; exit 0 = the
+fault class does not reproduce, any other exit = still reproducing), <code>timeout</code> (per run, default
+<code>10m</code>). An action's or a re-probe's OUTPUT is never recorded: the receipt is the revision match plus
+the re-probe's exit, never the child's bytes.</p>
+<p><strong>The revision probe is the receipt's hard fact.</strong> The leg reads the binary's own build info
+(<code>debug/buildinfo</code> — the <code>vcs.revision</code> setting <code>go build</code> stamps inside a git checkout), which says
+which commit the running binary was built from without asking the daemon or the repo.
+<code>deployed</code> = the post-action probe matches <code>merge_commit</code> AND <code>receipt_cmd</code> exits 0. A repo without a
+declared <code>receipt_cmd</code> can claim the revision but never recovery: the record stays <code>deploy_pending</code>
+with reason <code>receipt_cmd_not_configured</code>, because a loop-done receipt that did not re-run the fault
+class would be a claim the ledger cannot prove.</p>
+<p><strong>Ledger payloads (one record kind, <code>deploy</code>; AC-37/4).</strong> Pinned keys: <code>status</code>
+(<code>deploy_pending|deployed|deploy_refused</code>), <code>inc</code>, <code>sig</code>, <code>task_id</code>, <code>spawn_id</code>, <code>repo</code>,
+<code>merge_commit</code>, <code>binary</code>, <code>reason</code>, <code>running_revision</code>, <code>loop_done</code>, <code>error_code</code>; when an action ran
+— <code>command</code>, <code>action_rc</code>, <code>action_ms</code>; when a receipt probe ran — <code>receipt_revision</code>,
+<code>receipt_revision_match</code>, <code>receipt_cmd</code>, <code>receipt_exit</code>, <code>receipt_ms</code>, <code>recovered</code>. The binding is a
+fold over <code>(inc, merge_commit)</code>: the open record carries the running revision, the action's keys ride
+the next record, and the <code>deployed</code> record carries the full receipt — one ledger walk binds merge
+commit → deploy action → post-deploy receipt. The <code>deploy</code> kind is an audit-spine kind (SPEC-01
+§3.1): its payloads never expire and <code>trouble ledger status</code> counts the chain (SPEC-01 §3.10e).</p>
+<p><strong>Wiring.</strong> The composition root builds the leg only from a declared <code>[deploy]</code> table (nil otherwise
+— the shipped posture) at the <code>deploy_leg</code> boot phase; a declared table that cannot be built refuses
+the boot, because a malformed deploy gate must never silently switch the loop's completion gate off.
+The leg is NOT a member of the SPEC-12 §3.3a health set: five subsystem rows stay five. The
+promotion path is the leg's caller — it reports the merge commit the repo's PR machinery produced and
+consumes the decision; until that call site is armed live (the gate arm recorded as the follow-up in
+SPEC-INDEX §6.1) the decision contract above is what this spec ships and the AC is partial.</p>
 <h3 id="313-ledger-payloads-flow-spawn">3.13 Ledger payloads (<code>flow</code>, <code>spawn</code>)</h3>
 <p><code>flow</code> (kind <code>flow</code>; one record per filing, comment, dispatch, gate refusal, promotion decision):</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="nt">"seq"</span><span class="p">:</span><span class="mi">41310</span><span class="p">,</span><span class="nt">"rec_id"</span><span class="p">:</span><span class="s2">"ev_01J9Z6Q0M2X4T8V1K7B3N5R8WM"</span><span class="p">,</span><span class="nt">"ts"</span><span class="p">:</span><span class="s2">"2026-09-16T09:14:05.400Z"</span><span class="p">,</span><span class="nt">"kind"</span><span class="p">:</span><span class="s2">"flow"</span><span class="p">,</span><span class="nt">"schema_version"</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="nt">"sig"</span><span class="p">:</span><span class="s2">"sentinel:sha256v1:9f2c1d3e4b5a6c7d"</span><span class="p">,</span><span class="nt">"inc"</span><span class="p">:</span><span class="s2">"inc_01J9Z6Q0M2X4T8V1K7B3N5R8WE"</span><span class="p">,</span><span class="nt">"origin"</span><span class="p">:{</span><span class="nt">"host_id"</span><span class="p">:</span><span class="s2">"7f3a91c2d4e5b607"</span><span class="p">,</span><span class="nt">"hub_id"</span><span class="p">:</span><span class="s2">""</span><span class="p">,</span><span class="nt">"source"</span><span class="p">:</span><span class="s2">"sentinel:payment-worker"</span><span class="p">},</span><span class="nt">"actor"</span><span class="p">:{</span><span class="nt">"kind"</span><span class="p">:</span><span class="s2">"daemon"</span><span class="p">,</span><span class="nt">"id"</span><span class="p">:</span><span class="s2">"troubled"</span><span class="p">,</span><span class="nt">"version"</span><span class="p">:</span><span class="s2">"0.1.0"</span><span class="p">,</span><span class="nt">"git_sha"</span><span class="p">:</span><span class="s2">"9c1f0ab"</span><span class="p">,</span><span class="nt">"build_time"</span><span class="p">:</span><span class="s2">"2026-09-16T09:00:00.000Z"</span><span class="p">},</span><span class="nt">"redactions"</span><span class="p">:</span><span class="mi">2</span><span class="p">,</span><span class="nt">"payload"</span><span class="p">:{</span><span class="nt">"stage"</span><span class="p">:</span><span class="s2">"file"</span><span class="p">,</span><span class="nt">"decision"</span><span class="p">:</span><span class="s2">"created"</span><span class="p">,</span><span class="nt">"driver"</span><span class="p">:</span><span class="s2">"board-jsonl"</span><span class="p">,</span><span class="nt">"review_mode"</span><span class="p">:</span><span class="s2">"auto"</span><span class="p">,</span><span class="nt">"project"</span><span class="p">:</span><span class="s2">"payment-api"</span><span class="p">,</span><span class="nt">"board_path"</span><span class="p">:</span><span class="s2">"/srv/src/payment-api/.board"</span><span class="p">,</span><span class="nt">"task_id"</span><span class="p">:</span><span class="s2">"tsk_01J9Z6Q0M2X4T8V1K7B3N5R8WJ"</span><span class="p">,</span><span class="nt">"event_id"</span><span class="p">:</span><span class="s2">"4107"</span><span class="p">,</span><span class="nt">"row_status"</span><span class="p">:</span><span class="s2">"todo"</span><span class="p">,</span><span class="nt">"priority"</span><span class="p">:</span><span class="s2">"P1"</span><span class="p">,</span><span class="nt">"complexity"</span><span class="p">:</span><span class="s2">"M"</span><span class="p">,</span><span class="nt">"repo"</span><span class="p">:</span><span class="s2">"/srv/src/payment-api"</span><span class="p">,</span><span class="nt">"issue_refs"</span><span class="p">:[</span><span class="s2">"iss_01J9Z6Q0M2X4T8V1K7B3N5R8WK"</span><span class="p">],</span><span class="nt">"dup_of"</span><span class="p">:</span><span class="s2">""</span><span class="p">,</span><span class="nt">"idem_key"</span><span class="p">:</span><span class="s2">"tsk_01J9Z6Q0M2X4T8V1K7B3N5R8WJ"</span><span class="p">,</span><span class="nt">"validate_cmd"</span><span class="p">:</span><span class="s2">"boardctl -C /srv/src/payment-api validate"</span><span class="p">,</span><span class="nt">"validate_rc"</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="nt">"latency_ms"</span><span class="p">:</span><span class="mi">41</span><span class="p">,</span><span class="nt">"error_code"</span><span class="p">:</span><span class="s2">""</span><span class="p">}}</span>
@@ -13329,6 +13928,11 @@ parked <code>spawn</code> record carries <code>reason="kill_switch"</code> (SPEC
 <td><code>flow</code>, <code>spawn</code> (forwarded through the ladder's stage)</td>
 </tr>
 <tr>
+<td>internal/deploy</td>
+<td>the promotion path's merge-commit report; <code>DeployRequest</code>/<code>DeployTarget</code> (§3.12a)</td>
+<td><code>deploy</code></td>
+</tr>
+<tr>
 <td>internal/registry</td>
 <td><code>Descriptor</code> for <code>flow.create_task/comment_task/spawn_foreman/promote/rollback</code></td>
 <td><code>tool_call</code></td>
@@ -13368,6 +13972,8 @@ parked <code>spawn</code> record carries <code>reason="kill_switch"</code> (SPEC
   → accepted → worktree exists in &lt;repo&gt;/.worktrees/&lt;tsk_id&gt; → leased + brief_sha256
   → SPEC-05 verify window (evidence tuple)
   → promotion (human default) → PR merge by the repo → skill candidate
+  → the deploy leg (§3.12a): deploy_pending while the running binary reports a
+    revision the merged fix is not in; deployed only with the proven receipt
   → reconcile: worktree reaped, lease released, worktrees-meta/&lt;spawn&gt;.json closed
 </code></pre></div>
 
@@ -13382,7 +13988,10 @@ router.*,projects.*}</code> and
 max_concurrent,min_free_disk_gb,worktree_base,worktree_exempt,lease_ttl,spawn_ack_timeout,
 spawn_worktree_timeout,max_attempts,min_severity,models,capability_tags,mutex_wait,test_hint_cmd}</code>.
 <code>trouble config explain</code> prints each resolved value with its provenance (flag &gt; env &gt; file &gt; default) —
-for <code>flow.hotfix.enabled</code> that includes the fact that the default is <code>false</code>.</p>
+for <code>flow.hotfix.enabled</code> that includes the fact that the default is <code>false</code>. The deploy leg's
+<code>[deploy]</code> table (§3.12a) is NOT part of this leaf registry: it is a declared subsystem table carried
+verbatim to the leg's own loader, and <code>trouble config explain</code> renders it by its declared key names,
+never its values.</p>
 <p><code>examples/config.toml</code> (fleet-shaped, every value an example): <code>allowed_repos = ["/srv/src/payment-api"]</code>,
 <code>unit_repo_map = {"payment-worker" = "/srv/src/payment-api"}</code>,
 <code>worktree_exempt = ["/srv/src/warehouse-index"]</code> (an 8.9 GB measured checkout), <code>min_free_disk_gb = 10</code>,
@@ -13521,6 +14130,56 @@ TROUBLE-LADDER-011 (autonomy gate denied for the spawn stage), TROUBLE-LIFECYCLE
 at load: bad <code>worktree_base</code>, <code>max_concurrent &gt; 4</code>, unknown <code>priority_class</code>, <code>review_mode=never</code> with
 <code>hotfix=true</code>), TROUBLE-SCRUB-* (brief scrubbing), TROUBLE-ISSUES-* (issue desk degradation while the
 <code>issue_refs</code> are empty), TROUBLE-LEDGER-* (record append), TROUBLE-LIFECYCLE-015 (spool budget).</p>
+<p>The deploy leg's own area (SPEC-08 §3.12a; allocated in SPEC-INDEX §3.5 as TROUBLE-DEPLOY-001..006,
+each mirrored into the <code>deploy</code> record's <code>error_code</code> per SPEC-INDEX §5 rule 3):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Class</th>
+<th>Trigger</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TROUBLE-DEPLOY-001</td>
+<td>permanent</td>
+<td>the host master gate <code>deploy.enabled=false</code> (or no deployed leg was built)</td>
+<td>refuse with the typed error + one <code>deploy_refused</code> record; the loop stays open</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-002</td>
+<td>permanent</td>
+<td>the declared <code>[deploy]</code> table carries an unknown key, a target without <code>repo</code>/<code>binary</code>/<code>command</code>, a duplicated <code>repo</code>, or a non-positive <code>timeout</code>; or a deploy request names no <code>merge_commit</code></td>
+<td>declared-and-unbuildable = boot refusal; a request-shape refusal = typed error + <code>deploy_refused</code></td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-003</td>
+<td>permanent</td>
+<td>the incident's repo has no matching <code>[[deploy.targets]]</code> row</td>
+<td>typed <code>NotConfiguredError</code> + <code>deploy_refused</code>; never a guessed binary, never a silent skip</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-004</td>
+<td>permanent</td>
+<td>the revision probe failed: binary missing/unreadable, or no <code>vcs.revision</code> (built unstamped)</td>
+<td>one <code>deploy_pending</code> record naming the probe failure; the loop stays open until a receipt can run on a stamped binary</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-005</td>
+<td>transient</td>
+<td>the deploy action exited non-zero, timed out, or could not run</td>
+<td>one <code>deploy_pending</code> record with <code>action_rc</code>; the loop stays open; the caller re-drives when the failure is cleared</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-006</td>
+<td>permanent</td>
+<td>the receipt is unproven after the action: the revision still mismatches, <code>receipt_cmd</code> still reproduces the fault class, or no <code>receipt_cmd</code> is declared</td>
+<td><code>deploy_pending</code> with the reason; the loop is done only on the proven receipt</td>
+</tr>
+</tbody>
+</table>
 <h2 id="6-edge-cases">6. Edge cases</h2>
 <table>
 <thead>
@@ -13631,13 +14290,24 @@ at load: bad <code>worktree_base</code>, <code>max_concurrent &gt; 4</code>, unk
 <td>Acknowledged, but no worktree within <code>spawn_worktree_timeout</code></td>
 <td><code>spawn</code> record <code>state="spawn_pending"</code>, <code>reason="worktree_timeout"</code>, one retry, then escalate (FLOW-011)</td>
 </tr>
+<tr>
+<td>21</td>
+<td>Merged, but the running binary is still the pre-fix build</td>
+<td>the deploy leg opens the loop's deploy gate: one <code>deploy_pending</code> record (<code>running_binary_behind_merge</code>, the probed revision, <code>loop_done=false</code>, §3.12a) and NO loop-done record</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Deployed, but the fault class still reproduces</td>
+<td>TROUBLE-DEPLOY-006: the receipt re-probe's exit decides — a non-zero exit keeps <code>deploy_pending</code> and <code>loop_done=false</code>, because only a receipt that re-ran the fault class proves recovery</td>
+</tr>
 </tbody>
 </table>
 <p>Every case above is exercised by a named test in §7; a case with no test is a case that will be
 discovered in production instead.</p>
 <h2 id="7-testing">7. Testing</h2>
-<p>All tests are <code>internal/flow</code> package tests plus one end-to-end harness; <code>-count=1</code> everywhere
-(no cached greens). Numeric thresholds are pass/fail, not guidance.</p>
+<p>All tests are <code>internal/flow</code> package tests plus one end-to-end harness; the deploy leg's own tests
+live in <code>internal/deploy</code> and its composition tests in <code>internal/app</code> and <code>internal/ledger</code> (§3.12a).
+<code>-count=1</code> everywhere (no cached greens). Numeric thresholds are pass/fail, not guidance.</p>
 <table>
 <thead>
 <tr>
@@ -13732,6 +14402,16 @@ discovered in production instead.</p>
 <td><strong>AC-33</strong>: the §3.9a bounds as resolved SPEC-12 §3.1d keys at the composition root: <code>flowSpoolBounds</code> over a config file with <code>[flow] spool_max_entries = 3</code> carries 3 and the §3.9a defaults for the four undeclared keys; four <code>Put</code>s through <code>newFlowSpool</code> leave three entries, report exactly one <code>overflow</code> drop for the OLDEST id and leave it off disk — where the same four writes with no <code>[flow]</code> table leave four; a two-hour-old, undecodable entry is dropped with <code>drop_reason:"ttl"</code> through <code>newFlowSubsystem</code> + <code>Replay</code> under <code>flow.spool_ttl = 1h</code>, and never with <code>"ttl"</code> under the compiled default</td>
 <td>2 eviction cases (configured 3 → depth 3 + oldest gone; default → depth 4); the TTL case is a 2-row table whose control row must NOT produce a <code>ttl</code> drop; reverting either the projection or the flow's construction fails the suite. Enforced by <code>TestFlowQueueEvictsAtTheConfiguredBoundNotAtTheConstant</code> and <code>TestFlowReplayUsesTheConfiguredTTLNotTheConstant</code></td>
 </tr>
+<tr>
+<td><code>internal/deploy/deploy_test.go</code> + <code>internal/deploy/config_test.go</code></td>
+<td><strong>AC-37</strong> (§3.12a): the behind binary files <code>deploy_pending</code> with the probed revision and <code>LoopDone=false</code> (AC-37/1, case 21); the full chain — a REAL deploy action (argv, no shell), the probe then reading the merge commit, the receipt re-probe proving the fault class no longer reproduces — records <code>deployed</code> with <code>LoopDone=true</code> (AC-37/2, case 22's negation); the per-repo gate refuses with the typed <code>NotConfiguredError</code> + one <code>deploy_refused</code> record (AC-37/3); every record carries <code>merge_commit</code> and the <code>deployed</code> record carries <code>command</code>/<code>action_rc</code> + the receipt keys (AC-37/4); the refusals (disabled, no <code>merge_commit</code>) are typed errors with records; an unstamped binary stays pending (DEPLOY-004); no <code>receipt_cmd</code> can never close the loop; the nil leg refuses without panicking. <strong>The receipt probe's real proof</strong> is <code>TestBuildInfoProbeReadsVcsRevision</code>: a temp git checkout, a real <code>go build</code>, and the production probe reading back exactly the built commit — with the <code>-buildvcs=false</code> control refused as TROUBLE-DEPLOY-004 (skipped under <code>-short</code> or without go/git on PATH)</td>
+<td>one status chain per case, asserted on the recorded statuses and payloads; the typed refusals answer <code>errors.As</code>; the integration test's shas equal <code>git rev-parse HEAD</code></td>
+</tr>
+<tr>
+<td><code>internal/app/deploy_wiring_test.go</code> + <code>internal/ledger/deploy_status_test.go</code></td>
+<td><strong>AC-37 at the composition root and the status surface</strong>: <code>buildDeployLeg</code> returns nil with no declared table, a resolved leg from a valid <code>[deploy]</code> declaration, and a refusal naming the unknown key; a REAL boot with the table constructs the leg AND leaves the §3.3a health block at exactly its five late-landing rows (the AC-34 five, not six); the §3.10e counters derive <code>deploy_pending</code>/<code>deployed</code>/<code>deploy_refused</code> from the day's records only, never from other kinds that merely mention the statuses or from a status-less record; the <code>deploy</code> kind is an audit-spine kind on BOTH sides (types.SpineKind + the retention list)</td>
+<td>3 wiring cases + one live boot; the health assertion names the five-row set; 2/1/1 counters over the seven-record fixture (two pending, one deployed, one refused, one unpinned status, one status-less, one mentioning <code>flow</code> record)</td>
+</tr>
 </tbody>
 </table>
 <p>Regression numbers carried from the judges' measurements: worktree creation cost is a full checkout
@@ -13748,7 +14428,13 @@ the number the ≤30 s worktree budget must never approach in a test.</p>
   <code>brief.go</code> (<code>ForemanBrief</code> assembly + caps), <code>budget.go</code> (the 60 s clock and per-spawn measurement),
   <code>timeline.go</code> (dashboard read model), <code>spool.go</code> + <code>replay.go</code> (§3.9a: the flow-owned dispatch queue,
   its bounds and the drain <code>Flow.Run</code> owns; §3.9b: the sealed entry payload a replay delivers, and the
-  divergence record that tells a delivered payload from a re-derived one).</li>
+  divergence record that tells a delivered payload from a re-derived one). The deploy leg (§3.12a,
+  TRBL-152) is a second package this spec owns: <code>internal/deploy</code> with <code>deploy.go</code> (the Leg and the
+  gate → pending → action → receipt chain), <code>config.go</code> (the declared <code>[deploy]</code> table's strict
+  loader), <code>probe.go</code> (the <code>debug/buildinfo</code> receipt probe), <code>run.go</code> (the bounded argv runner) and
+  <code>errors.go</code> (the typed refusals); the composition root holds it as <code>Subsystems.Deploy</code> (a
+  non-health member) built by <code>internal/app/deploy.go</code>, and its status surface is <code>internal/ledger</code>'s
+  §3.10e counters (SPEC-01) with the CLI line in <code>cmd/trouble/ledger.go</code>.</li>
 <li><strong>Fan-out:</strong> <code>internal/flow</code> imports <code>internal/types</code> (all shared types) and calls
   <code>internal/ledger</code> (record append), <code>internal/issues</code> (EnsureBySig/Comment), <code>internal/research</code>
   (brief read), <code>internal/skills</code> (candidate/refusal), <code>internal/registry</code> (module registration for
@@ -15335,10 +16021,11 @@ never appears in an exported signature, an HTTP body, a TOML schema, a ledger pa
 <span class="w">    </span><span class="nx">KCanary</span><span class="w">    </span><span class="nx">RecordKind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"canary"</span><span class="w">     </span><span class="c1">// canary injection + canary observation</span>
 <span class="w">    </span><span class="nx">KConfig</span><span class="w">    </span><span class="nx">RecordKind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"config"</span><span class="w">     </span><span class="c1">// resolved-config snapshot / config change</span>
 <span class="w">    </span><span class="nx">KLifecycle</span><span class="w"> </span><span class="nx">RecordKind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"lifecycle"</span><span class="w">  </span><span class="c1">// boot, shutdown, park, upgrade, heartbeat-miss</span>
+<span class="w">    </span><span class="nx">KDeploy</span><span class="w">    </span><span class="nx">RecordKind</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"deploy"</span><span class="w">     </span><span class="c1">// hot-fix deploy leg: deploy_pending / deployed / deploy_refused chain (SPEC-08 §3.12a)</span>
 <span class="p">)</span>
 </code></pre></div>
 
-<p>(17 kinds. A subsystem may only emit the kinds listed for it in SPEC-INDEX §3.4.)</p>
+<p>(18 kinds. A subsystem may only emit the kinds listed for it in SPEC-INDEX §3.4.)</p>
 <div class="codehilite"><pre><span></span><code><span class="kd">type</span><span class="w"> </span><span class="nx">Record</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">Seq</span><span class="w">           </span><span class="kt">uint64</span><span class="w">         </span><span class="s">`json:"seq"`</span><span class="w">            </span><span class="c1">// monotonic per ledger file; writer is the ONLY allocator</span>
 <span class="w">    </span><span class="nx">RecID</span><span class="w">         </span><span class="kt">string</span><span class="w">         </span><span class="s">`json:"rec_id"`</span><span class="w">         </span><span class="c1">// ev_ + ULID</span>
@@ -15592,6 +16279,7 @@ never appears in an exported signature, an HTTP body, a TOML schema, a ledger pa
 <span class="kd">type</span><span class="w"> </span><span class="nx">Incident</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">ID</span><span class="w">          </span><span class="kt">string</span><span class="w">      </span><span class="s">`json:"id"`</span><span class="w">          </span><span class="c1">// inc_ + ULID</span>
 <span class="w">    </span><span class="nx">Sig</span><span class="w">         </span><span class="kt">string</span><span class="w">      </span><span class="s">`json:"sig"`</span>
+<span class="w">    </span><span class="nx">Subject</span><span class="w">     </span><span class="kt">string</span><span class="w">      </span><span class="s">`json:"subject,omitempty"`</span><span class="w"> </span><span class="c1">// human-readable subject: the unit/scope the signal is about + its originating message (SPEC-05 §3.9, TRBL-126)</span>
 <span class="w">    </span><span class="nx">GroupID</span><span class="w">     </span><span class="kt">string</span><span class="w">      </span><span class="s">`json:"grp"`</span>
 <span class="w">    </span><span class="nx">State</span><span class="w">       </span><span class="nx">LadderState</span><span class="w"> </span><span class="s">`json:"state"`</span>
 <span class="w">    </span><span class="nx">EntryRung</span><span class="w">   </span><span class="nx">Rung</span><span class="w">        </span><span class="s">`json:"entry_rung"`</span>
@@ -17115,6 +17803,62 @@ neither package imports the other.</em></p>
 <li>The chain is tried in config order and <code>Attempts</code> preserves that order, one entry per try, so the
    failover is answerable from the record alone (SPEC-05 §3.12a).</li>
 </ol>
+<h4 id="31513-contributed-by-spec-08-312a-the-deploy-leg-trbl-152">3.15.13 Contributed by SPEC-08 §3.12a — the deploy leg (TRBL-152)</h4>
+<div class="codehilite"><pre><span></span><code><span class="kd">type</span><span class="w"> </span><span class="nx">DeployConfig</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">              </span><span class="c1">// the declared [deploy] table (SPEC-08 §3.12a)</span>
+<span class="w">    </span><span class="nx">Enabled</span><span class="w"> </span><span class="kt">bool</span><span class="w">           </span><span class="s">`json:"enabled"`</span><span class="w">          </span><span class="c1">// default false — the leg is opt-in</span>
+<span class="w">    </span><span class="nx">Targets</span><span class="w"> </span><span class="p">[]</span><span class="nx">DeployTarget</span><span class="w"> </span><span class="s">`json:"targets"`</span><span class="w">          </span><span class="c1">// one row per served repo</span>
+<span class="p">}</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">DeployTarget</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">              </span><span class="c1">// one repo's declared deploy path</span>
+<span class="w">    </span><span class="nx">Repo</span><span class="w">       </span><span class="kt">string</span><span class="w">   </span><span class="s">`json:"repo"`</span><span class="w">        </span><span class="c1">// the hot-fix allowed repo this entry serves</span>
+<span class="w">    </span><span class="nx">Binary</span><span class="w">     </span><span class="kt">string</span><span class="w">   </span><span class="s">`json:"binary"`</span><span class="w">      </span><span class="c1">// the deployed binary whose build info is probed</span>
+<span class="w">    </span><span class="nx">Command</span><span class="w">    </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"command"`</span><span class="w">     </span><span class="c1">// the deploy action, argv — never a shell string</span>
+<span class="w">    </span><span class="nx">ReceiptCmd</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"receipt_cmd"`</span><span class="w"> </span><span class="c1">// the fault-class re-probe; exit 0 = recovered</span>
+<span class="w">    </span><span class="nx">Timeout</span><span class="w">    </span><span class="nx">Duration</span><span class="w"> </span><span class="s">`json:"timeout"`</span><span class="w">     </span><span class="c1">// per action/receipt run; "10m" when unset</span>
+<span class="p">}</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">DeployRequest</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">             </span><span class="c1">// the leg's one input: a resolved incident's merged fix</span>
+<span class="w">    </span><span class="nx">Inc</span><span class="w">         </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"inc"`</span>
+<span class="w">    </span><span class="nx">Sig</span><span class="w">         </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"sig"`</span>
+<span class="w">    </span><span class="nx">TaskID</span><span class="w">      </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"task_id"`</span>
+<span class="w">    </span><span class="nx">SpawnID</span><span class="w">     </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"spawn_id"`</span>
+<span class="w">    </span><span class="nx">Repo</span><span class="w">        </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"repo"`</span>
+<span class="w">    </span><span class="nx">MergeCommit</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"merge_commit"`</span><span class="w">  </span><span class="c1">// carried verbatim on every record of the chain</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="p">(</span><span class="w">                                  </span><span class="c1">// the deploy record's payload statuses</span>
+<span class="w">    </span><span class="nx">DeployStatusPending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"deploy_pending"</span><span class="w"> </span><span class="c1">// an open deploy — the loop is NOT done</span>
+<span class="w">    </span><span class="nx">DeployStatusDone</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s">"deployed"</span><span class="w">       </span><span class="c1">// the proven recovery — the ONLY loop-done record</span>
+<span class="w">    </span><span class="nx">DeployStatusRefused</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"deploy_refused"</span><span class="w"> </span><span class="c1">// a typed gate refusal — never a silent skip</span>
+<span class="p">)</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">DeployAction</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">              </span><span class="c1">// one deploy-action run (output is never recorded)</span>
+<span class="w">    </span><span class="nx">Command</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"command"`</span>
+<span class="w">    </span><span class="nx">Exit</span><span class="w">    </span><span class="kt">int</span><span class="w">      </span><span class="s">`json:"exit"`</span><span class="w">        </span><span class="c1">// -1 when the action did not complete</span>
+<span class="w">    </span><span class="nx">MS</span><span class="w">      </span><span class="kt">int64</span><span class="w">    </span><span class="s">`json:"ms"`</span>
+<span class="p">}</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">DeployReceipt</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">             </span><span class="c1">// the post-deploy proof</span>
+<span class="w">    </span><span class="nx">BinaryPath</span><span class="w">    </span><span class="kt">string</span><span class="w">   </span><span class="s">`json:"binary_path"`</span>
+<span class="w">    </span><span class="nx">Revision</span><span class="w">      </span><span class="kt">string</span><span class="w">   </span><span class="s">`json:"revision"`</span><span class="w">   </span><span class="c1">// the probed vcs.revision after the action</span>
+<span class="w">    </span><span class="nx">RevisionMatch</span><span class="w"> </span><span class="kt">bool</span><span class="w">     </span><span class="s">`json:"revision_match"`</span>
+<span class="w">    </span><span class="nx">ReceiptCmd</span><span class="w">    </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="s">`json:"receipt_cmd"`</span>
+<span class="w">    </span><span class="nx">ReceiptExit</span><span class="w">   </span><span class="kt">int</span><span class="w">      </span><span class="s">`json:"receipt_exit"`</span>
+<span class="w">    </span><span class="nx">Recovered</span><span class="w">     </span><span class="kt">bool</span><span class="w">     </span><span class="s">`json:"recovered"`</span>
+<span class="p">}</span>
+
+<span class="kd">type</span><span class="w"> </span><span class="nx">DeployDecision</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w">            </span><span class="c1">// what the loop's completion consumes</span>
+<span class="w">    </span><span class="nx">Status</span><span class="w">    </span><span class="kt">string</span><span class="w">         </span><span class="s">`json:"status"`</span>
+<span class="w">    </span><span class="nx">LoopDone</span><span class="w">  </span><span class="kt">bool</span><span class="w">           </span><span class="s">`json:"loop_done"`</span><span class="w"> </span><span class="c1">// true ONLY on DeployStatusDone with a full receipt</span>
+<span class="w">    </span><span class="nx">Reason</span><span class="w">    </span><span class="kt">string</span><span class="w">         </span><span class="s">`json:"reason,omitempty"`</span>
+<span class="w">    </span><span class="nx">ErrorCode</span><span class="w"> </span><span class="kt">string</span><span class="w">         </span><span class="s">`json:"error_code,omitempty"`</span>
+<span class="w">    </span><span class="nx">Receipt</span><span class="w">   </span><span class="o">*</span><span class="nx">DeployReceipt</span><span class="w"> </span><span class="s">`json:"receipt,omitempty"`</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The <code>deploy</code> record's ledger payload is the flattened projection of these types over the pinned key
+set (SPEC-08 §3.12a); it is an audit-spine kind (SPEC-01 §3.1) and its chain is counted by the
+§3.10e status counters (SPEC-01).</p>
 <h2 id="4-wiring">4. Wiring</h2>
 <table>
 <thead>
@@ -17194,6 +17938,11 @@ neither package imports the other.</em></p>
 <td>internal/hub</td>
 <td>ProfileConfig, HubStatus, RedisStreamOffsets, LedgerArchiveMarker, ForwardEnvelope, Record, GapRecord</td>
 <td>lifecycle (config), gap (archive loss)</td>
+</tr>
+<tr>
+<td>internal/deploy</td>
+<td>DeployRequest, DeployTarget, DeployConfig</td>
+<td>deploy</td>
 </tr>
 </tbody>
 </table>
@@ -18358,6 +19107,12 @@ allocated in SPEC-INDEX §3.5 (twelve subsystems plus <code>internal/hub</code> 
 <td>SPEC-12</td>
 </tr>
 <tr>
+<td>TROUBLE-LIFECYCLE-018</td>
+<td>permanent</td>
+<td>explicitly selected config file unavailable</td>
+<td>SPEC-12</td>
+</tr>
+<tr>
 <td>TROUBLE-HUB-001</td>
 <td>permanent</td>
 <td>invalid/incomplete server profile (unknown profile, light-hub without a Redis URL or a DuckBrain namespace, light-hub on a satellite)</td>
@@ -18452,6 +19207,42 @@ allocated in SPEC-INDEX §3.5 (twelve subsystems plus <code>internal/hub</code> 
 <td>permanent</td>
 <td>Redis preflight failed with <code>server.redis.require_persistence=true</code> and <code>appendonly=no</code> — the queue would have an unbounded loss window (SPEC-13 §2.1.1 rule 1)</td>
 <td>SPEC-13</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-001</td>
+<td>permanent</td>
+<td>the deploy leg's host master gate refuses a deploy request: <code>deploy.enabled=false</code>, or no <code>[deploy]</code> table was declared (nil leg)</td>
+<td>SPEC-08</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-002</td>
+<td>permanent</td>
+<td>invalid deploy configuration or request: an unknown <code>[deploy]</code> key, a target without <code>repo</code>/<code>binary</code>/<code>command</code>, a duplicated <code>repo</code>, a non-positive <code>timeout</code>, or a request naming no <code>merge_commit</code></td>
+<td>SPEC-08</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-003</td>
+<td>permanent</td>
+<td>the incident's repo has no declared <code>[[deploy.targets]]</code> row (the typed <code>NotConfiguredError</code> — never a silent skip)</td>
+<td>SPEC-08</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-004</td>
+<td>permanent</td>
+<td>the revision probe failed: the declared binary is missing or unreadable, or its build info carries no <code>vcs.revision</code> (built unstamped)</td>
+<td>SPEC-08</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-005</td>
+<td>transient</td>
+<td>the deploy action failed: non-zero exit, timeout, or the command could not run (the action's output is never recorded)</td>
+<td>SPEC-08</td>
+</tr>
+<tr>
+<td>TROUBLE-DEPLOY-006</td>
+<td>permanent</td>
+<td>the post-deploy receipt is unproven: the revision still mismatches after the action, the configured <code>receipt_cmd</code> still reproduces the fault class, or no <code>receipt_cmd</code> is declared (the loop is done only on the proven receipt)</td>
+<td>SPEC-08</td>
 </tr>
 </tbody>
 </table>
@@ -18708,7 +19499,7 @@ no regex routes, no third-party mux. <code>{id}</code> is an exact <code>&lt;pre
 <td><code>/api/incidents/{id}/close</code></td>
 <td>write</td>
 <td>HTML fragment (200)</td>
-<td><code>ladder.Close(ctx, inc, actor, reason, resolution)</code> → the table's own edge into <code>resolved</code> (T38 from <code>verifying</code>, T45 from <code>suppressed</code>, T50 <code>human_close</code> from <code>acknowledged</code>) + refreshed <code>incident-rows</code></td>
+<td><code>ladder.Close(ctx, inc, actor, reason, resolution)</code> → the table's own edge into <code>resolved</code> (T38 from <code>verifying</code>, T45 from <code>suppressed</code>, T50 <code>human_close</code> from <code>acknowledged</code>, T50a <code>human_close</code> from <code>play:failed</code>, SPEC-05 §3.2c) + refreshed <code>incident-rows</code></td>
 </tr>
 <tr>
 <td>11</td>
@@ -18859,7 +19650,7 @@ root element always carries the stale-render guard attributes of §2.6.</p>
 </tr>
 <tr>
 <td><code>/partials/incidents</code></td>
-<td><code>&lt;tbody id="incident-rows" data-seq data-count data-stall-s&gt;</code> + one <code>&lt;tr&gt;</code> per open incident: <code>&lt;td&gt;&lt;a href="/incidents/inc_…"&gt;title&lt;/a&gt;&lt;/td&gt;&lt;td&gt;severity&lt;/td&gt;&lt;td&gt;state&lt;/td&gt;&lt;td&gt;rung&lt;/td&gt;&lt;td&gt;age&lt;/td&gt;</code></td>
+<td><code>&lt;tbody id="incident-rows" data-seq data-count data-stall-s&gt;</code> + one <code>&lt;tr&gt;</code> per open incident: <code>&lt;td&gt;&lt;a href="/incidents/inc_…"&gt;title&lt;/a&gt;{{if subject}}&lt;div class="subject"&gt;subject&lt;/div&gt;{{end}}&lt;/td&gt;&lt;td&gt;severity&lt;/td&gt;&lt;td&gt;state&lt;/td&gt;&lt;td&gt;rung&lt;/td&gt;&lt;td&gt;age&lt;/td&gt;</code>. The subject is the incident's <code>Subject</code> (<code>SPEC-05 §3.9</code>, TRBL-126: the unit/scope plus the message that produced the signal), truncated at the 200-rune layout limit; an incident with no subject renders no element and the title/sig fallback stands alone. Six columns are unchanged</td>
 </tr>
 <tr>
 <td><code>…/{id}/timeline</code></td>
@@ -18962,7 +19753,7 @@ returns <strong>403</strong> + TROUBLE-DASHBOARD-003 even when a client forges t
 <code>auth_test.go</code> scope matrix in §7 makes.</p>
 <p><strong>State-gated controls (TRBL-118).</strong> Scope is not the only axis a control can be absent on. The close
 control is rendered only for the states whose edge into <code>resolved</code> exists in SPEC-05's table — <code>verifying</code>
-(T38), <code>suppressed</code> (T45) and <code>acknowledged</code> (T50, §3.2a) — and for any other state the actions panel
+(T38), <code>suppressed</code> (T45), <code>acknowledged</code> (T50, §3.2a) and <code>play:failed</code> (T50a, §3.2c) — and for any other state the actions panel
 explains why instead ("close is not offered in state <code>recorded</code>: a close needs verified work (T38), a quiet
 suppression window (T45) or an acknowledgement (T50)"). A control whose only possible outcome is
 TROUBLE-LADDER-012 (<code>no_close_edge</code>) is a defect, not an affordance: the dogfood run of 2026-10-23 found
@@ -19343,7 +20134,7 @@ the reason they are local and not in SPEC-TYPES §3.</p>
 <span class="w">    </span><span class="nx">ReadOnly</span><span class="w"> </span><span class="kt">bool</span>
 <span class="w">    </span><span class="nx">Error</span><span class="w"> </span><span class="o">*</span><span class="nx">dashError</span>
 <span class="p">}</span>
-<span class="kd">type</span><span class="w"> </span><span class="nx">incidentRow</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Inc</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Title</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Severity</span><span class="w"> </span><span class="nx">Severity</span><span class="p">;</span><span class="w"> </span><span class="nx">State</span><span class="w"> </span><span class="nx">LadderState</span><span class="p">;</span><span class="w"> </span><span class="nx">Rung</span><span class="w"> </span><span class="nx">Rung</span><span class="p">;</span><span class="w"> </span><span class="nx">AgeS</span><span class="w"> </span><span class="kt">float64</span><span class="p">;</span><span class="w"> </span><span class="nx">Sig</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">}</span>
+<span class="kd">type</span><span class="w"> </span><span class="nx">incidentRow</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Inc</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Title</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Subject</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Severity</span><span class="w"> </span><span class="nx">Severity</span><span class="p">;</span><span class="w"> </span><span class="nx">State</span><span class="w"> </span><span class="nx">LadderState</span><span class="p">;</span><span class="w"> </span><span class="nx">Rung</span><span class="w"> </span><span class="nx">Rung</span><span class="p">;</span><span class="w"> </span><span class="nx">AgeS</span><span class="w"> </span><span class="kt">float64</span><span class="p">;</span><span class="w"> </span><span class="nx">Sig</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">groupRow</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">ID</span><span class="p">,</span><span class="w"> </span><span class="nx">Sig</span><span class="p">,</span><span class="w"> </span><span class="nx">Title</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Count</span><span class="w"> </span><span class="kt">uint64</span><span class="p">;</span><span class="w"> </span><span class="nx">RateMin</span><span class="w"> </span><span class="kt">float64</span><span class="p">;</span><span class="w"> </span><span class="nx">LastSeenTS</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">ReleaseRange</span><span class="w"> </span><span class="p">[]</span><span class="kt">string</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">ruleRow</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Name</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Source</span><span class="w"> </span><span class="nx">SigSource</span><span class="p">;</span><span class="w"> </span><span class="nx">EntryRung</span><span class="w"> </span><span class="nx">Rung</span><span class="p">;</span><span class="w"> </span><span class="nx">LastFireTS</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Suppressed</span><span class="w"> </span><span class="kt">uint64</span><span class="p">;</span><span class="w"> </span><span class="nx">Breaker</span><span class="w"> </span><span class="nx">BreakerState</span><span class="w"> </span><span class="p">}</span>
 <span class="kd">type</span><span class="w"> </span><span class="nx">breakerRow</span><span class="w"> </span><span class="kd">struct</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Scope</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">State</span><span class="w"> </span><span class="nx">BreakerState</span><span class="p">;</span><span class="w"> </span><span class="nx">OpenUntil</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span><span class="w"> </span><span class="nx">Trips</span><span class="w"> </span><span class="kt">int</span><span class="p">;</span><span class="w"> </span><span class="nx">Reason</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">}</span>
@@ -21151,7 +21942,7 @@ its only in-scope trace is §3.7.</p>
 </tr>
 <tr>
 <td><code>trouble topology</code></td>
-<td>Prints <code>[]TopologyDecision</code> for the configured topology plus the derived zone table.</td>
+<td>Prints <code>[]TopologyDecision</code> for the configured topology plus the derived zone table. In text mode it also prints the ledger's open incidents (bounded, newest first) with their <strong>subject</strong> — the unit/scope the signal is about and the message that produced it (<code>SPEC-05 §3.9</code>, TRBL-126) — read from the day files without taking the writer seat. <code>--json</code> stays <code>[]TopologyDecision</code>: the incident tail is an operator console, never a second machine shape.</td>
 </tr>
 <tr>
 <td><code>trouble check-stall [--health-url URL] [--state-root DIR] [--json]</code></td>
@@ -21262,6 +22053,10 @@ becomes a dash and an underscore is kept: <code>state_root</code> is <code>--sta
 <code>--secrets-environment_file</code>, <code>lifecycle.unit_name</code> is <code>--lifecycle-unit_name</code>. Every registered key of §3.1
 is flag-addressable in that form except the six §2.5a names — five of them are declarations rather than
 scalars, and one cannot cross a command line at all. A flag source beats env, file and default (§3.1).</p>
+<p><code>--state_root</code> is the canonical spelling on every config-resolving verb. The historical external
+<code>check-stall --state-root</code> spelling remains a compatibility alias, and is accepted everywhere the
+canonical spelling is accepted; help output names both forms. The alias resolves to the same
+<code>state_root</code> key and has the same precedence and provenance as <code>--state_root</code>.</p>
 <p>The shipped unit's <code>ExecStart</code> renders exactly one argument pair, <code>--config &lt;path&gt;</code>; <code>RenderUnits</code> scans every
 argument it renders with the SPEC-02 mandatory rule set and refuses an <code>ExecStart</code> that carries secret-shaped
 material (TROUBLE-LIFECYCLE-006). That scan is the install-time half of the argv-secret control (§3.2); §2.5a
@@ -21637,6 +22432,20 @@ real, has a default, and appears in the explain dump.</p>
   <code>source</code> is <code>env</code> is recorded with <code>payload.env_source=true</code>, so a surprise environment override is always
   legible in the ledger.</li>
 </ul>
+<h3 id="31g-explicit-config-file-refusal">3.1g Explicit config file refusal</h3>
+<p>An explicitly selected <code>--config</code> or <code>--config_path</code> file must be readable and not a directory.
+A missing, unreadable, empty-path or directory selection is refused with TROUBLE-LIFECYCLE-018,
+naming the exact path and reason, before the daemon touches the state root or binds a listener.
+An absent implicitly discovered file remains optional; explicit selection never falls back to defaults.</p>
+<h3 id="31g1-empty-configuration-files">3.1g.1 Empty configuration files</h3>
+<p>An explicitly selected file that carries no configuration entry — zero bytes, or only blank lines and
+comments — is refused with TROUBLE-LIFECYCLE-018, naming the path and the reason, exactly like a missing
+one: a file that says nothing would otherwise resolve every key from the operator default while the
+command reports success, which is the silent fallback §3.1g exists to prevent. The rule lives in the
+resolution ladder itself, so the daemon's boot, every CLI verb that resolves configuration and
+<code>trouble config explain</code> refuse identically. An empty file DISCOVERED at the implicit <code>config_path</code>
+location is the documented no-configuration state and resolves from compiled defaults, exactly as when
+the file is absent: discovery is optional, selection is a promise.</p>
 <h3 id="31a-declaring-projects-the-projects-array-of-tables">3.1a Declaring projects: the <code>[[projects]]</code> array of tables</h3>
 <p>The sentinel's project set is configuration, not an embedded default: nothing listens for an app until the
 operator declares that app. Each row is one project (SPEC-04's <code>Project</code> type, SPEC-TYPES §3.6):</p>
@@ -22713,6 +23522,11 @@ the exact class of bug the judges measured in this fleet.</p>
 <div class="codehilite"><pre><span></span><code><span class="p">{</span><span class="nt">"from"</span><span class="p">:</span><span class="s2">"T2"</span><span class="p">,</span><span class="nt">"to"</span><span class="p">:</span><span class="s2">"T3"</span><span class="p">,</span><span class="nt">"decision"</span><span class="p">:</span><span class="s2">"one forwarding protocol: the sentinel envelope wire format carries forwarded records; there is no second hub/satellite dialect"</span><span class="p">,</span><span class="nt">"config_keys"</span><span class="p">:[</span><span class="s2">"hub.mode"</span><span class="p">,</span><span class="s2">"hub.url"</span><span class="p">,</span><span class="s2">"hub.forward_project_id"</span><span class="p">,</span><span class="s2">"hub.protocol_version"</span><span class="p">,</span><span class="s2">"spool.budget_bytes"</span><span class="p">]}</span>
 </code></pre></div>
 
+<p>The text form appends the host's open incidents, newest first, each on one line as
+<code>&lt;incident id&gt;  &lt;severity&gt; &lt;state&gt; &lt;rung&gt;  &lt;subject&gt;</code>; an incident with no subject
+prints its raw <code>sig</code> after <code>(no subject)</code>, and a ledger that cannot be read prints
+<code>incidents: unreadable (&lt;reason&gt;)</code> rather than an empty list. <code>--json</code> never grows
+this tail (the array is the documented machine contract).</p>
 <p><strong>The forward path (satellite → hub).</strong> The satellite is a full daemon in <code>hub.mode=satellite</code>: it samples,
 ingests and records locally, then forwards. Its local store <strong>is</strong> the spool: <code>spool/forward/NNNNNNNNNN.fwd</code>,
 append-only segments whose lines are <code>SpoolEntry</code> values (<code>kind</code> = <code>forward</code> for a record batch, and <code>issue</code> /
@@ -23068,6 +23882,13 @@ minted and the range is unchanged.</p>
 <td>clock skew across hosts beyond <code>clock_skew_tolerance</code></td>
 <td>record + verification <code>invalid</code> for the affected zone</td>
 <td>fix time sync on the offending host</td>
+</tr>
+<tr>
+<td>TROUBLE-LIFECYCLE-018</td>
+<td>permanent</td>
+<td>explicitly selected config file unavailable</td>
+<td>boot refuses before state or listeners, naming path and reason</td>
+<td>select a readable file</td>
 </tr>
 </tbody>
 </table>
@@ -24458,5 +25279,5 @@ rule that makes Redis a queue instead of a store; the drop-gate of §3.5 step 5 
 history from being deleted before it is archived; and the profile-invariance claim of §1.2, which is
 asserted by test and must never become an assumption.</p>
 </section>
-<div class="footer">generated from the spec suite in this repository · 7026eb4 (working tree with local edits) · print-friendly: each section page-breaks</div>
+<div class="footer">generated from the spec suite in this repository · 36c738e (working tree with local edits) · print-friendly: each section page-breaks</div>
 </div></body></html>

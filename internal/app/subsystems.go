@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/trouble-agent/trouble/internal/deploy"
 	"github.com/trouble-agent/trouble/internal/flow"
 	"github.com/trouble-agent/trouble/internal/guardctl"
 	"github.com/trouble-agent/trouble/internal/issues"
@@ -46,6 +47,13 @@ type Subsystems struct {
 	// registry so a step runs through the same play engine the ladder uses. Nil
 	// when the library is off (the shipped default) or the registry is absent.
 	Library *skills.Library
+
+	// Deploy is the hot-fix loop's deploy leg (SPEC-08 §3.12a, TRBL-152), built
+	// only from a declared `[deploy]` table. It is deliberately NOT a member of
+	// subsystemNames: the SPEC-12 §3.3a health set stays the five late-landing
+	// subsystems (its AC-34 combination count is five, not six), and a nil
+	// Deploy reports only that the file declared no `[deploy]` table.
+	Deploy *deploy.Leg
 
 	// refusals holds one row per subsystem the boot refused, in build order.
 	// It is the SAME truth the lifecycle record carries, held in memory so the

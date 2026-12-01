@@ -270,3 +270,97 @@ const (
 
 	ToolContractRegistryOnly = "registry-only"
 )
+
+// ---- the deploy leg (SPEC-08 §3.12a, TRBL-152): the fix must reach the
+// running binary ----
+
+// DeployConfig is the [deploy] table (SPEC-08 §3.12a). Default: Enabled=false,
+// no targets — the leg is default-off, and a repo without a declared target is
+// refused with a typed error, never silently skipped.
+type DeployConfig struct {
+	Enabled bool           `json:"enabled"`
+	Targets []DeployTarget `json:"targets"`
+}
+
+// DeployTarget is one repo's declared deploy path (SPEC-08 §3.12a).
+type DeployTarget struct {
+	// Repo is the repo path this entry serves (the hot-fix allowed repo).
+	Repo string `json:"repo"`
+	// Binary is the deployed binary whose build info the leg probes.
+	Binary string `json:"binary"`
+	// Command is the deploy action, argv form — never a shell string. It runs
+	// with the target's timeout and its output is never recorded.
+	Command []string `json:"command"`
+	// ReceiptCmd is the post-deploy fault-class re-probe (argv, optional):
+	// exit 0 = the fault class no longer reproduces (recovered), any other
+	// exit = still reproducing or cannot be checked. Recovery is proven
+	// only by this command plus the revision match.
+	ReceiptCmd []string `json:"receipt_cmd"`
+	// Timeout bounds ONE action or receipt run; "10m" when unset.
+	Timeout Duration `json:"timeout"`
+}
+
+// DeployRequest is the leg's one input: an incident whose fix is merged and the
+// revision the running binary must report before the loop is done.
+type DeployRequest struct {
+	Inc     string `json:"inc"`
+	Sig     string `json:"sig"`
+	TaskID  string `json:"task_id"`
+	SpawnID string `json:"spawn_id"`
+	Repo    string `json:"repo"`
+	// MergeCommit is the commit that carries the merged fix (the merge commit,
+	// or the fix commit when the merge is a direct push). Every deploy record
+	// of the chain carries it verbatim, so the ledger binds
+	// merge commit → deploy action → post-deploy receipt (AC-37).
+	MergeCommit string `json:"merge_commit"`
+}
+
+// Deploy statuses — the record payload's `status` values (SPEC-08 §3.12a).
+const (
+	// DeployStatusPending is an open deploy: the running binary is behind the
+	// merge, an action failed, or recovery is not yet proven. The loop is
+	// never done on a deploy_pending record.
+	DeployStatusPending = "deploy_pending"
+	// DeployStatusDone records the proven recovery: the binary reports the
+	// merge commit and the fault class no longer reproduces.
+	DeployStatusDone = "deployed"
+	// DeployStatusRefused is the per-repo gate's refusal (leg disabled, no
+	// declared target, invalid request): a typed error plus this record —
+	// never a silent skip.
+	DeployStatusRefused = "deploy_refused"
+)
+
+// DeployAction is the recorded outcome of one deploy-action run (SPEC-08
+// §3.12a). Exit is -1 when the action did not complete (timeout, refused).
+// The action's output is never recorded.
+type DeployAction struct {
+	Command []string `json:"command"`
+	Exit    int      `json:"exit"`
+	MS      int64    `json:"ms"`
+}
+
+// DeployReceipt is the post-deploy proof (SPEC-08 §3.12a): the binary reports
+// the merge commit AND the configured fault-class re-probe proves the fault
+// no longer reproduces. The ledger record carries the same facts flattened
+// (receipt_revision, receipt_revision_match, receipt_cmd, receipt_exit,
+// recovered); this struct is the Go API's shape.
+type DeployReceipt struct {
+	BinaryPath    string   `json:"binary_path"`
+	Revision      string   `json:"revision"` // the post-deploy vcs.revision
+	RevisionMatch bool     `json:"revision_match"`
+	ReceiptCmd    []string `json:"receipt_cmd"`
+	ReceiptExit   int      `json:"receipt_exit"`
+	Recovered     bool     `json:"recovered"`
+}
+
+// DeployDecision is what the leg hands the loop (AC-37). LoopDone is the
+// loop-completion gate: true ONLY on DeployStatusDone with a full receipt —
+// a deploy_pending or deploy_refused decision keeps the loop open and the
+// caller must not mark the loop done.
+type DeployDecision struct {
+	Status    string         `json:"status"`
+	LoopDone  bool           `json:"loop_done"`
+	Reason    string         `json:"reason,omitempty"`
+	ErrorCode string         `json:"error_code,omitempty"`
+	Receipt   *DeployReceipt `json:"receipt,omitempty"`
+}

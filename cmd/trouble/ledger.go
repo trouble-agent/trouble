@@ -233,6 +233,11 @@ func printLedgerStatus(st types.LedgerStatus) {
 	// escalations that handed the rest to a human.
 	fmt.Printf("exec:   play_executions=%d completed=%d escalations=%d (real runs and typed terminal escalations)\n",
 		st.PlayExecutions, st.PlayExecutionsCompleted, st.Escalations)
+	// SPEC-01 §3.10e (TRBL-152): the deploy leg's counters — how many of the
+	// loop's merged fixes are still open on the deploy gate, and how many
+	// carry a post-deploy receipt.
+	fmt.Printf("deploy: pending=%d deployed=%d refused=%d (deploy records in the day's partitions)\n",
+		st.DeployPending, st.Deployed, st.DeployRefused)
 }
 
 // The three helpers below render a measurement the status path took, or

@@ -104,6 +104,7 @@ FAMILY_ORDER = [
     "HUB",
     "SENSORS",
     "LIFECYCLE",
+    "DEPLOY",
     "FLOW",
     "REGISTRY",
     "SENTINEL",
@@ -123,6 +124,9 @@ FAMILY_GUIDANCE = {
     "host capability probe.",
     "LIFECYCLE": "Inspect the state root, the resolved config (`trouble config "
     "explain`) and the boot preflight that refused.",
+    "DEPLOY": "Inspect the `[deploy]` table the loop's deploy leg reads (`trouble config "
+    "explain`), the declared binary's build info and the `deploy` records in "
+    "`trouble ledger status`.",
     "FLOW": "Inspect the flow definition and its run records under the state root.",
     "REGISTRY": "Inspect the registry entry and the store it was read from.",
     "SENTINEL": "Inspect the sentinel evaluation, its envelope and the dedup gate.",
@@ -368,10 +372,17 @@ def main() -> int:
         "daemon's retry and refusal decisions actually read), or when the measured count above",
         "disagrees with the declarations.",
         "",
-        "The declaration walk counts 208 `ErrorCode` constants — 207 shaped",
-        "`TROUBLE-<FAMILY>-<NNN>` codes plus the unshaped `TROUBLE-REDIS-REFUSING`. A repo-wide",
-        "regex walk (`TROUBLE-[A-Z][A-Z0-9]*-[0-9]{3}`) also returns 208 tokens, but a different",
-        "208: it counts the `TROUBLE-A-000` sentinel described below and misses the unshaped",
+        "The declaration walk counts "
+        + str(len(entries))
+        + " `ErrorCode` constants — "
+        + str(len(shaped))
+        + " shaped `TROUBLE-<FAMILY>-<NNN>` codes plus the unshaped "
+        + "`TROUBLE-REDIS-REFUSING`. A repo-wide",
+        "regex walk (`TROUBLE-[A-Z][A-Z0-9]*-[0-9]{3}`) also returns "
+        + str(len(shaped) + 1)
+        + " tokens, but a different",
+        str(len(shaped) + 1)
+        + ": it counts the `TROUBLE-A-000` sentinel described below and misses the unshaped",
         "code. The two walks agree on the thing that matters — no declared code is absent here.",
         "",
         "## How to read an entry",

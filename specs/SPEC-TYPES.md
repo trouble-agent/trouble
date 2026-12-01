@@ -105,9 +105,10 @@ const (
     KCanary    RecordKind = "canary"     // canary injection + canary observation
     KConfig    RecordKind = "config"     // resolved-config snapshot / config change
     KLifecycle RecordKind = "lifecycle"  // boot, shutdown, park, upgrade, heartbeat-miss
+    KDeploy    RecordKind = "deploy"     // hot-fix deploy leg: deploy_pending / deployed / deploy_refused chain (SPEC-08 §3.12a)
 )
 ```
-(17 kinds. A subsystem may only emit the kinds listed for it in SPEC-INDEX §3.4.)
+(18 kinds. A subsystem may only emit the kinds listed for it in SPEC-INDEX §3.4.)
 
 ```go
 type Record struct {
@@ -2034,6 +2035,65 @@ Rules:
 4. The chain is tried in config order and `Attempts` preserves that order, one entry per try, so the
    failover is answerable from the record alone (SPEC-05 §3.12a).
 
+#### 3.15.13 Contributed by SPEC-08 §3.12a — the deploy leg (TRBL-152)
+
+```go
+type DeployConfig struct {              // the declared [deploy] table (SPEC-08 §3.12a)
+    Enabled bool           `json:"enabled"`          // default false — the leg is opt-in
+    Targets []DeployTarget `json:"targets"`          // one row per served repo
+}
+
+type DeployTarget struct {              // one repo's declared deploy path
+    Repo       string   `json:"repo"`        // the hot-fix allowed repo this entry serves
+    Binary     string   `json:"binary"`      // the deployed binary whose build info is probed
+    Command    []string `json:"command"`     // the deploy action, argv — never a shell string
+    ReceiptCmd []string `json:"receipt_cmd"` // the fault-class re-probe; exit 0 = recovered
+    Timeout    Duration `json:"timeout"`     // per action/receipt run; "10m" when unset
+}
+
+type DeployRequest struct {             // the leg's one input: a resolved incident's merged fix
+    Inc         string `json:"inc"`
+    Sig         string `json:"sig"`
+    TaskID      string `json:"task_id"`
+    SpawnID     string `json:"spawn_id"`
+    Repo        string `json:"repo"`
+    MergeCommit string `json:"merge_commit"`  // carried verbatim on every record of the chain
+}
+
+const (                                  // the deploy record's payload statuses
+    DeployStatusPending = "deploy_pending" // an open deploy — the loop is NOT done
+    DeployStatusDone    = "deployed"       // the proven recovery — the ONLY loop-done record
+    DeployStatusRefused = "deploy_refused" // a typed gate refusal — never a silent skip
+)
+
+type DeployAction struct {              // one deploy-action run (output is never recorded)
+    Command []string `json:"command"`
+    Exit    int      `json:"exit"`        // -1 when the action did not complete
+    MS      int64    `json:"ms"`
+}
+
+type DeployReceipt struct {             // the post-deploy proof
+    BinaryPath    string   `json:"binary_path"`
+    Revision      string   `json:"revision"`   // the probed vcs.revision after the action
+    RevisionMatch bool     `json:"revision_match"`
+    ReceiptCmd    []string `json:"receipt_cmd"`
+    ReceiptExit   int      `json:"receipt_exit"`
+    Recovered     bool     `json:"recovered"`
+}
+
+type DeployDecision struct {            // what the loop's completion consumes
+    Status    string         `json:"status"`
+    LoopDone  bool           `json:"loop_done"` // true ONLY on DeployStatusDone with a full receipt
+    Reason    string         `json:"reason,omitempty"`
+    ErrorCode string         `json:"error_code,omitempty"`
+    Receipt   *DeployReceipt `json:"receipt,omitempty"`
+}
+```
+
+The `deploy` record's ledger payload is the flattened projection of these types over the pinned key
+set (SPEC-08 §3.12a); it is an audit-spine kind (SPEC-01 §3.1) and its chain is counted by the
+§3.10e status counters (SPEC-01).
+
 ## 4. Wiring
 
 | Producer | Consumes | Emits kinds |
@@ -2052,6 +2112,7 @@ Rules:
 | internal/llm | AgentOutcome, LLMUsage, LLMAttempt, LLMCompaction | (none; returns AgentOutcome — the ladder writes agent_run) |
 | internal/lifecycle | ConfigValue, Heartbeat, ForwardEnvelope | config, lifecycle |
 | internal/hub | ProfileConfig, HubStatus, RedisStreamOffsets, LedgerArchiveMarker, ForwardEnvelope, Record, GapRecord | lifecycle (config), gap (archive loss) |
+| internal/deploy | DeployRequest, DeployTarget, DeployConfig | deploy |
 
 ## 5. Errors — the canonical catalog
 
@@ -2271,6 +2332,12 @@ allocated in SPEC-INDEX §3.5 (twelve subsystems plus `internal/hub` since v0.1.
 | TROUBLE-HUB-014 | permanent | retention tried to drop a generation whose archive marker is not `exported` and verified | SPEC-13 |
 | TROUBLE-HUB-015 | permanent | Redis deployment topology refused at boot preflight: cluster mode, or a `maxmemory-policy` other than `noeviction` (SPEC-13 §2.1.1 rule 2/3) | SPEC-13 |
 | TROUBLE-HUB-016 | permanent | Redis preflight failed with `server.redis.require_persistence=true` and `appendonly=no` — the queue would have an unbounded loss window (SPEC-13 §2.1.1 rule 1) | SPEC-13 |
+| TROUBLE-DEPLOY-001 | permanent | the deploy leg's host master gate refuses a deploy request: `deploy.enabled=false`, or no `[deploy]` table was declared (nil leg) | SPEC-08 |
+| TROUBLE-DEPLOY-002 | permanent | invalid deploy configuration or request: an unknown `[deploy]` key, a target without `repo`/`binary`/`command`, a duplicated `repo`, a non-positive `timeout`, or a request naming no `merge_commit` | SPEC-08 |
+| TROUBLE-DEPLOY-003 | permanent | the incident's repo has no declared `[[deploy.targets]]` row (the typed `NotConfiguredError` — never a silent skip) | SPEC-08 |
+| TROUBLE-DEPLOY-004 | permanent | the revision probe failed: the declared binary is missing or unreadable, or its build info carries no `vcs.revision` (built unstamped) | SPEC-08 |
+| TROUBLE-DEPLOY-005 | transient | the deploy action failed: non-zero exit, timeout, or the command could not run (the action's output is never recorded) | SPEC-08 |
+| TROUBLE-DEPLOY-006 | permanent | the post-deploy receipt is unproven: the revision still mismatches after the action, the configured `receipt_cmd` still reproduces the fault class, or no `receipt_cmd` is declared (the loop is done only on the proven receipt) | SPEC-08 |
 
 ## 6. Constants, enums and pinned formats
 

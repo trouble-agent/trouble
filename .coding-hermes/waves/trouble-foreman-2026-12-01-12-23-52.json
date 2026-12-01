@@ -1,0 +1,40 @@
+{
+  "tick_id": "trouble-foreman-2026-12-01-12-23-52",
+  "project": "trouble",
+  "repo": "/home/kara/trouble",
+  "base": "origin/main",
+  "base_sha": "12c798b",
+  "wave_budget": 12,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "kind": "wave-recovery-then-serial",
+  "status": "in-progress",
+  "recovered_waves": ["trouble-foreman-2026-11-30-07-46-22", "trouble-foreman-2026-11-30-17-44-00", "trouble-foreman-2026-12-01-08-47-40"],
+  "recovery": {
+    "TRBL-151": "rebased bc9cecf -> fbc696a (1 generated-file conflict docs/reference/config.md resolved by regenerating from registry: 163 keys), full suite GREEN (all pkgs ok incl internal/mischief), ff-merged, pushed 12c798b..fbc696a parity 0, CI success",
+    "TRBL-152": "rebased 75c8ebe -> dff3fd4 (2 generated-file conflicts docs/reference/config.md + error-codes.md resolved by regeneration: 217 codes), full suite GREEN (all pkgs ok incl internal/deploy), ff-merged, pushed fbc696a..dff3fd4 parity 0",
+    "TRBL-154": "already merged (bfd44ca in main ancestry); judge + close owed -> in progress this tick",
+    "worktrees": "reaped trouble-TRBL-153, trouble-TRBL-154, trouble-TRBL-134-R3, /tmp/trbl134r3_red; wt/* branches kept as evidence"
+  },
+  "judge_154_attempt_1": "kimi 9router lane 503 x3 (verdict 58343102 transport-INCOMPLETE); tier1 tests arm red was ENVIRONMENTAL: port 7643/7644 transient sibling collision (passes solo) + TestSingleEventIngestLatencyBeforeAfter 429 backpressure under load 35 (passes at load 14, re-verified solo). Re-judge on zai lane in flight.",
+  "serial_dispatch": {
+    "id": "TRBL-130-R3-R2",
+    "why_serial": "only independent repo-code row after recovery (harness rows are bunker-qa.sh owner-scope; TRBL-150 GATE 1 still folded to harness rows; TRBL-133/146-R2 dogfood actions)",
+    "worktree": "/home/kara/worktrees/trouble-TRBL-130-R3-R2",
+    "branch": "wt/TRBL-130-R3-R2",
+    "base_sha": "dff3fd4",
+    "gitreins": "created+started",
+    "brief": "/tmp/brief-TRBL-130-R3-R2-w20261201.txt",
+    "dispatch": "hermes chat session.create DOWN again (same 11-30 outage) -> direct HTTP POST /v1/responses :8642 background curl",
+    "worker_session": "af194e15-7046-4298-8242-0ffbda92c9c8",
+    "seat_check": "glm-5.3-flash @ api.z.ai x4 verified from state.db session_model_usage; 1 mid-session fallback call to zai-org/GLM-4.7-Flash @ synthetic disclosed (zai 429 chain)"
+  },
+  "held_rows": [
+    {"id": "TRBL-150", "reason": "GATE 1 folds QA-TROUBLE-031/033/035/036 (bunker-qa.sh seam outside this repo); GATE 2 product deps (TRBL-151+153) NOW landed this tick — dispatchable once GATE 1 harness rows resolve"},
+    {"id": "TRBL-133/TRBL-146-R2", "reason": "dogfood/bunker actions, not repo code"},
+    {"id": "QA-TROUBLE-* pending", "reason": "harness-owner scope (bunker-qa.sh) or JIT-bunker battery rows routed to the qa lane"},
+    {"id": "QA-TROUBLE-17-R4-R2-R2", "reason": "quiet-host requirement; host load 35->14 during tick, backup xz pipeline active"},
+    {"id": "RELEASE-012", "reason": "owner-gated release cut"}
+  ],
+  "notes": "Recovery completed BEFORE new dispatch per tick mandate. Judges sequential (review-state.json single-flight). Board closes per TR-251 after verdicts."
+}

@@ -710,3 +710,4 @@
 {"id":705,"timestamp":"2026-12-01T13:32:00Z","event_type":"task_completed","task_id":"TRBL-154","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"9f8b1a00\"}"}
 {"id":706,"timestamp":"2026-12-01T13:58:02Z","event_type":"task_created","task_id":"TRBL-155","actor":"foreman","tick_number":null,"detail":"{\"id\":\"TRBL-155\",\"status\":\"pending\"}"}
 {"id":707,"timestamp":"2026-12-01T13:58:02Z","event_type":"task_created","task_id":"TRBL-156","actor":"foreman","tick_number":null,"detail":"{\"id\":\"TRBL-156\",\"status\":\"pending\"}"}
+{"id":708,"timestamp":"2026-12-01T14:45:34Z","event_type":"task_completed","task_id":"TRBL-151","actor":"foreman","tick_number":null,"detail":"{\"status\":\"complete\",\"evidence_run_id\":\"0ffac7f3\"}"}

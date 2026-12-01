@@ -64,18 +64,24 @@ type IndexStats struct {
 	UnmeasuredReason string `json:"unmeasured_reason,omitempty"`
 }
 
-// MarshalJSON omits the incident count when no index was built. A measured
-// index still emits zero, which is a real count rather than an absent value.
+// MarshalJSON keeps an unmeasured index honest: a member the status path did
+// not measure is omitted — never a 0 an operator cannot tell from "clean"
+// (SPEC-01 §3.10b, amended §3.10c by TRBL-130-R3, extended to the whole block
+// by TRBL-130-R3-R2). The unmeasured branch therefore emits only the honesty
+// fields and the degraded flag the read-only walk derives from seq holes — a
+// fact of the walk, not of the unbuilt index. A measured index emits every
+// member, zeros included: 0 is reserved for a measurement that happened.
 func (s IndexStats) MarshalJSON() ([]byte, error) {
-	type indexStats IndexStats
-	var incidents *int
-	if s.Measured {
-		incidents = &s.Incidents
+	if !s.Measured {
+		return json.Marshal(struct {
+			Measured         bool   `json:"measured"`
+			UnmeasuredReason string `json:"unmeasured_reason,omitempty"`
+			Degraded         bool   `json:"degraded"`
+			DegradedReason   string `json:"degraded_reason,omitempty"`
+		}{s.Measured, s.UnmeasuredReason, s.Degraded, s.DegradedReason})
 	}
-	return json.Marshal(struct {
-		indexStats
-		Incidents *int `json:"incidents,omitempty"`
-	}{indexStats: indexStats(s), Incidents: incidents})
+	type indexStats IndexStats
+	return json.Marshal(indexStats(s))
 }
 
 // LedgerStatus is printed by `trouble ledger status --json` (SPEC-01 §3.10).

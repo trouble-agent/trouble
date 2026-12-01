@@ -1,0 +1,75 @@
+{
+  "tick_id": "trouble-foreman-2026-12-01-08-47-40",
+  "project": "trouble",
+  "repo": "/home/kara/trouble",
+  "base": "origin/main",
+  "base_sha": "36c738e",
+  "main_after_recovery": "105a249",
+  "wave_budget": 12,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "kind": "wave-after-recovery",
+  "status": "dispatched",
+  "recovered_waves": [
+    "trouble-foreman-2026-11-30-07-46-22",
+    "trouble-foreman-2026-11-30-17-44-00"
+  ],
+  "recovery": {
+    "trouble-foreman-2026-11-30-07-46-22": "already closed by tick 17-44-00 (finished_at 2026-11-30T18:16:42Z, status recovered). Verified this tick: no open workers or worktrees attributable to it; TRBL-145-R2 merged earlier (7c9fee8, judge b501fcc4 PASS @ a41ca1e).",
+    "TRBL-134-R3": "work LANDED on main as 3a3e6fa (WIP recovery point) + 550479a (fix) by the 17-44 wave's fixup worker; wt/TRBL-134-R3 tip == 550479a, ahead=0. Row still in_progress with NO gitreins verdict -> judge + board close + gitreins task complete owed this tick.",
+    "TRBL-153": "worker commit 81e5891 sat on stale base 550479a (main had advanced to 36c738e). Rebased onto main cleanly as 105a249, full gates green (go build/vet clean, go test ./... 22 ok 0 FAIL, specs selfcheck PASS), ff-merged to main, pushed origin/main @ 105a249, parity 0. Row pending -> judge + close owed.",
+    "TRBL-154": "worker never produced a commit (dispatch died 'Gateway did not answer session.create' at 18:07:30Z), but a coherent uncommitted TRBL-154 tree (30 files: guardctl + guard on flow/sentinel/skills/app + SPEC-04 3.11a + SPEC-12 + docs + go.mod dep github.com/trouble-agent/guard v0.2.0; go build ./... rc=0) was found in the worktree. Committed as recovery point 437cbbf on wt/TRBL-154; fixup worker dispatched to verify/complete/gate/commit on top."
+  },
+  "tasks": [
+    {
+      "id": "TRBL-151",
+      "priority": "P1",
+      "title": "mischief adapter: make the verifying rung demand a fault receipt (owner-authorized 2026-11-30)",
+      "classification": "dispatchable; independent seam (internal/ladder verify-rung + new mischief adapter + config)",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/trouble-TRBL-151",
+      "branch": "wt/TRBL-151",
+      "base_sha": "36c738e",
+      "status": "dispatched",
+      "brief": "/tmp/brief-TRBL-151-w20261201.txt",
+      "dispatch_log": "/tmp/w151-w20261201.log"
+    },
+    {
+      "id": "TRBL-152",
+      "priority": "P2",
+      "title": "deploy leg: the loop's fix must reach the running binary, not die at merged-PR (owner-authorized 2026-11-30)",
+      "classification": "dispatchable; independent seam (ledger deploy record types + new deploy leg + config)",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/trouble-TRBL-152",
+      "branch": "wt/TRBL-152",
+      "base_sha": "36c738e",
+      "status": "dispatched",
+      "brief": "/tmp/brief-TRBL-152-w20261201.txt",
+      "dispatch_log": "/tmp/w152-w20261201.log"
+    },
+    {
+      "id": "TRBL-154",
+      "priority": "P2",
+      "title": "place guard on the loop's actuator surfaces (owner-authorized 2026-11-30) — fixup of recovered WIP",
+      "classification": "wave-resume fixup; recovery point 437cbbf present on branch (build green, unverified)",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/trouble-TRBL-154",
+      "branch": "wt/TRBL-154",
+      "base_sha": "7c9fee8",
+      "recovery_commit": "437cbbf",
+      "status": "dispatched",
+      "brief": "/tmp/brief-TRBL-154-fixup-20261201.txt",
+      "dispatch_log": "/tmp/w154-fixup-20261201.log"
+    }
+  ],
+  "held_rows": [
+    {"id": "TRBL-150", "reason": "capstone E2E demo: GATE 1 folds harness rows outside this repo, GATE 2 needs TRBL-151 + TRBL-153 landed; dispatch after 151 merges"},
+    {"id": "TRBL-130-R3-R2", "reason": "ledger status honesty shares the ledger record seam with TRBL-152 in flight; held one wave"},
+    {"id": "QA-TROUBLE-*", "reason": "harness rows target ~/.hermes/scripts/bunker-qa.sh outside this repo (harness-owner scope), plus JIT-bunker battery rows routed to the qa lane"},
+    {"id": "TRBL-146-R2", "reason": "dogfood/bunker install action, not repo code"},
+    {"id": "RELEASE-012", "reason": "owner-gated release cut; gate unchanged"}
+  ],
+  "independence": "TRBL-151: internal/ladder verify-rung + new internal/mischief adapter + config. TRBL-152: deploy record types in internal/types + new deploy leg + config gating. TRBL-154: internal/guardctl + guard wiring in flow/sentinel/skills/app + SPEC-04/12 (recovery point 437cbbf). No depends_on edges between the three (verified from rows, all deps empty). Briefs carry explicit SEAM LIMIT clauses; merges serial with gates re-run per merge.",
+  "transport": "hermes CLI session.create outages persist (w154 log 2026-11-30 18:07:30Z). Dispatch via direct HTTP POST /v1/responses on 127.0.0.1:8642 from the worker worktree dir with a self-contained preamble (no cwd/skill carry); seat verified post-dispatch from state.db session_model_usage.",
+  "notes": "Recovery of the 07-46 and 17-44 waves completed BEFORE this wave was composed. Workers do NOT push; foreman merges serially with gates, gitreins lifecycle per TR-251 close order, then pushes origin main with parity check."
+}

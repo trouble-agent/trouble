@@ -7,7 +7,7 @@
   "wave_budget": 12,
   "worker_model": "glm-5.3-flash",
   "worker_provider": "zai-glm",
-  "status": "dispatched-pending-merge",
+  "status": "recovered",
   "kind": "wave-after-recovery",
   "recovered_wave": "trouble-foreman-2026-11-30-07-46-22",
   "recovery_summary": {
@@ -56,14 +56,39 @@
     }
   ],
   "held_rows": [
-    {"id": "TRBL-150", "reason": "capstone E2E demo: GATE 1 folds harness rows QA-TROUBLE-031/033/035/036 (bunker-qa.sh seam outside this repo) and GATE 2 needs the mischief adapter (TRBL-151) + plays (TRBL-153) landed; dispatching it now would collide with in-flight seams and grade unverifiable gates"},
-    {"id": "TRBL-151", "reason": "mischief adapter edits the ladder verify-rung seam (internal/ladder) that TRBL-134-R3's fixup is actively rewriting in a parallel worktree; held to avoid guaranteed conflicts"},
-    {"id": "TRBL-152", "reason": "deploy leg binds new ledger record types (internal/types + internal/ledger) — the same records seam TRBL-134-R3's fixup touches (spec01.go ledger honesty); held one wave"},
-    {"id": "TRBL-130-R3-R2", "reason": "ledger status honesty — same ledger-status seam as TRBL-134-R3 in flight (held in prior manifest too)"},
-    {"id": "QA-TROUBLE-035/036/037", "reason": "harness rows targeting ~/.hermes/scripts/bunker-qa.sh outside this repo; harness-owner scope per QA-TROUBLE-034 precedent; TRBL-150 GATE 1 is their fold-vehicle"},
-    {"id": "TRBL-146-R2", "reason": "dogfood/bunker install action, not repo code"}
+    {
+      "id": "TRBL-150",
+      "reason": "capstone E2E demo: GATE 1 folds harness rows QA-TROUBLE-031/033/035/036 (bunker-qa.sh seam outside this repo) and GATE 2 needs the mischief adapter (TRBL-151) + plays (TRBL-153) landed; dispatching it now would collide with in-flight seams and grade unverifiable gates"
+    },
+    {
+      "id": "TRBL-151",
+      "reason": "mischief adapter edits the ladder verify-rung seam (internal/ladder) that TRBL-134-R3's fixup is actively rewriting in a parallel worktree; held to avoid guaranteed conflicts"
+    },
+    {
+      "id": "TRBL-152",
+      "reason": "deploy leg binds new ledger record types (internal/types + internal/ledger) — the same records seam TRBL-134-R3's fixup touches (spec01.go ledger honesty); held one wave"
+    },
+    {
+      "id": "TRBL-130-R3-R2",
+      "reason": "ledger status honesty — same ledger-status seam as TRBL-134-R3 in flight (held in prior manifest too)"
+    },
+    {
+      "id": "QA-TROUBLE-035/036/037",
+      "reason": "harness rows targeting ~/.hermes/scripts/bunker-qa.sh outside this repo; harness-owner scope per QA-TROUBLE-034 precedent; TRBL-150 GATE 1 is their fold-vehicle"
+    },
+    {
+      "id": "TRBL-146-R2",
+      "reason": "dogfood/bunker install action, not repo code"
+    }
   ],
   "independence": "TRBL-134-R3: internal/ladder/drive.go + internal/ledger/readonly.go + internal/types/spec01.go. TRBL-153: examples/plays + internal/registry/testkit + docs (new seam, no existing plays pkg changes beyond additive). TRBL-154: internal/app/ingest_admission.go + new guard config/files (append-only types additions). No depends_on edges between the three (verified from rows via boardctl ready --json). Briefs carry explicit SEAM LIMIT clauses.",
   "seat_probe": "transport probe local-32118b8bb36421b80d1bd27a087ca7114272d24161eff502bd17bb1edf033c0c answered GW-OK on glm-5.3-flash@zai-glm; post-dispatch seat verification via state.db session_model_usage pending at +60s",
-  "notes": "Recovery of wave trouble-foreman-2026-11-30-07-46-22 completed BEFORE this wave was composed (tick mandate). hermes chat transport was DOWN at 04:10 but is UP again this tick (GW-OK probe) — workers dispatched via standard hermes chat CLI. Workers do NOT push; foreman merges serially with gates, gitreins lifecycle per TR-251 close order, then pushes."
+  "notes": "Recovery of wave trouble-foreman-2026-11-30-07-46-22 completed BEFORE this wave was composed (tick mandate). hermes chat transport was DOWN at 04:10 but is UP again this tick (GW-OK probe) — workers dispatched via standard hermes chat CLI. Workers do NOT push; foreman merges serially with gates, gitreins lifecycle per TR-251 close order, then pushes.",
+  "finished_at": "2026-12-01T09:20:00Z",
+  "recovery": {
+    "recovered_by_tick": "trouble-foreman-2026-12-01-08-47-40",
+    "TRBL-134-R3": "work landed on main (3a3e6fa WIP + 550479a fix) by the 17-44 fixup worker; branch tip == 550479a, ahead=0; row close owed (judge)",
+    "TRBL-153": "rebased 550479a->36c738e as 105a249, gates green (build/vet, 22 pkgs ok, selfcheck PASS), ff-merged to main, pushed parity 0; row close owed (judge)",
+    "TRBL-154": "worker never committed (session.create death 18:07:30Z); coherent uncommitted tree recovered and committed as 437cbbf on wt/TRBL-154 (build rc=0); fixup worker dispatched in successor wave trouble-foreman-2026-12-01-08-47-40"
+  }
 }

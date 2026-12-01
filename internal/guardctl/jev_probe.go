@@ -137,6 +137,17 @@ var jevDriftMarkers = []string{
 	"not a valid model",
 }
 
+// jevDriftQualifiers are drift phrases that upstreams place AFTER an
+// interpolated model id ("Model openai/nope does not exist"), so a contiguous
+// marker cannot match them. They only count when the body also names a model
+// (see jevBodySaysDrift), which keeps a generic "resource not found" on the
+// http_4xx leg.
+var jevDriftQualifiers = []string{
+	"does not exist",
+	"not found",
+	"no endpoints",
+}
+
 // ProbeJev classifies content against the product Jev client built from cfg
 // (empty Endpoint/Model mean the product defaults, exactly as the daemon's
 // guard resolves them) and returns a *JevProbeError naming the failed leg for
@@ -253,6 +264,16 @@ func jevBodySaysDrift(body string) bool {
 	for _, m := range jevDriftMarkers {
 		if strings.Contains(lc, m) {
 			return true
+		}
+	}
+	// Upstreams interpolate the model id into the refusal ("Model
+	// openai/does-not-exist does not exist"), so the contiguous markers above
+	// never match. A model word plus a drift qualifier is still the model leg.
+	if strings.Contains(lc, "model") {
+		for _, q := range jevDriftQualifiers {
+			if strings.Contains(lc, q) {
+				return true
+			}
 		}
 	}
 	return false

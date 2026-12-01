@@ -96,6 +96,26 @@ func TestJevProbeFailureMapping(t *testing.T) {
 			want:    want{kind: JevFailureModelDrift, status: http.StatusBadRequest},
 		},
 		{
+			// The literal upstream shape (observed live on
+			// https://openrouter.ai/api/alpha/decisions): the model id is
+			// interpolated between "Model" and "does not exist", so only a
+			// model-word + qualifier rule can see it as the model leg.
+			name:    "unknown model refused as 400 with the id interpolated upstream-style",
+			status:  http.StatusBadRequest,
+			body:    `{"error":{"message":"Model openai/does-not-exist does not exist","code":400}}`,
+			wantErr: true,
+			want:    want{kind: JevFailureModelDrift, status: http.StatusBadRequest},
+		},
+		{
+			// Control: a 4xx whose text has no model word stays http_4xx —
+			// the qualifier rule must not swallow generic 400s.
+			name:    "generic 400 naming no model stays http_4xx",
+			status:  http.StatusBadRequest,
+			body:    `{"error":{"message":"request body field not found","code":400}}`,
+			wantErr: true,
+			want:    want{kind: JevFailureStatus4xx, status: http.StatusBadRequest},
+		},
+		{
 			name:    "endpoint 500",
 			status:  http.StatusInternalServerError,
 			body:    `{"error":{"message":"upstream unavailable","code":500}}`,

@@ -67,6 +67,68 @@ func msBudget(ms int, def time.Duration) time.Duration {
 	return time.Duration(ms) * time.Millisecond
 }
 
+// guardConfigKey and guardEnvVar are the two names that arm the guard: the
+// registry key and its mechanically derived environment twin (SPEC-12 §3.1:
+// upper-case, `.` → `_`, `TROUBLE_` prefix). Named once, in one place, so the
+// boot log line, the /health.json stanza and the explain row cannot drift
+// into three different spellings of the same instruction.
+const (
+	guardConfigKey = "guard.enabled"
+	guardEnvVar    = "TROUBLE_GUARD_ENABLED"
+)
+
+// guardDisarmedReason is the disarmed posture's own consequence text — the
+// same sentence the ledger's posture record carries — reused verbatim by the
+// health stanza so an operator reads ONE disarming story, not two.
+const guardDisarmedReason = "guard disarmed (`guard.enabled = false`, the shipped default): no event is classified, no brief is screened, every actuator behaves as before TRBL-154"
+
+// announceGuardPosture says the guard's stance out loud on the boot log
+// (TRBL-155). A guard.armed record on the ledger is the audit half; this line
+// is the half an operator tailing the log at boot sees without querying
+// anything. The disarmed shipped default is a WARN — it names the config key
+// and the environment variable that arm the guard, and what OFF means —
+// because "zero injection screening" is exactly the fact a quiet boot used to
+// bury. An armed boot logs INFO with the key variable's name and whether it
+// is set (never its value).
+func announceGuardPosture(d *Daemon, screen guardctl.Screener) {
+	if d == nil || d.log == nil {
+		return
+	}
+	if screen == nil {
+		d.log.Warn("injection screening OFF",
+			"config_key", guardConfigKey,
+			"env_var", guardEnvVar,
+			"effect", "no event is classified, no brief is screened, every actuator behaves as before TRBL-154",
+			"arm", "set `guard.enabled = true` (env "+guardEnvVar+") to arm")
+		return
+	}
+	d.log.Info("injection screening armed on the actuator surfaces (ingest, spawn brief, skill accept)",
+		"config_key", guardConfigKey,
+		"env_var", guardEnvVar,
+		"key_env", d.Cfg.Guard.APIKeyEnv,
+		"key_present", strings.TrimSpace(os.Getenv(d.Cfg.Guard.APIKeyEnv)) != "")
+}
+
+// guardHealthFor is the guard posture stanza /health.json serves (TRBL-155):
+// armed=false with the shipped-default reason and the key that arms it, so
+// the disarmed posture is observable from the health surface alone — no
+// config read, no ledger query. Armed or disarmed, the daemon serves the
+// stanza; nil only when there is no daemon to speak for.
+func guardHealthFor(d *Daemon) *types.GuardHealth {
+	if d == nil {
+		return nil
+	}
+	g := &types.GuardHealth{
+		Armed:     d.guardScreen != nil,
+		ConfigKey: guardConfigKey,
+		EnvVar:    guardEnvVar,
+	}
+	if !g.Armed {
+		g.Reason = guardDisarmedReason
+	}
+	return g
+}
+
 // recordGuardPosture writes the boot record that names the guard's stance:
 // armed/disarmed, where its key would come from, whether that variable is
 // set, the model, the budgets and the policy refs every surface's records

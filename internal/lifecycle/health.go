@@ -103,6 +103,7 @@ func Health(cfg Config, in types.HealthInputs) types.HealthResponse {
 		RW:            in.RW,
 		Hub:           in.Hub,
 		Subsystems:    in.Subsystems,
+		Guard:         in.Guard,
 		Detail:        detail,
 	}
 }

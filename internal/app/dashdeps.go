@@ -278,6 +278,10 @@ func (d *Daemon) health() types.HealthResponse {
 		// under the standalone profile, and a degraded queue degrades the ONE
 		// health status rather than opening a second surface.
 		Hub: hubHealth(d),
+		// The guard's posture stanza (TRBL-155): armed or disarmed, always
+		// served — the shipped disarmed default must be readable here, not
+		// inferred from the absence of screening.
+		Guard: guardHealthFor(d),
 	}
 	v, sha, bt, unstamped := lifecycle.VersionInfo()
 	in.Version, in.GitSHA, in.BuildTime = v, sha, bt

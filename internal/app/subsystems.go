@@ -399,9 +399,14 @@ func buildSubsystems(d *Daemon, hostID string, opts SubsystemOptions) *Subsystem
 	// --- TRBL-154 (SPEC-04 §3.10b): ONE guard resolved for every actuator
 	// surface. The posture record is loud on the daemon's own ledger: armed
 	// or disarmed, where the key would come from, whether it is set — never
-	// the key itself.
+	// the key itself. TRBL-155: the resolved screener is held on the daemon
+	// (the same truth /health.json's guard stanza reports), and the boot
+	// says the stance out loud on the log — the disarmed shipped default
+	// gets a WARN naming the key and the env var that arms it.
 	guardScreen := guardScreenerFor(d, opts)
 	recordGuardPosture(d, guardScreen)
+	announceGuardPosture(d, guardScreen)
+	d.guardScreen = guardScreen
 
 	// --- SPEC-04 sentinel (first: its sink bridges group records into the
 	// ladder, which needs nothing but the daemon itself).

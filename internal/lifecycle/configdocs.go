@@ -690,7 +690,7 @@ var configKeyDocs = map[string]string{
 	// [sentinel]
 	"sentinel.dedup_window": "How far back the sentinel folds an identical generic JSON payload into the event it already recorded.",
 	// TRBL-154: the [guard] surface (SPEC-04 §3.10b).
-	"guard.enabled":          "Arm the prompt-injection guard on the loop's actuator surfaces — envelope ingest, the agent spawn brief, skill accept. OFF (default) leaves every actuator exactly as before. ON, a guard that cannot answer (no key in the named env variable, an outage, a budget expiry) FAILS CLOSED on every surface with typed refusal records while the daemon keeps booting and serving.",
+	"guard.enabled":          "Arm the prompt-injection guard on the loop's actuator surfaces — envelope ingest, the agent spawn brief, skill accept. OFF (default) leaves every actuator exactly as before TRBL-154: no event is classified and no brief is screened — and the posture is not silent: /health.json reports `guard.armed = false` with that reason, and every boot logs a WARN naming this key and `TROUBLE_GUARD_ENABLED`. ON, a guard that cannot answer (no key in the named env variable, an outage, a budget expiry) FAILS CLOSED on every surface with typed refusal records while the daemon keeps booting and serving.",
 	"guard.endpoint":         "The decisions endpoint the guard's classifier posts to. The default is the Jev decisions endpoint (not a chat-completions URL).",
 	"guard.model":            "The classifier model id the guard screens with.",
 	"guard.api_key_env":      "Name of the environment variable carrying the classifier's API key. The value itself is never read by config resolution; an unset variable means the armed guard fails closed.",

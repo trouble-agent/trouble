@@ -72,6 +72,12 @@ type HealthInputs struct {
 	// nothing to report".
 	Hub *HubStatus
 
+	// Guard is the guard-posture stanza (TRBL-155, SPEC-04 §3.10b). Nil means
+	// the shape has no guard posture to report (absent from the JSON, like
+	// Hub); a daemon always supplies one — armed or disarmed, so the shipped
+	// default's zero-screening posture is observable on /health.json.
+	Guard *GuardHealth
+
 	// DegradedReasons is a list of machine-readable causes (e.g. "unstamped_build",
 	// "forward_refused", "cgroup_v1"); any entry makes the response "degraded".
 	DegradedReasons []string

@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/trouble-agent/trouble/internal/dashboard"
+	"github.com/trouble-agent/trouble/internal/guardctl"
 	"github.com/trouble-agent/trouble/internal/hub"
 	"github.com/trouble-agent/trouble/internal/ladder"
 	"github.com/trouble-agent/trouble/internal/ledger"
@@ -97,6 +98,14 @@ type Daemon struct {
 	// usable. When it exists it sits in front of the sentinel's ledger sink and
 	// carries the `hub` stanza on /health.json.
 	Hub *hub.Runtime
+
+	// guardScreen is the ONE guard the boot resolved for every actuator
+	// surface (SPEC-04 §3.10b, TRBL-154): the same value buildSubsystems
+	// mounted on the surfaces. Nil is a meaningful answer — the guard is
+	// DISARMED (the shipped default) — and it is exactly what the guard
+	// posture stanza on /health.json and the boot log line report
+	// (TRBL-155): the disarmed posture must be observable, not silent.
+	guardScreen guardctl.Screener
 
 	// hubStreams is the Redis command surface the runtime dials through. It is
 	// nil in production (the URL is dialled); a test injects an in-memory

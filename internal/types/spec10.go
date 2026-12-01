@@ -34,7 +34,16 @@ type HealthResponse struct {
 	// subsystems were built is how an instance whose ingest plane is absent
 	// reports a green light.
 	Subsystems []SubsystemHealth `json:"subsystems"`
-	Detail     map[string]any    `json:"detail,omitempty"` // e.g. {"reason":"unstamped_build"}
+	// Guard is the prompt-injection guard's posture stanza (TRBL-155,
+	// SPEC-04 §3.10b). The shipped default keeps the guard DISARMED, so the
+	// key exists to make that default LOUD: a deployment that never touched
+	// `guard.enabled` serves `armed=false` here — with the reason and the key
+	// that arms it — instead of a green light over zero screening. A daemon
+	// serves the stanza armed or disarmed, never omitted; nil (absent from
+	// the JSON) only when the shape is assembled with no guard posture to
+	// report (a bare HealthInputs in tests).
+	Guard  *GuardHealth   `json:"guard,omitempty"`
+	Detail map[string]any `json:"detail,omitempty"` // e.g. {"reason":"unstamped_build"}
 }
 
 // SubsystemHealth is one row of the per-subsystem built/refused block on the
@@ -49,6 +58,22 @@ type SubsystemHealth struct {
 	Refused bool   `json:"refused"`          // true when the boot recorded a refusal for this subsystem
 	Code    string `json:"code,omitempty"`   // the refusal's TROUBLE-*-NNN code, when it carries one
 	Reason  string `json:"reason,omitempty"` // the refusal's own detail (a config key or an unwired driver, never a secret)
+}
+
+// GuardHealth is the guard-posture row on the health surface (TRBL-155, the
+// §3.3a row pattern applied to SPEC-04 §3.10b): whether the guard is armed on
+// the actuator surfaces, and — always, in both stances — the config key and
+// the environment variable that arm it, so the row is self-describing and an
+// operator can go from reading it to arming the guard without opening the
+// config file. `reason` is the disarmed posture's own consequence text (the
+// shipped default); an armed row omits it. Nothing here ever carries the
+// classifier's key material: the row names WHERE a key would come from
+// (guard.api_key_env on the posture record), never a key.
+type GuardHealth struct {
+	Armed     bool   `json:"armed"`            // true only while a screener is mounted on the actuator surfaces
+	ConfigKey string `json:"config_key"`       // "guard.enabled" — the key that arms it
+	EnvVar    string `json:"env_var"`          // "TROUBLE_GUARD_ENABLED" — the key's environment twin
+	Reason    string `json:"reason,omitempty"` // the disarmed posture's consequence (shipped default)
 }
 
 // RuntimeWatermarks are the resource counters on the health surface

@@ -45,7 +45,7 @@ HOST_MEASURED_GATES = TestAmortizedThroughput|TestPerLineRegression|TestDeriveNe
 HOST_GATE_PKGS = ./internal/ledger/... ./internal/research/... ./internal/sentinel/...
 HOST_GATE_NAMES = TestAmortizedThroughput TestPerLineRegression TestDeriveNeverBlocks TestCollectorLongLineIsTruncated
 
-.PHONY: all build bin release test race vet fmt schema schema-check conformance check check-host docs-check smoke smoke-e2e smoke-foreground upgrade-cross-version ac-matrix clean
+.PHONY: all build bin release test race vet fmt schema schema-check conformance check check-host qa-jev-live docs-check smoke smoke-e2e smoke-foreground upgrade-cross-version ac-matrix clean
 
 all: build
 
@@ -182,6 +182,19 @@ check-host:
 	skips=$$(grep -c '^--- SKIP: ' $$out || true); \
 	echo "host-measured gates: rc=$$rc, $$skips explicit SKIP verdict(s) (SKIP is not a failure; FAIL below the fence is)"; \
 	rm -f $$out; exit $$rc
+
+# The opt-in live Jev classifier probe (TRBL-156). This is the guard's only
+# live leg: it drives the real decisions endpoint through the product client
+# and fails with a typed error naming the leg when the key, the endpoint or the
+# model id has drifted. It is deliberately NOT part of `check` — a run spends
+# two real classifications plus two refusal calls — and every gate in `check`
+# still exercises the classifier through deterministic stubs. With
+# TROUBLE_JEV_LIVE unset (or OPENROUTER_API_KEY absent) the test SKIPs with a
+# named reason and makes no network call, so this target is a safe no-op on a
+# host without a key. The QA battery runs it with the env set:
+#   TROUBLE_JEV_LIVE=1 OPENROUTER_API_KEY=... make qa-jev-live
+qa-jev-live:
+	$(GO) test -count=1 -v -run 'TestJevLiveClassifierProbe' ./internal/guardctl/
 
 # Boot the real daemon against a throwaway state root and prove the health
 # surface, the stall checker and the config explain dump all answer (see

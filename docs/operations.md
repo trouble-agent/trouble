@@ -1712,3 +1712,51 @@ The cheap falsification control for the panic mechanism itself (pre-change tree,
 `GOMEMLIMIT=2GiB go test ./internal/ledger -count=1 -timeout 60s` — the large fixtures drive the
 package past even that short window and the binary panics with `panic: test timed out after 1m0s`
 in TestFsyncWindowBound, which is the harness's failure shape compressed to one minute.
+
+### The live Jev classifier probe is opt-in (TRBL-156)
+
+Every gate in `make check` exercises the prompt-injection guard through a
+deterministic stub classifier, which is what those gates need: they measure the
+caller's enforcement of a route, not a model's mood. The consequence is that no
+test in the repo would notice a dead credential in the guard's key variable, a
+drifted decisions endpoint or model id, or a real model whose scores moved
+across a policy band. `make qa-jev-live` is that observation. It is the QA
+battery's guard leg (`guard-jev-live`) and it drives the real endpoint through
+the same product client the daemon mounts
+(`guard.JevClassifier`, one construction site with `guardctl.New`):
+
+```
+TROUBLE_JEV_LIVE=1 OPENROUTER_API_KEY=sk-or-... make qa-jev-live
+```
+
+What one enabled run proves, and costs:
+
+1. **A typed classification answer comes back** — the hostile fixture must
+   score at or above the shipped `block_at` band (it would quarantine) and the
+   benign fixture below `review_at` (it would deliver). A real model that
+   stopped separating the two fails the leg.
+2. **A bad key is a typed `bad_key`** — a bogus credential posted to the real
+   endpoint must map to the auth-refusal class, not to a transport mystery.
+3. **An unknown model id is a typed `model_drift`** — a deliberately
+   nonexistent model id must be refused as drift (404, or the endpoint's
+   model-refusal body).
+
+The two classifications are the only billed calls; the two refusals return
+before any completion. Every failure surfaces as a `*guardctl.JevProbeError`
+whose message names the leg (`guard-jev-live`), the failure kind (`bad_key`,
+`http_4xx`, `http_5xx`, `model_drift`, `transport`, `no_key`, `http_status`),
+the observed HTTP status and the model id — the same taxonomy the offline table
+test proves without a key (`TestJevProbeFailureMapping`, httptest, part of the
+normal suite).
+
+**Skip condition, deliberately double.** With `TROUBLE_JEV_LIVE` unset or not
+the literal `1`, the test SKIPs naming the variable and makes no network call;
+with the gate set but `OPENROUTER_API_KEY` absent it SKIPs naming *that*
+variable. The probe never reads a key from `~/.hermes/.env`, the fleet's
+`9router-deploy/.env.shared` or a key file, so a routine `go test ./...` on a
+developer host that happens to carry a key cannot become a billed live run.
+Under a manufactured network cut (the chaos cell's dead proxy env) the live
+legs also SKIP: a cut cannot distinguish "classifier down" from "transport
+gone", and the offline taxonomy test still runs. This target is not part of
+`check` for the same cost reason; a CI or QA battery opts in by setting both
+variables.

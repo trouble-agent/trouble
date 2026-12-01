@@ -189,16 +189,24 @@ type Guard struct {
 	bySurface map[Surface]*guard.Guard
 }
 
+// newJevClassifier builds the product Jev classifier from cfg. It is the one
+// construction site: the daemon's guard (New) and the QA probe (ProbeJev) must
+// resolve the same endpoint/model/key wiring, or a probe could pass while the
+// mounted guard fails (TRBL-156).
+func newJevClassifier(cfg Config) *guard.JevClassifier {
+	return &guard.JevClassifier{
+		Endpoint: cfg.Endpoint,
+		Model:    cfg.Model,
+		APIKeys:  cfg.APIKeys,
+	}
+}
+
 // New builds the guard. It performs no I/O: a missing key is discovered by the
 // classifier on the first call and fails closed there, which is what lets the
 // daemon boot and keep refusing loudly instead of crashing.
 func New(cfg Config) *Guard {
 	if cfg.Classifier == nil {
-		cfg.Classifier = &guard.JevClassifier{
-			Endpoint: cfg.Endpoint,
-			Model:    cfg.Model,
-			APIKeys:  cfg.APIKeys,
-		}
+		cfg.Classifier = newJevClassifier(cfg)
 	}
 	g := &Guard{cfg: cfg, bySurface: map[Surface]*guard.Guard{}}
 	for _, s := range Surfaces {

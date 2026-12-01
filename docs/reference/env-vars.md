@@ -288,6 +288,31 @@ Two notes that matter when reading the table:
   `TROUBLE_HOST_LOAD_OVERRIDE` are test-harness knobs. They are documented
   because the binary honours them, not because an operator should need them.
 
+### The opt-in live Jev probe's variables (TRBL-156)
+
+`make qa-jev-live` runs the guard's only live leg
+(`TestJevLiveClassifierProbe`, `internal/guardctl/jev_live_test.go`): it drives
+the real `guard.api_key_env` decisions endpoint through the product classifier
+and refuses to pass on a misconfigured credential, a drifted endpoint, or a
+model whose scores have moved across a policy band. Its two gates are read by a
+**test file**, not by production Go, so they are deliberately not in the table
+above — the §7 gate enumerates production literals only:
+
+| variable | read by | value that enables the leg | what happens otherwise |
+| --- | --- | --- | --- |
+| `TROUBLE_JEV_LIVE` | `internal/guardctl/jev_live_test.go` | the literal `1` | any other value (unset included) → `SKIP` naming the variable; **no network call**, so `go test ./...` never goes live |
+| `OPENROUTER_API_KEY` | `internal/guardctl/jev_live_test.go` (the probe's explicit credential) | a real OpenRouter key | unset → `SKIP` naming the variable even when `TROUBLE_JEV_LIVE=1`; the probe never falls back to `~/.hermes/.env`, `9router-deploy/.env.shared` or a key file, so an ambient key cannot turn a routine suite run into a billed live run |
+
+The production guard still resolves its key through `guard.api_key_env` (row in
+§2, default `OPENROUTER_API_KEY`); the probe reads the variable directly on
+purpose, so "probe deliberately" and "daemon armed" stay separate acts. One
+enabled run spends two real classifications (hostile fixture must score at or
+above `guard`'s `block_at`, benign below `review_at`) plus two refusal calls (a
+bogus key must map to the typed `bad_key` class, an unknown model id to
+`model_drift`). Every failure is a `*guardctl.JevProbeError` whose message names
+the QA battery leg (`guard-jev-live`) and the failure kind; a `SKIP` is never a
+failure.
+
 ---
 
 ## 4. Secret indirection: `*_env` keys name where the value lives

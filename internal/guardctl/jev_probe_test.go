@@ -116,6 +116,15 @@ func TestJevProbeFailureMapping(t *testing.T) {
 			want:    want{kind: JevFailureStatus4xx, status: http.StatusBadRequest},
 		},
 		{
+			// False-positive control (judge a2c5f1c5): a schema error that
+			// names a model REQUEST FIELD must not be read as model drift.
+			name:    "schema error naming a model field stays http_4xx",
+			status:  http.StatusBadRequest,
+			body:    `{"error":{"message":"model field not found in request body","code":400}}`,
+			wantErr: true,
+			want:    want{kind: JevFailureStatus4xx, status: http.StatusBadRequest},
+		},
+		{
 			name:    "endpoint 500",
 			status:  http.StatusInternalServerError,
 			body:    `{"error":{"message":"upstream unavailable","code":500}}`,

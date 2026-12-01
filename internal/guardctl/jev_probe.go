@@ -141,11 +141,11 @@ var jevDriftMarkers = []string{
 // interpolated model id ("Model openai/nope does not exist"), so a contiguous
 // marker cannot match them. They only count when the body also names a model
 // (see jevBodySaysDrift), which keeps a generic "resource not found" on the
-// http_4xx leg.
+// http_4xx leg. "not found" is deliberately NOT a qualifier: a schema error
+// naming a model request field ("model field not found") would otherwise be
+// swallowed as drift.
 var jevDriftQualifiers = []string{
 	"does not exist",
-	"not found",
-	"no endpoints",
 }
 
 // ProbeJev classifies content against the product Jev client built from cfg

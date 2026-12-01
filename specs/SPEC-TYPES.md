@@ -1773,7 +1773,37 @@ type Subject struct { // the research request payload the driver turns into SPEC
 {"slug":"svc-crash-loop","description":"payment-worker restart loops, cgroup OOM-killed","cadence":"recurring","context":{"fingerprint":"sentinel:sha256v1:9f2c1d3e4b5a6c7d","stack":"worker.py:118 claim","release":"payment-api@2.4.1","unit":"payment-worker"}}
 ```
 
-#### 3.15.10 Contributed by SPEC-08 (definitions located outside its folded section)
+#### 3.15.10 The mischief receipt seam (SPEC-05 §3.10a consumer port)
+
+`MischiefReceipt` is the typed shape the fault-injection product answers with, carried on the T38
+resolve record (the `mischief{}` payload object, SPEC-05 §3.12): the six fields the amendment
+names as the AC's contract, plus the run's verdict and terminal marker. `MischiefVerdictPasses`
+grades the verdict field against mischief's own closed vocabulary — pass = `recovered` | `degraded`
+(the lab graded recovery with a measured cost); unknown, empty and every other value fail closed.
+The error codes the demand mints (TROUBLE-LADDER-022/-023) live in the ladder's area and the
+adapter (`internal/mischief`) never mints one: its typed error carries `MischiefLeg()`/`MischiefReason()`
+accessors and the ladder maps them structurally, without importing the adapter.
+
+```go
+type MischiefReceipt struct { // internal/types, SPEC-05 §3.10a
+    RunID        string `json:"mischief_run_id"`
+    JournalPath  string `json:"journal_path"`
+    Landed       int    `json:"landed"`                 // fault_landed records in the run journal
+    Reverted     int    `json:"reverted"`               // fault_reverted records in the run journal
+    VerdictPass  bool   `json:"verdict_pass"`           // MischiefVerdictPasses(verdict)
+    TeardownGone bool   `json:"teardown_gone"`          // no active hold, no revert_failed hold
+    Verdict      string `json:"verdict,omitempty"`      // raw journal verdict (provenance)
+    RunClosed    bool   `json:"run_closed,omitempty"`   // the terminal run_closed record exists
+}
+
+func MischiefVerdictPasses(v string) bool // pass = recovered | degraded; everything else fails closed
+```
+
+```json
+{"mischief_run_id":"84c8a84cecf315c1","journal_path":"/var/lib/trouble/mischief/i-001/journal.jsonl","landed":1,"reverted":1,"verdict_pass":true,"teardown_gone":true,"verdict":"recovered","run_closed":true}
+```
+
+#### 3.15.11 Contributed by SPEC-08 (definitions located outside its folded section)
 
 `FlowProject` (SPEC-08 §3.5), `RouterConfig` (SPEC-08 §3.6) and `ForemanBrief` (SPEC-08 §3.14) are defined in that
 spec's body rather than in its folded block; they are listed here so the inventory is complete.
@@ -2121,6 +2151,8 @@ allocated in SPEC-INDEX §3.5 (twelve subsystems plus `internal/hub` since v0.1.
 | TROUBLE-LADDER-019 | permanent | stabilization window invalid for this rule | SPEC-05 |
 | TROUBLE-LADDER-020 | permanent | reopen found an existing open incident whose sig does not match | SPEC-05 |
 | TROUBLE-LADDER-021 | permanent | the agent-stage LLM call failed or exceeded a budgeted cap (token cap, wall clock, no candidate served, compaction not cappable) | SPEC-05 |
+| TROUBLE-LADDER-022 | permanent | the verify rung's mischief fault receipt is missing or unavailable (SPEC-05 §3.10a): no port wired, plane binary absent, plane run failed, no journal for the window, teardown status unavailable | SPEC-05 |
+| TROUBLE-LADDER-023 | permanent | the mischief receipt does not prove recovery (SPEC-05 §3.10a): landed ≠ reverted, non-passing verdict, teardown residue, no run id, run not terminal, landed no fault | SPEC-05 |
 | TROUBLE-REGISTRY-001 | permanent | module not found in the registry | SPEC-06 |
 | TROUBLE-REGISTRY-002 | permanent | args violate the module JSON schema (rejected at validate) | SPEC-06 |
 | TROUBLE-REGISTRY-003 | transient | Check() failed | SPEC-06 |

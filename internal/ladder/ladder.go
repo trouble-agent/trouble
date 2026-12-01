@@ -141,6 +141,13 @@ type Deps struct {
 	// Skills is the local SKILL.md library (SPEC-05 §2b). Nil means no library is
 	// read and no skill step runs.
 	Skills SkillLibrary
+
+	// Mischief is the verify rung's fault-plane port (SPEC-05 §3.10a, amendment
+	// TRBL-151; internal/mischief implements it). With verification.mischief
+	// enabled, a work-verified resolve in assisted/full demands a receipt
+	// through this port: a nil port with the gate on refuses the resolve with
+	// TROUBLE-LADDER-022 instead of silently skipping the leg.
+	Mischief MischiefPort
 }
 
 // Observation is the admission input (scrubbed and sig-keyed before it arrives).
@@ -283,6 +290,15 @@ type incState struct {
 	Worktree              string
 	PID                   int
 	AcquiredLease         types.AgentLease
+
+	// Mischief is the fault receipt the verify rung produced (SPEC-05 §3.10a,
+	// amendment TRBL-151): MischiefForWindow is the window the leg last ran
+	// for (one run per window — a restarted window re-runs the leg), Mischief
+	// the cached receipt and MischiefErr the typed leg failure the attempt
+	// recorded. The demand at T38 reads all three.
+	Mischief          *types.MischiefReceipt
+	MischiefErr       *Error
+	MischiefForWindow string
 }
 
 // LeaseID is the lease the incident currently holds ("" when free).

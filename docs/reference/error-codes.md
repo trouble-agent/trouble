@@ -4,8 +4,8 @@ Every `TROUBLE-*` code the binary can emit, generated from the `ErrorCode`
 declarations in `internal/types`. The declarations are authoritative: this page
 is derived from them, and a Go test fails when the two drift apart.
 
-* **Measured code count at HEAD (generator run on this tree):** 209
-* **Shaped `TROUBLE-<FAMILY>-<NNN>` codes:** 208 across 13 families
+* **Measured code count at HEAD (generator run on this tree):** 211
+* **Shaped `TROUBLE-<FAMILY>-<NNN>` codes:** 210 across 13 families
 * **Codes outside that shape:** 1
 * **Regenerate with:** `python3 specs/tools/generate_error_codes.py`
 * **Drift gate:** `go test ./internal/types/ -run TestErrorCodeReference` — fails
@@ -14,9 +14,9 @@ is derived from them, and a Go test fails when the two drift apart.
 
 Re-running the regeneration command on an unchanged tree produces no diff.
 
-**Family histogram:** `HUB` 16 · `SENSORS` 26 · `LIFECYCLE` 17 · `FLOW` 19 · `REGISTRY` 18 · `SENTINEL` 23 · `LADDER` 21 · `LEDGER` 12 · `ISSUES` 10 · `RESEARCH` 10 · `SCRUB` 8 · `SKILLS` 14 · `DASHBOARD` 13.
+**Family histogram:** `HUB` 16 · `SENSORS` 26 · `LIFECYCLE` 18 · `FLOW` 19 · `REGISTRY` 18 · `SENTINEL` 23 · `LADDER` 23 · `LEDGER` 12 · `ISSUES` 10 · `RESEARCH` 10 · `SCRUB` 8 · `SKILLS` 14 · `DASHBOARD` 13.
 
-**Class histogram:** `permanent` 144 · `policy_refused` 3 · `transient` 61.
+**Class histogram:** `permanent` 147 · `policy_refused` 3 · `transient` 61.
 
 ## How this file is produced, and why the count can be trusted
 
@@ -35,10 +35,10 @@ page is no longer declared, when a class column disagrees with `CodeClass` (the 
 daemon's retry and refusal decisions actually read), or when the measured count above
 disagrees with the declarations.
 
-The declaration walk counts 209 `ErrorCode` constants — 208 shaped
+The declaration walk counts 208 `ErrorCode` constants — 207 shaped
 `TROUBLE-<FAMILY>-<NNN>` codes plus the unshaped `TROUBLE-REDIS-REFUSING`. A repo-wide
-regex walk (`TROUBLE-[A-Z][A-Z0-9]*-[0-9]{3}`) also returns 209 tokens, but a different
-209: it counts the `TROUBLE-A-000` sentinel described below and misses the unshaped
+regex walk (`TROUBLE-[A-Z][A-Z0-9]*-[0-9]{3}`) also returns 208 tokens, but a different
+208: it counts the `TROUBLE-A-000` sentinel described below and misses the unshaped
 code. The two walks agree on the thing that matters — no declared code is absent here.
 
 ## How to read an entry
@@ -133,7 +133,7 @@ spec that owned it says, not this page.
 
 ### TROUBLE-LIFECYCLE
 
-17 code(s). Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused.
+18 code(s). Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused.
 
 | Code | Class | Meaning (from the declaration) | Operator action |
 |---|---|---|---|
@@ -154,7 +154,7 @@ spec that owned it says, not this page.
 | `TROUBLE-LIFECYCLE-015` | `transient` | spool budget exceeded → drop-oldest | Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused. Retry once the named dependency recovers; if it recurs, treat it as a chronic fault rather than a blip. |
 | `TROUBLE-LIFECYCLE-016` | `permanent` | unit missing escalation wiring | Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
 | `TROUBLE-LIFECYCLE-017` | `transient` | clock skew beyond tolerance | Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused. Retry once the named dependency recovers; if it recurs, treat it as a chronic fault rather than a blip. |
-| `TROUBLE-LIFECYCLE-018` | `permanent` | explicitly selected config file unavailable | Select a readable config file at the named path. |
+| `TROUBLE-LIFECYCLE-018` | `permanent` | explicitly selected config file unavailable | Inspect the state root, the resolved config (`trouble config explain`) and the boot preflight that refused. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
 
 ### TROUBLE-FLOW
 
@@ -239,7 +239,7 @@ spec that owned it says, not this page.
 
 ### TROUBLE-LADDER
 
-21 code(s). Inspect the ladder run and the evidence it recorded for the rung.
+23 code(s). Inspect the ladder run and the evidence it recorded for the rung.
 
 | Code | Class | Meaning (from the declaration) | Operator action |
 |---|---|---|---|
@@ -264,6 +264,8 @@ spec that owned it says, not this page.
 | `TROUBLE-LADDER-019` | `permanent` | stabilization window invalid | Inspect the ladder run and the evidence it recorded for the rung. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
 | `TROUBLE-LADDER-020` | `permanent` | reopen found a mismatched open incident | Inspect the ladder run and the evidence it recorded for the rung. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
 | `TROUBLE-LADDER-021` | `permanent` | agent-stage LLM call failed or exceeded its budgeted cap | Inspect the ladder run and the evidence it recorded for the rung. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
+| `TROUBLE-LADDER-022` | `permanent` | mischief fault receipt missing or unavailable (amendment TRBL-151) | Inspect the ladder run and the evidence it recorded for the rung. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
+| `TROUBLE-LADDER-023` | `permanent` | mischief receipt verdict mismatch (amendment TRBL-151) | Inspect the ladder run and the evidence it recorded for the rung. Retrying unchanged reproduces it: fix the condition, then restart the affected process. |
 
 ### TROUBLE-LEDGER
 

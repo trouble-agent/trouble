@@ -176,3 +176,59 @@ type ResearchPort interface {
 	Request(ctx context.Context, inc Incident, sub Subject) (ResearchOutcome, error)
 	Poll(ctx context.Context, resID string) (ResearchOutcome, error)
 }
+
+// MischiefReceipt is the fault receipt the verify rung demands before a
+// work-verified resolve in assisted/full (SPEC-05 §3.10a, amendment TRBL-151).
+// It is the ladder's typed fold of one mischief plane run journal
+// (mischief's internal/journal envelope: run_id / fault_landed /
+// fault_reverted / verdict / run_closed) plus its teardown probe
+// (mischief's reverter status document). The JSON keys are the ledger
+// record's contract: a resolved T38 record carries this object under the
+// payload key `mischief`, and an operator reading the ledger reads the
+// receipt fields by these names.
+//
+// VerdictPass is true exactly when the journal's verdict value is in the
+// passing vocabulary ({recovered, degraded} — mischief grades degraded as a
+// pass with a measured cost); any other value, including an unknown or empty
+// one, fails the leg closed. TeardownGone is true exactly when the teardown
+// probe reports no live holds and no revert_failed holds (mischief's own
+// may-be-live rule, inverted).
+type MischiefReceipt struct {
+	RunID        string `json:"mischief_run_id"`
+	JournalPath  string `json:"journal_path"`
+	Landed       int    `json:"landed"`
+	Reverted     int    `json:"reverted"`
+	VerdictPass  bool   `json:"verdict_pass"`
+	TeardownGone bool   `json:"teardown_gone"`
+	// Verdict is the raw verdict value the journal graded (provenance for the
+	// mismatch refusal; empty when no verdict record exists).
+	Verdict string `json:"verdict,omitempty"`
+	// RunClosed records whether the run's terminal run_closed record exists.
+	RunClosed bool `json:"run_closed,omitempty"`
+}
+
+// Mischief verdict vocabulary (mischief PRD §6.4, closed set — a value outside
+// it fails the leg closed; it is never guessed).
+const (
+	MischiefVerdictRecovered    = "recovered"
+	MischiefVerdictDegraded     = "degraded"
+	MischiefVerdictNotRecovered = "not_recovered"
+	MischiefVerdictHung         = "hung"
+	MischiefVerdictCorrupted    = "corrupted"
+	MischiefVerdictNoOp         = "no_op"
+	MischiefVerdictAborted      = "aborted"
+	MischiefVerdictFlaky        = "flaky"
+	MischiefVerdictVoid         = "void"
+)
+
+// MischiefVerdictPasses reports whether v is a passing mischief verdict.
+// recovered is the green verdict; degraded passes with a measured cost —
+// mischief's own grading, not this suite's invention. Every other value
+// (including unknown or empty) fails the receipt.
+func MischiefVerdictPasses(v string) bool {
+	switch v {
+	case MischiefVerdictRecovered, MischiefVerdictDegraded:
+		return true
+	}
+	return false
+}

@@ -3,7 +3,7 @@
 Spec: SPEC-05
 Area prefix: TROUBLE-LADDER
 Package: internal/ladder
-Consumed types: Rule, Condition, SensorHealth, SourceLiveness, Record, RecordKind, Sig, SigSource, Actor, Duration, Incident, LadderState, Rung, Severity, Evidence, VerifyResultKind, GapRecord, Breaker, AutonomyGates, AutonomyMode, Play, PlayTask, Diff, DiffEntry, Result, ToolCall, ResearchOutcome, ParkRecord, AgentLease, BudgetState, Subject, ResearchPort, CodeplaneContext, LLMUsage, LLMAttempt, LLMCompaction, AgentOutcome
+Consumed types: Rule, Condition, SensorHealth, SourceLiveness, Record, RecordKind, Sig, SigSource, Actor, Duration, Incident, LadderState, Rung, Severity, Evidence, VerifyResultKind, GapRecord, Breaker, AutonomyGates, AutonomyMode, Play, PlayTask, Diff, DiffEntry, Result, ToolCall, ResearchOutcome, ParkRecord, AgentLease, BudgetState, Subject, ResearchPort, CodeplaneContext, LLMUsage, LLMAttempt, LLMCompaction, AgentOutcome, MischiefReceipt
 Local types: Ladder, Deps, Config, Observation, AdmitResult, Transition, Window, ParkReason, ParkReport, ReAdoptReport, PendingItem, PlayRunner, RuleEvaluator, LedgerWriter, IndexReader, Outlet, Notifier, Clock, RunSummary, StabilizationState, SourcePath, AgentPort, SkillLibrary
 ACs: AC-1, AC-2, AC-3, AC-4, AC-5, AC-11, AC-20, AC-21, AC-22, AC-26, AC-31
 PRD: §05, §06b, §11, §12
@@ -353,7 +353,7 @@ mutates state, only increments the incident's `illegal_transitions` counter.
 | T35 | agent:suspended → escalated | a third failure inside the suspension window, or ≥3 recurrences while suspended | outlets complete | I⟨transition, pending_human:true, strikes, terminal:true⟩ | TROUBLE-LADDER-004 |
 | T36 | agent:done → verifying | the run applied ≥1 mutating call (or a module-level Verify returned ok) | window valid after clamping; kill-switch does not block verification | I⟨transition, window{start,end,verify_window}, agent_runs⟩ | — |
 | T37 | agent:done → escalated | diagnosis only: the run filed an issue/board row and mutated nothing | outlets complete | I⟨transition, pending_human:true, reason:diagnosis_only⟩ | — |
-| T38 | verifying → resolved | window closed with `Evidence.Result == passed` | canary seen, zero events in window, no source missing, no gap in window, outlets complete, kill-switch state irrelevant | V⟨evidence{tuple}, window⟩ + I⟨transition, state:resolved, resolved_ts, evidence_ref⟩ | — |
+| T38 | verifying → resolved | window closed with `Evidence.Result == passed` | canary seen, zero events in window, no source missing, no gap in window, outlets complete, kill-switch state irrelevant; and — §3.10a — the mischief receipt (when the demand applies) proves recovery: a resolve with no receipt refuses TROUBLE-LADDER-022, a receipt that does not prove recovery (landed ≠ reverted, non-passing verdict, teardown residue) refuses TROUBLE-LADDER-023 | V⟨evidence{tuple}, window⟩ + I⟨transition, state:resolved, resolved_ts, evidence_ref, mischief{}⟩ | — |
 | T39 | verifying → play:drafted | window closed with `Evidence.Result == failed` (recurrence inside the window) | `play_runs < effective_max_runs + verify_reopens` (default +1) AND kill-switch clear | I⟨transition, rung:play, verify_fail:true, evidence_ref⟩ | TROUBLE-LADDER-007 |
 | T40 | verifying → escalated | failed with retries exhausted, or invalid twice | (`failed` AND retries exhausted) OR `invalid_count` ≥ 2; outlets complete | I⟨transition, pending_human:true, evidence_ref, invalid_count⟩ | TROUBLE-LADDER-007 (failed path) or TROUBLE-LADDER-006 (invalid path) |
 | T41 | verifying → quarantined | the window cannot be evaluated at all | ledger seq stalled for > window, or index/ledger snapshot disagreement, or window bounds invalid and unclampable | I⟨transition, quarantine_reason:evaluation_impossible⟩ | TROUBLE-LADDER-005 |
@@ -760,6 +760,56 @@ sources_expected, sources_alive, sources_quiet, sources_missing, zone, result` (
 boolean, no summary flag, no "ok" — every consumer (flow promotion, dashboard, skills accept) reads the
 tuple and re-checks `result` itself.
 
+### 3.10a The mischief receipt demand (v0.1.2, amendment TRBL-151)
+
+A window that passed is the ladder's claim that nothing is broken. It is not a claim that anything
+fixed a fault: a plain window observes only that events stayed quiet. Before the incident's work
+counts as *verified* in assisted/full, the verify rung therefore demands a **mischief fault receipt**
+— typed proof that the mischief fault-injection product (its contract, not its internals, binds this
+spec) landed a fault of the incident's class against the target, graded recovery, reverted, and left
+no teardown. "Resolved" then means *measured recovery*, not an unverified claim.
+
+**Configuration (§4.3).** The demand is config-gated by the `[verification.mischief]` table:
+
+| Key | Default | Binding |
+|---|---|---|
+| `verification.mischief.enabled` | `false` | the gate; OFF is the shipped posture — resolve behaves exactly as §3.10 without it |
+| `verification.mischief.binary` | `mischief` | the plane binary the adapter invokes |
+| `verification.mischief.timeout` | `10m` | wall-clock cap on ONE plane invocation |
+| `verification.mischief.args` | `[]` | the adapter's invocation tail (`battery --plan …`): the operator's declaration of the fault class, never a compiled guess |
+
+Fail loud is the demand's constitutional floor. A gate with a binary that is absent, a non-positive
+timeout, or an empty invocation is a **resolution refusal** (mapped to TROUBLE-LIFECYCLE-001 by the
+composition root): the leg is never silently skipped. An enabled gate with no port wired refuses
+TROUBLE-LADDER-022 at the demand.
+
+**Demand conditions.** The leg runs at window close, only for an incident that actually ran work
+(a play or agent run — a `record`-ceiling incident never mutated anything, so there is no fix to
+prove), only in `assisted`/`full`, and ONLY for a `passed` tuple. `shadow` stays check_mode-only: no
+fault is ever landed, so none is demanded. The leg is **additive evidence**: a failed leg never
+rewrites the tuple, and a failed leg's refusal is stored for the demand at T38. The leg runs ONCE
+per window (a re-graded window reuses its attempt; a restarted window runs the leg again); the
+receipt the demand grades is the cached attempt, the recorded leg failure, or a re-derivation from
+the run dir WITHOUT landing a fault (the resume path).
+
+**Refusals.**
+
+| Condition | Code | `reason` token |
+|---|---|---|
+| gate on, no port wired / plane unusable / no journal for the window | TROUBLE-LADDER-022 | `mischief_port_unwired` / `plane_binary_missing` / `plane_run_failed` / `mischief_journal_missing` / `teardown_status_missing` / `mischief_leg_not_run` |
+| receipt does not prove recovery: no `mischief_run_id`, run not terminal (`run_closed` never written), `landed == 0`, `landed != reverted`, verdict not in `{recovered, degraded}`, teardown residue (a live hold or a `revert_failed` hold) | TROUBLE-LADDER-023 | `mischief_leg_not_run` / `run_not_closed` / `no_fault_landed` / `landed_ne_reverted` / `verdict_failed` / `teardown_residue` |
+
+Both are `permanent`: retrying unchanged reproduces them. The codes live in the ladder's area
+(SPEC-INDEX §5.3); the adapter is code-free and imports none of the ladder — the coupling is
+`types.MischiefReceipt` plus the adapter error's `MischiefLeg()`/`MischiefReason()` accessors.
+
+**Ledger.** The T38 record carries `mischief{}`: the receipt fields
+(`mischief_run_id, journal_path, landed, reverted, verdict_pass, teardown_gone, verdict, run_closed`)
+when the demand passed, the leg failure (`receipt:false, error_code, reason, detail`) when it did
+not, and the honest not-demanded shape (`receipt:false, reason: gate_off|shadow_mode|no_work_run`)
+for a resolve outside the demand (§3.12). The verify record carries the same `mischief{}` object for
+the window the leg ran.
+
 ### 3.11 Autonomy gate matrix (stage × mode)
 
 Default mode is `shadow` (non-negotiable #11). Stages are exactly the ten the judges named.
@@ -797,8 +847,8 @@ applies.
 
 | Kind (owner) | Payload keys (SPEC-01 `Record.payload`) |
 |---|---|
-| `incident` (this spec) | `transition`, `from`, `to`, `state`, `rung`, `entry_rung`, `rule`, `inKey`, `sigs[]`, `arrival_paths{}`, `reopen`, `reopen_count`, `play_runs`, `agent_runs`, `strikes`, `lease{}`, `budget{}`, `breaker_scope`, `suppress_until`, `suppressed_count`, `park{}`, `resume{}`, `orphan{}`, `refused`, `pending`, `resume_from`, `illegal_transitions`, `window{}`, `evidence_ref`, `research_id`, `issue_id`, `task_id`, `spawn_id`, `pending_human`, `severity`, `stabilize_degraded`, `changed`, `folded` |
-| `verify` (this spec) | `evidence` (the complete `Evidence` tuple), `gap_refs[]`, `gap_missing`, `invalid_count`, `canary{id,path,observed_ts}`, `window{}` |
+| `incident` (this spec) | `transition`, `from`, `to`, `state`, `rung`, `entry_rung`, `rule`, `inKey`, `sigs[]`, `arrival_paths{}`, `reopen`, `reopen_count`, `play_runs`, `agent_runs`, `strikes`, `lease{}`, `budget{}`, `breaker_scope`, `suppress_until`, `suppressed_count`, `park{}`, `resume{}`, `orphan{}`, `refused`, `pending`, `resume_from`, `illegal_transitions`, `window{}`, `evidence_ref`, `research_id`, `issue_id`, `task_id`, `spawn_id`, `pending_human`, `severity`, `stabilize_degraded`, `changed`, `folded`, `mischief{}` — §3.10a, the T38 resolve record: the receipt, its leg failure, or the not-demanded shape |
+| `verify` (this spec) | `evidence` (the complete `Evidence` tuple), `gap_refs[]`, `gap_missing`, `invalid_count`, `canary{id,path,observed_ts}`, `window{}`, `mischief{mischief_run_id,journal_path,landed,reverted,verdict_pass,teardown_gone,verdict,run_closed}` — §3.10a: fault-receipt evidence for the window the leg ran (or `receipt:false` + its `error_code`/`reason` when the leg failed); absent when the leg never ran |
 | `breaker` (this spec) | `scope`, `state`, `trips`, `opened_ts`, `open_until`, `reason`, `probe_inc`, `previous_duration_s` |
 | `agent_run` (this spec, §3.12a) | `stage`, `outcome`, `serving_candidate`, `model`, `endpoint`, `attempts[]`, `usage{}`, `compaction{}`, `failure_class`, `error_code`, `reason`, `prompt_digest`, `research_id`, `brief_digest`, `budget{}` |
 
@@ -993,6 +1043,10 @@ reverse, which is what keeps the build order of SPEC-INDEX §4.1 acyclic.
 | `ladder.source_max_age.{sentinel,sensor}` | `300s` / `120s` | per-source liveness expectation |
 | `ladder.breaker.*` | §3.8 table | trip thresholds, open durations, `max_open_incidents` 200 |
 | `ladder.drain_timeout` / `park_ttl` / `orphan_ttl` | `5s` / `24h` / `24h` | §3.4–§3.5 |
+| `verification.mischief.enabled` | `false` | §3.10a: the verify rung's fault-plane gate; OFF is the shipped posture |
+| `verification.mischief.binary` | `mischief` | §3.10a: the plane binary; an absent binary fails the leg LOUDLY, never a silent skip |
+| `verification.mischief.timeout` | `10m` | §3.10a: wall-clock cap on ONE plane invocation |
+| `verification.mischief.args` | `[]` | §3.10a: the invocation tail that lands the incident's fault class; empty with the gate on is a resolution refusal |
 
 ### 4.3a The `[llm]` table — the agent stage's chain and caps (v0.1.1b)
 
@@ -1166,6 +1220,8 @@ Rules:
 | TROUBLE-LADDER-019 | permanent | stabilization window invalid for this rule | replace with `stabilize_default`; a gap inside the interval resets once, the second reset admits with `stabilize_degraded` |
 | TROUBLE-LADDER-020 | permanent | reopen found an open incident whose sig does not match | quarantine the mismatched incident, open the correct one, record both ids |
 | TROUBLE-LADDER-021 | permanent | the agent stage's LLM call failed or exceeded a budgeted cap (§3.7a): no port wired, no candidate served, token cap, wall clock, or a compaction that could not be capped | the run is recorded as `failed` with `failure_class` + `reason` (never as an empty diagnosis); T28/T31/T32 decide the strike path |
+| TROUBLE-LADDER-022 | permanent | the verify rung's mischief fault receipt is missing or unavailable (§3.10a): no port wired, plane binary absent, plane run failed, no journal for the window, teardown status unavailable — the demand is never silently skipped | enable and wire `verification.mischief` (§4.3), or record why the fault leg cannot run for this incident; do not downgrade the mode to bypass it |
+| TROUBLE-LADDER-023 | permanent | the mischief receipt does not prove recovery (§3.10a): landed ≠ reverted, non-passing verdict (pass = recovered\|degraded), teardown residue (a live hold or a revert_failed hold), no run id, run not terminal, landed no fault | re-run the fault leg with a real landed→reverted→recovered cycle and resolve on that receipt; a receipt that disagrees with recovery never resolves an incident |
 
 Precedence when several apply at one checkpoint: TROUBLE-LADDER-010 > -014 > -013 > -011 > -001 > the
 stage's own outcome. Every returned code is mirrored into the emitted record's `payload.error_code`

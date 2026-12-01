@@ -158,9 +158,9 @@ type canaryOpts struct {
 // proof of resolution.
 func (l *Ladder) Verify(ctx context.Context, incID string, w Window) (types.Evidence, error) {
 	l.mu.Lock()
-	defer l.mu.Unlock()
 	st, ok := l.incs[incID]
 	if !ok {
+		l.mu.Unlock()
 		return types.Evidence{}, newErr(types.CodeLadder012, "", "incident %s is not in the index", incID)
 	}
 	win := &Window{Start: w.Start, End: w.End, S: w.S}
@@ -169,15 +169,47 @@ func (l *Ladder) Verify(ctx context.Context, incID string, w Window) (types.Evid
 	}
 	ev, err := l.verifyLocked(ctx, st, win, canaryOpts{})
 	if err != nil {
+		l.mu.Unlock()
 		return ev, err
 	}
+
+	// SPEC-05 §3.10a (amendment TRBL-151): the fault leg runs at window close
+	// for a passed tuple when the demand conditions hold, OUTSIDE the ladder
+	// lock — the port execs a subprocess and §2 holds no lock across an
+	// external call (the T08 pattern). The leg is additive evidence: it never
+	// rewrites the tuple, and its failure is stored for the demand at T38.
+	runLeg := ev.Result == types.VerifyPassed && l.mischiefDemandAllowed(st) && st.MischiefForWindow != win.Start
+	var receipt *types.MischiefReceipt
+	var legErr *Error
+	if runLeg {
+		incCopy := st.Inc
+		port := l.deps.Mischief
+		l.mu.Unlock()
+		if port == nil {
+			legErr = newErr(types.CodeLadder022, reasonMischiefNoPort, "verification.mischief is enabled but no mischief port is wired")
+		} else {
+			r, rerr := port.Run(ctx, incCopy)
+			if rerr != nil {
+				legErr = mischiefLegError(rerr)
+			} else {
+				receipt = &r
+			}
+		}
+		l.mu.Lock()
+		st.MischiefForWindow = win.Start
+		st.Mischief = receipt
+		st.MischiefErr = legErr
+	}
+
 	st.Window = win
 	st.Evidence = &ev
 	st.Inc.Evidence = &ev
 	gapRefs := l.gapRefsLocked(ctx, win)
 	if aerr := l.appendVerify(ctx, st, ev, gapRefs...); aerr != nil {
+		l.mu.Unlock()
 		return ev, wrapErr(types.CodeLadder015, "", aerr)
 	}
+	l.mu.Unlock()
 	return ev, nil
 }
 

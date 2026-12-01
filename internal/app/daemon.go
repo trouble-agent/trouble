@@ -21,6 +21,7 @@ import (
 	"github.com/trouble-agent/trouble/internal/ladder"
 	"github.com/trouble-agent/trouble/internal/ledger"
 	"github.com/trouble-agent/trouble/internal/lifecycle"
+	"github.com/trouble-agent/trouble/internal/mischief"
 	"github.com/trouble-agent/trouble/internal/registry"
 	"github.com/trouble-agent/trouble/internal/scrub"
 	"github.com/trouble-agent/trouble/internal/sensors"
@@ -495,6 +496,33 @@ func RunDaemon(ctx context.Context, o BootOptions) (*Daemon, error) {
 		d.bootFailure(ctx, types.CodeLifecycle001, cerr)
 		return nil, cerr
 	}
+	// SPEC-05 §3.10a (amendment TRBL-151): the verify rung's fault-plane port.
+	// A disabled gate wires nothing (the resolve path is byte-identical to the
+	// pre-amendment behavior); an enabled gate constructs the mischief runner
+	// here so `verification.mischief.enabled` with an unusable invocation is a
+	// TROUBLE-LIFECYCLE-001 boot refusal, NOT a silent skip of the leg at
+	// verify time. The run-dir base lives under the state root next to the
+	// plays store, the same pattern the play engine uses.
+	var mischiefPort ladder.MischiefPort
+	if ladderCfg.Mischief.Enabled {
+		mischiefTimeout, terr := time.ParseDuration(string(ladderCfg.Mischief.Timeout))
+		if terr != nil || mischiefTimeout <= 0 {
+			berr := fmt.Errorf("verification.mischief.timeout %q is not a positive duration", ladderCfg.Mischief.Timeout)
+			d.bootFailure(ctx, types.CodeLifecycle001, berr)
+			return nil, berr
+		}
+		runner, merr := mischief.NewRunner(
+			ladderCfg.Mischief.Binary,
+			mischiefTimeout,
+			ladderCfg.Mischief.Args,
+			filepath.Join(d.Cfg.StateRoot, "mischief"),
+		)
+		if merr != nil {
+			d.bootFailure(ctx, types.CodeLifecycle001, merr)
+			return nil, merr
+		}
+		mischiefPort = runner
+	}
 	d.Ladder, err = ladder.New(ladder.Deps{
 		Ledger:     d.Store,
 		Index:      d.Store,
@@ -511,6 +539,7 @@ func RunDaemon(ctx context.Context, o BootOptions) (*Daemon, error) {
 		Agent:      agentPort,
 		Skills:     ladderSkillPort(d.Subsystems),
 		Codeplanes: codeplaneAdapter{srv: d.Subsystems.Sentinel},
+		Mischief:   mischiefPort,
 	})
 	if err != nil {
 		d.bootFailure(ctx, types.CodeLifecycle003, err)

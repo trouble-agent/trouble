@@ -323,6 +323,24 @@ type Config struct {
 		ZoneWindows map[string]types.Duration `toml:"zone_windows"`
 	} `toml:"verify"`
 
+	// Verification is the verify rung's fault-plane gate (SPEC-05 §3.10a,
+	// amendment TRBL-151): the `[verification.mischief]` table, registered leaf
+	// by leaf so each key resolves with the ordinary precedence
+	// (flag > env > file > default) and reads out of `trouble config explain`.
+	// The owning spec owns the judgement (this package resolves, the ladder
+	// judges — the routes-key split): an enabled gate whose binary, timeout or
+	// invocation tail cannot run the leg is refused by internal/ladder's
+	// FromValues, which the daemon maps onto a TROUBLE-LIFECYCLE-001 boot
+	// refusal.
+	Verification struct {
+		Mischief struct {
+			Enabled bool           `toml:"enabled"`
+			Binary  string         `toml:"binary"`
+			Timeout types.Duration `toml:"timeout"`
+			Args    []string       `toml:"args"`
+		} `toml:"mischief"`
+	} `toml:"verification"`
+
 	Escalate struct {
 		Channels [][]string     `toml:"channels"`
 		Timeout  types.Duration `toml:"timeout"`
@@ -736,6 +754,15 @@ func defaults() *Config {
 		"tailnet":  "20m",
 		"public":   "30m",
 	}
+	// SPEC-05 §3.10a (TRBL-151): the fault-plane gate ships OFF — the resolve
+	// path behaves exactly as before the amendment until the operator turns
+	// the leg on. Binary and timeout carry mischief's own names; args defaults
+	// empty because the invocation that lands the incident's fault class is
+	// the operator's declaration, never a compiled guess.
+	c.Verification.Mischief.Enabled = false
+	c.Verification.Mischief.Binary = "mischief"
+	c.Verification.Mischief.Timeout = "10m"
+	c.Verification.Mischief.Args = []string{}
 	c.Escalate.Channels = nil
 	c.Escalate.Timeout = "10s"
 	c.FS.ForbiddenStateRoots = []string{"/tmp", "/var/tmp"}
@@ -1788,6 +1815,33 @@ func registry(c *Config) []keyMeta {
 		{"ladder.drive_interval", "ladder", "drive_interval", c.Ladder.DriveInterval, func(cfg *Config, v any) error {
 			d, err := asDuration(v)
 			cfg.Ladder.DriveInterval = d
+			return err
+		}},
+		// SPEC-05 §3.10a (TRBL-151): the verify rung's fault-plane gate,
+		// registered leaf by leaf like every other plane so the four keys
+		// resolve with ordinary precedence, carry provenance and show up in
+		// `trouble config explain`. The LADDER judges the values (an enabled
+		// gate whose binary/timeout/args cannot run the leg is a resolution
+		// refusal via internal/ladder's FromValues); this package only
+		// resolves and projects.
+		{"verification.mischief.enabled", "verification.mischief", "enabled", c.Verification.Mischief.Enabled, func(cfg *Config, v any) error {
+			b, err := asBool(v)
+			cfg.Verification.Mischief.Enabled = b
+			return err
+		}},
+		{"verification.mischief.binary", "verification.mischief", "binary", c.Verification.Mischief.Binary, func(cfg *Config, v any) error {
+			s, err := asString(v)
+			cfg.Verification.Mischief.Binary = s
+			return err
+		}},
+		{"verification.mischief.timeout", "verification.mischief", "timeout", c.Verification.Mischief.Timeout, func(cfg *Config, v any) error {
+			d, err := asDuration(v)
+			cfg.Verification.Mischief.Timeout = d
+			return err
+		}},
+		{"verification.mischief.args", "verification.mischief", "args", c.Verification.Mischief.Args, func(cfg *Config, v any) error {
+			ss, err := asStringSlice(v)
+			cfg.Verification.Mischief.Args = ss
 			return err
 		}},
 		// SPEC-13 §2.1/§2.1.1 `[server]` surface. The profile and the two

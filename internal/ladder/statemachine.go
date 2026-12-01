@@ -625,7 +625,7 @@ var legal = []edge{
 	},
 	{
 		ID: "T38", From: anyOf(types.StVerifying), To: types.StResolved, Trigger: "window_passed",
-		Emitted: []string{"transition", "state", "resolved_ts", "evidence_ref"},
+		Emitted: []string{"transition", "state", "resolved_ts", "evidence_ref", "mischief"},
 		Guard: func(l *Ladder, st *incState, tr Transition) *Error {
 			ev := tr.Evidence
 			if ev == nil {
@@ -636,6 +636,20 @@ var legal = []edge{
 			}
 			if ev.Result != types.VerifyPassed || !ev.CanarySeen {
 				return newErr(types.CodeLadder006, reasonCanaryMissing, "evidence result %s (canary_seen=%t) is not a passing window", string(ev.Result), ev.CanarySeen)
+			}
+			// SPEC-05 §3.10a (amendment TRBL-151): a work-verified resolve in
+			// assisted/full carries a mischief fault receipt. The demand runs
+			// AFTER the window guard, so the refusal names the receipt leg and
+			// never masks the tuple's own verdict.
+			if l.mischiefDemandAllowed(st) {
+				receipt, merr := l.mischiefReceiptForResolve(st)
+				if merr != nil {
+					return merr
+				}
+				if mm := mischiefMismatch(receipt); mm != nil {
+					return mm
+				}
+				st.Mischief = &receipt
 			}
 			return nil
 		},
@@ -1337,6 +1351,18 @@ func (l *Ladder) edgePayload(st *incState, e edge, tr Transition, from types.Lad
 			p[k] = st.Inc.ResolvedTS
 		case "evidence_ref":
 			p[k] = st.Inc.ID
+		case "mischief":
+			// SPEC-05 §3.10a (amendment TRBL-151): the receipt the resolve
+			// carried, the leg failure it hit, or the honest not-demanded
+			// shape. A T38 record never omits the leg silently.
+			switch {
+			case st.Mischief != nil:
+				p[k] = mischiefPayload(*st.Mischief)
+			case st.MischiefErr != nil:
+				p[k] = mischiefLegFailurePayload(st.MischiefErr)
+			default:
+				p[k] = map[string]any{"receipt": false, "reason": l.mischiefNotDemandedReason(st)}
+			}
 		case "verify_fail":
 			p[k] = true
 		case "invalid_count":

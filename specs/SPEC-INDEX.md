@@ -173,7 +173,7 @@ SPEC-INDEX §6.1 — never inside a numbered spec section.
 | TROUBLE-SCRUB-0NN | SPEC-02 | 001–008 |
 | TROUBLE-SENSORS-0NN | SPEC-03 | 001–026 |
 | TROUBLE-SENTINEL-0NN | SPEC-04 | 001–023 |
-| TROUBLE-LADDER-0NN | SPEC-05 | 001–021 |
+| TROUBLE-LADDER-0NN | SPEC-05 | 001–023 |
 | TROUBLE-REGISTRY-0NN | SPEC-06 | 001–018 |
 | TROUBLE-RESEARCH-0NN | SPEC-07 | 001–010 |
 | TROUBLE-FLOW-0NN | SPEC-08 | 001–019 |
@@ -195,7 +195,8 @@ disjoint, two specs can never mint the same code.
 | internal/scrub | SPEC-02 | ScrubRule, ScrubResult |
 | internal/sensors | SPEC-03 | SensorEvent, SensorHealth, Rule, Condition, Breaker, GapRecord, Event* |
 | internal/sentinel | SPEC-04 | Project, SentryEvent, ClientReport, RateLimitDecision, Group, LossPolicy, Evidence |
-| internal/ladder | SPEC-05 | Incident, LadderState, Rung, Evidence, GapRecord, AutonomyGates, VerifyResultKind, Breaker, Severity |
+| internal/ladder | SPEC-05 | Incident, LadderState, Rung, Evidence, GapRecord, AutonomyGates, VerifyResultKind, Breaker, Severity, MischiefReceipt |
+| internal/mischief | SPEC-05 | MischiefReceipt |
 | internal/registry | SPEC-06 | Module, Descriptor, Diff, DiffEntry, Result, VerifyResult, RollbackHint, ToolCall, CallStage, Play, PlayTask, DoNotTouch, IdempotencyClass, ErrorClass |
 | internal/research | SPEC-07 | ClassSlug, DiscoverRequest/Response, SubmitRequest/Response, QueueStatus, ResearchOutcome |
 | internal/flow | SPEC-08 | BoardRow, SpawnRequest, HotfixLease, Promotion, FlowConfig, HotfixConfig |

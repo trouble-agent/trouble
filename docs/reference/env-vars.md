@@ -188,6 +188,10 @@ it from `registry()` and fails on any key whose row is missing):
 | `guard.spawn_budget_ms` | `TROUBLE_GUARD_SPAWN_BUDGET_MS` |  |
 | `guard.skill_budget_ms` | `TROUBLE_GUARD_SKILL_BUDGET_MS` |  |
 | `ladder.drive_interval` | `TROUBLE_LADDER_DRIVE_INTERVAL` |  |
+| `verification.mischief.enabled` | `TROUBLE_VERIFICATION_MISCHIEF_ENABLED` |  |
+| `verification.mischief.binary` | `TROUBLE_VERIFICATION_MISCHIEF_BINARY` |  |
+| `verification.mischief.timeout` | `TROUBLE_VERIFICATION_MISCHIEF_TIMEOUT` |  |
+| `verification.mischief.args` | `TROUBLE_VERIFICATION_MISCHIEF_ARGS` |  |
 | `server.profile` | `TROUBLE_SERVER_PROFILE` |  |
 | `server.hub_id` | `TROUBLE_SERVER_HUB_ID` |  |
 | `server.redis.url` | `TROUBLE_SERVER_REDIS_URL` |  |

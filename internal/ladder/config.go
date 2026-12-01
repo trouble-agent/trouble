@@ -55,6 +55,30 @@ type Config struct {
 	ParkTTL               types.Duration
 	OrphanTTL             types.Duration
 	HostID                string
+
+	// Mischief is the verify rung's fault-plane gate (SPEC-05 §3.10a, amendment
+	// TRBL-151): the resolved `verification.mischief.*` keys. Enabled=false is
+	// the shipped posture — the resolve path behaves exactly as before the
+	// amendment. Enabled=true turns the fault receipt into a demand at every
+	// work-verified resolve in assisted/full.
+	Mischief MischiefConfig
+}
+
+// MischiefConfig is the resolved form of the `verification.mischief.*` table.
+type MischiefConfig struct {
+	// Enabled is the gate (verification.mischief.enabled, default false).
+	Enabled bool
+	// Binary is the plane binary (verification.mischief.binary, default
+	// "mischief").
+	Binary string
+	// Timeout bounds one plane invocation (verification.mischief.timeout,
+	// default 10m).
+	Timeout types.Duration
+	// Args is the operator-declared invocation tail (verification.mischief.args,
+	// default []). The adapter appends `--dir <journal dir>`; an enabled gate
+	// with no tail is a resolution refusal — an invocation that runs nothing
+	// can never prove recovery.
+	Args []string
 }
 
 // DefaultConfig is the §4.3 default column.
@@ -89,7 +113,13 @@ func DefaultConfig() Config {
 			"sentinel": "300s",
 			"sensor":   "120s",
 		},
-		MaxOpenIncidents:     200,
+		MaxOpenIncidents: 200,
+		Mischief: MischiefConfig{
+			Enabled: false,
+			Binary:  "mischief",
+			Timeout: "10m",
+			Args:    []string{},
+		},
 		BreakerRulePerHour:   5,
 		BreakerRuleOpen:      "30m",
 		BreakerSigPer24h:     3,
@@ -190,6 +220,26 @@ func FromValues(vals []types.ConfigValue) (Config, *Error) {
 	for _, v := range vals {
 		key := v.Key
 		if len(key) < 7 || key[:7] != "ladder." {
+			// The verify rung's fault-plane gate (SPEC-05 §3.10a) rides the
+			// `verification.mischief.*` keys — folded here so the key is read
+			// by the rung that enforces it, exactly like every `ladder.*` key.
+			if len(key) >= 22 && key[:22] == "verification.mischief." {
+				seen[key] = true
+				switch key {
+				case "verification.mischief.enabled":
+					c.Mischief.Enabled = asBoolValue(v.Value, c.Mischief.Enabled)
+				case "verification.mischief.binary":
+					if s, ok := v.Value.(string); ok && s != "" {
+						c.Mischief.Binary = s
+					}
+				case "verification.mischief.timeout":
+					c.Mischief.Timeout = asDurationValue(v.Value, c.Mischief.Timeout)
+				case "verification.mischief.args":
+					c.Mischief.Args = asStringsValue(v.Value, c.Mischief.Args)
+				default:
+					return c, newErr(types.CodeLadder005, reasonStabilizeInvalid, "unknown verification.mischief config key %q", key)
+				}
+			}
 			continue
 		}
 		seen[key] = true
@@ -272,6 +322,21 @@ func FromValues(vals []types.ConfigValue) (Config, *Error) {
 			c.SourceMaxAge["sensor"] = asDurationValue(v.Value, c.SourceMaxAge["sensor"])
 		default:
 			return c, newErr(types.CodeLadder005, reasonStabilizeInvalid, "unknown ladder config key %q", key)
+		}
+	}
+	// §3.10a resolution validation (amendment TRBL-151): an enabled gate that
+	// cannot run its leg is refused at resolution, never silently skipped.
+	// (The daemon maps FromValues refusals onto TROUBLE-LIFECYCLE-001 boot
+	// refusals; the message names the key.)
+	if c.Mischief.Enabled {
+		if c.Mischief.Binary == "" {
+			return c, newErr(types.CodeLadder005, reasonStabilizeInvalid, "verification.mischief.binary is empty while verification.mischief.enabled is true")
+		}
+		if c.Mischief.Timeout == "" || c.Mischief.Timeout.Std() <= 0 {
+			return c, newErr(types.CodeLadder005, reasonStabilizeInvalid, "verification.mischief.timeout must be positive while verification.mischief.enabled is true, got %q", string(c.Mischief.Timeout))
+		}
+		if len(c.Mischief.Args) == 0 {
+			return c, newErr(types.CodeLadder005, reasonStabilizeInvalid, "verification.mischief.args is empty while verification.mischief.enabled is true: declare the mischief invocation that lands the incident's fault class")
 		}
 	}
 	return c, nil

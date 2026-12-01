@@ -493,6 +493,16 @@ func (l *Ladder) appendVerify(ctx context.Context, st *incState, ev types.Eviden
 	if ev.Result == types.VerifyInvalid && len(ev.SourcesMissing) > 0 && len(gapRefs) == 0 {
 		payload["gap_missing"] = true
 	}
+	// SPEC-05 §3.10a (amendment TRBL-151): the fault leg's receipt rides the
+	// verify record when the leg ran for this window — the receipt when it
+	// landed, the typed leg failure when it did not. A leg that never ran
+	// (gate off, shadow, no work, pre-window) adds no key: the T38 resolve
+	// record carries the leg's state for every resolve.
+	if st.Mischief != nil {
+		payload["mischief"] = mischiefPayload(*st.Mischief)
+	} else if st.MischiefErr != nil {
+		payload["mischief"] = mischiefLegFailurePayload(st.MischiefErr)
+	}
 	_, err := l.deps.Ledger.Append(ctx, types.KVerify, st.Inc.Sig, st.Inc.ID, payload)
 	return err
 }

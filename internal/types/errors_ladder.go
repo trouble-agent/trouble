@@ -26,6 +26,8 @@ const (
 	CodeLadder019 ErrorCode = "TROUBLE-LADDER-019" // permanent: stabilization window invalid
 	CodeLadder020 ErrorCode = "TROUBLE-LADDER-020" // permanent: reopen found a mismatched open incident
 	CodeLadder021 ErrorCode = "TROUBLE-LADDER-021" // permanent: agent-stage LLM call failed or exceeded its budgeted cap
+	CodeLadder022 ErrorCode = "TROUBLE-LADDER-022" // permanent: mischief fault receipt missing or unavailable (amendment TRBL-151)
+	CodeLadder023 ErrorCode = "TROUBLE-LADDER-023" // permanent: mischief receipt verdict mismatch (amendment TRBL-151)
 )
 
 // LadderCodeClass is the SPEC-05 §5 class column.
@@ -51,6 +53,8 @@ var LadderCodeClass = map[ErrorCode]ErrorClass{
 	CodeLadder019: ErrClassPermanent,
 	CodeLadder020: ErrClassPermanent,
 	CodeLadder021: ErrClassPermanent,
+	CodeLadder022: ErrClassPermanent,
+	CodeLadder023: ErrClassPermanent,
 }
 
 func init() {

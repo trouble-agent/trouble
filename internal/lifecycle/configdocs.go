@@ -50,6 +50,9 @@ var configDocGroupOrder = []string{
 	"guard",
 	"registry",
 	"ladder",
+	// SPEC-05 §3.10a (TRBL-151): the verify rung's fault-plane gate sits
+	// immediately after the ladder tables it amends.
+	"verification.mischief",
 	"dashboard",
 	"dashboard.auth",
 	"dashboard.rate",
@@ -702,6 +705,12 @@ var configKeyDocs = map[string]string{
 
 	// [ladder]
 	"ladder.drive_interval": "How often the ladder's rung driver re-evaluates which rung is active.",
+
+	// [verification.mischief] — SPEC-05 §3.10a (TRBL-151)
+	"verification.mischief.enabled": "The verify rung's fault-plane gate: when true, a work-verified resolve in assisted/full must carry a mischief fault receipt (TROUBLE-LADDER-022/-023) and the leg runs at window close. Ships off.",
+	"verification.mischief.binary":  "The mischief plane binary the verify rung invokes; a binary that is absent fails the leg LOUDLY (TROUBLE-LADDER-022, reason=plane_binary_missing) — never a silent skip.",
+	"verification.mischief.timeout": "Wall-clock cap on ONE mischief plane invocation; a run past the cap fails the leg typed (reason=timeout).",
+	"verification.mischief.args":    "The mischief invocation tail that lands the incident's fault class and grades recovery (e.g. battery --plan fix-verify); the adapter appends --dir <journal dir>. An enabled gate with an empty tail is a boot refusal.",
 
 	// [dashboard]
 	"dashboard.bind":                   "Host:port the dashboard listener binds; a non-loopback bind is what turns the §2.4 exposure checks on.",

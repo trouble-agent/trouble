@@ -21,8 +21,18 @@ if ! command -v mktemp >/dev/null 2>&1 || ! command -v timeout >/dev/null 2>&1; 
   exit 2
 fi
 
-tmp_root=$(mktemp -d "${TMPDIR:-/tmp}/trouble-corruption.XXXXXX") || {
-  printf 'corruption restart: skipped (could not create throwaway state root)\n'
+# QA-TROUBLE-037: the state root must NOT be under /tmp or /var/tmp — the
+# ledger guard hard-refuses those roots (TROUBLE-LEDGER-012,
+# internal/ledger/ledger.go), so a /tmp throwaway daemon never boots and the
+# battery graded chaos-corruption INFO "environment gap". Use an agent-home
+# disposable root; TMPDIR is deliberately ignored because it is unset on the
+# QA agents (defaulting the old arm to /tmp) and may point under /tmp anywhere.
+if [[ -z "${HOME:-}" || ! -d "${HOME}" ]]; then
+  printf 'corruption restart: skipped (no usable agent home for a product-accepted throwaway state root)\n'
+  exit 2
+fi
+tmp_root=$(mktemp -d "${HOME}/trouble-qa-corruption.XXXXXX") || {
+  printf 'corruption restart: skipped (could not create throwaway state root under agent home)\n'
   exit 2
 }
 state_root="$tmp_root/state"
@@ -49,11 +59,11 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 mkdir -m 0700 -p "$state_root" || {
-  printf 'corruption restart: skipped (could not create throwaway state root)\\n'
+  printf 'corruption restart: skipped (could not create throwaway state root)\n'
   exit 2
 }
 chmod 0700 "$state_root" || {
-  printf 'corruption restart: skipped (could not secure throwaway state root)\\n'
+  printf 'corruption restart: skipped (could not secure throwaway state root)\n'
   exit 2
 }
 cat > "$config" <<EOF

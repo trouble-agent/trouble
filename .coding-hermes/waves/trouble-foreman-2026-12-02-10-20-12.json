@@ -1,0 +1,53 @@
+{
+  "tick_id": "trouble-foreman-2026-12-02-10-20-12",
+  "project": "trouble",
+  "repo": "~/trouble",
+  "mode": "wave-recovery + no-dispatch audit (idle-with-evidence)",
+  "wave": false,
+  "wave_budget": 12,
+  "independent_ready_rows": 0,
+  "base": "origin/main",
+  "base_sha": "af7038f6d2590e5d2fcf85bdd9b0268bbffb17fb",
+  "base_source": "git status -b = main...origin/main with no ahead/behind markers; git log -1 = af7038f",
+  "workers": [],
+  "recovery": {
+    "named_block_target": "trouble-foreman-2026-11-30-07-46-22",
+    "named_block_verdict": "STALE_TARGET_ALREADY_RECOVERED",
+    "named_block_evidence": "manifest status=recovered, finished_at=2026-11-30T18:16:42Z, recovered_by tick trouble-foreman-2026-11-30-17-44-00; independent ancestry re-check exit 0 for a41ca1e (TRBL-145-R2 graded commit), 3a3e6fa and 550479a (TRBL-134-R3 resumed landings) against main; rows TRBL-145-R2 and TRBL-134-R3 both status=complete",
+    "branch_cleanup": "wt/TRBL-134-R3 git cherry main = empty output (all patches in main, tip 550479a ancestor) -> deleted this tick; wt/TRBL-145-R2 already absent; no worktree from the named wave remains (only kanban-era .worktrees/* untouched per project law 4; preserved unmerged evidence ~/worktrees/trouble-TRBL-099 and -TRBL-105 left in place)"
+  },
+  "re_triage_triggers_1123_law": {
+    "a_new_qa_battery_evidence": "FALSE — find /home/kara -maxdepth 1 -name 'trouble-evidence-qa-*' -newermt '2026-11-22 21:00' = empty",
+    "b_quiet_host": "FALSE — /proc/loadavg 15.05 13.85 21.05 on nproc 16",
+    "c_bunker_qa_fixed": "FALSE — /home/kara/.hermes/scripts/bunker-qa.sh sha256 a338bdbcc4cf4fd562ee56a5c3f630663fe32d0106ad5b621589e7ed2c0adb84 mtime 2026-12-01T18:58:23-05:00 (byte-identical to the 12-02-03-48-40 premise check)",
+    "d_release_authorized": "FALSE — git tag --list empty; .release-authorized absent"
+  },
+  "lane_census": {
+    "source": "GET http://127.0.0.1:9090/api/v1/projects?limit=500&offset=500 (paged, 738 projects total)",
+    "trouble-qa": "enabled=true admission=cooldown last_tick_started=2026-12-01T07:42:31-05:00 last_tick_status=deferred",
+    "trouble-dogfood": "enabled=true last_tick_started=2026-11-27T07:38:21-05:00 status=deferred",
+    "trouble-releng": "enabled=true last_tick_started=2026-12-01T15:30:53-05:00 status=deferred",
+    "reading": "no owner lane is down; remaining rows stay routed (lane-authority law); harness fixes need a bunker-qa.sh edit this repo lane does not own"
+  },
+  "board_census": {
+    "rows": 300,
+    "complete": 277,
+    "closed": 1,
+    "pending": 22,
+    "deferred": 18,
+    "undeferred_foreign_surface": ["QA-TROUBLE-035", "QA-TROUBLE-036", "TRBL-146-R2", "TRBL-150"],
+    "dispatchable_in_repo": 0
+  },
+  "board_event": "audit event 720 appended (task_id null after byte-preserving repair; detail 4068 chars read back; events.jsonl still 725 lines)",
+  "gates": "no implementation this tick; previous tick's green gates (go build/vet, specs selfcheck, cmd/trouble short tests) stand at af7038f; no source change since",
+  "ci": {
+    "repo": "trouble-agent/trouble",
+    "head_at_tick": "af7038f6d2590e5d2fcf85bdd9b0268bbffb17fb",
+    "runs": "last 3 completed runs all success (af7038f 04:15Z, d7f1f88 03:39Z, ef79b83 03:26Z)",
+    "verdict": "GREEN — nothing to file"
+  },
+  "gitreins": "none — no implementation, no task created/started/completed",
+  "off_by_one": "nothing non-trivial debugged this tick; no submit",
+  "next_action": "trouble-qa lane tick with bunker access: land QA-TROUBLE-036 re-probe-after-HARNESS-COMPOSE=ok + QA-TROUBLE-035 offline bootstrap path, prove with one fresh-JIT battery (cells flip OK), then TRBL-150 GATE 1 -> GATE 2",
+  "finished_at": "2026-12-02T10:43:25Z"
+}

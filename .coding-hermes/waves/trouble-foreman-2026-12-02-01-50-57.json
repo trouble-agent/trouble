@@ -17,5 +17,13 @@
       "status": "merged-ff-to-main, judge pending lane"
     }
   ],
-  "notes": "Wave recovery section had nothing to recover: manifest trouble-foreman-2026-11-30-07-46-22 already closed (finished_at=2026-11-30T18:16:42Z, 0 workers) and no open manifests. Only 1 row dispatchable (QA-TROUBLE-037); TRBL-150 gates need live bunker infra; harness rows 031/033/034 owner-routed, 035/036 folded into TRBL-150."
+  "notes": "Wave recovery section had nothing to recover: manifest trouble-foreman-2026-11-30-07-46-22 already closed (finished_at=2026-11-30T18:16:42Z, 0 workers) and no open manifests. Only 1 row dispatchable (QA-TROUBLE-037); TRBL-150 gates need live bunker infra; harness rows 031/033/034 owner-routed, 035/036 folded into TRBL-150.",
+  "finished_at": "2026-12-02T04:20:00Z",
+  "status": "recovered",
+  "recovery": {
+    "recovered_by_tick": "trouble-foreman-2026-12-02-03-48-40",
+    "verdict": "WORK_LANDED_MANIFEST_UNCLOSED",
+    "QA-TROUBLE-037": "DONE before recovery: product commit 710a0bb38cff70768e3edab182b1be315c860785 is an ancestor of main (git merge-base --is-ancestor 710a0bb main = YES); row status complete with evidence run 28a421a9; .gitreins/history/2026-12-02/28a421a9/verdict.json = task_id QA-TROUBLE-037, passed=true, commit=710a0bb, pass_class=judged; closeout board commit d7f1f88 (HEAD at recovery); exact-head CI run for d7f1f88 = success; worktree /home/kara/worktrees/trouble-QA-TROUBLE-037 and branch wt/QA-TROUBLE-037 were already gone (reap verified by git worktree list + git branch). Nothing to re-gate, re-merge, or re-dispatch.",
+    "evidence_note": "This manifest was written at dispatch time but never stamped finished_at/status by its own tick, so the wave-recovery block reported it (indirectly) as unfinished. Closed here in place; base_sha kept as evidence."
+  }
 }

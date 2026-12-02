@@ -1,0 +1,3 @@
+164:  FAIL  QA-TROUBLE-17-R2-R2: SHA e0d0da9cdc38d9ab3768fadb524ebe855876f8b9 does not resolve to a commit in this repository (SHA e0d0da9cdc38d9ab3768fadb524ebe855876f8b9)
+204:  FAIL  TRBL-135: SHA 1666aa37 does not resolve to a commit in this repository (SHA 1666aa37)
+220:  FAIL  TRBL-148: SHA PENDING_BOARD_SHA does not resolve to a commit in this repository (SHA PENDING_BOARD_SHA)

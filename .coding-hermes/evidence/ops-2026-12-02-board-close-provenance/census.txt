@@ -1,0 +1,61 @@
+ops tick trouble-ops-2026-12-02-22-21-20 — board close-provenance census
+measured_at_utc=2026-12-02T22:55Z (approx; see fire note for the exact clock read)
+published_tip=fd6e7fc363d5dbf7f1165aff047020fbf10c757e (git rev-parse origin/main; HEAD equal)
+tool_build=go build -o bin/trouble ./cmd/trouble (go1.26.5, tree clean at published tip)
+
+## 1. Documented operator check, run from the repo root (docs/operations.md §2 "Board integrity check")
+
+$ ./bin/trouble board integrity
+Total rows examined: 235
+Unresolved closes: 3
+rc=1
+full transcript: board-integrity-full-clone.txt
+
+FAIL lines (unresolved-closes.txt):
+QA-TROUBLE-17-R2-R2: SHA e0d0da9cdc38d9ab3768fadb524ebe855876f8b9 does not resolve
+TRBL-135:            SHA 1666aa37 does not resolve
+TRBL-148:            SHA PENDING_BOARD_SHA does not resolve (literal placeholder string)
+
+Corroboration after `git fetch --all --prune` (tip unchanged):
+$ git cat-file -t e0d0da9cdc38d9ab3768fadb524ebe855876f8b9  -> fatal: could not get object info
+$ git cat-file -t 1666aa37                                     -> fatal: Not a valid object name
+$ git cat-file -t PENDING_BOARD_SHA                            -> fatal: Not a valid object name
+$ git branch -a --contains e0d0da9...                          -> error: no such commit
+$ git reflog --all | grep -c 1666aa37                          -> 0
+
+## 2. Coverage of the check: 43 completed rows are outside it
+
+$ git show origin/main:.coding-hermes/board/tasks.jsonl \
+  | jq -r 'select(.status=="complete") | [(.commit_hash==null),((.commit_hash//"")|length)] | @tsv' \
+  | awk -F'\t' '{tot++; if($1=="true"||$2==0) n++} END {print "complete_rows="tot,"complete_without_commit_hash="n}'
+complete_rows=278 complete_without_commit_hash=43
+
+278 - 43 = 235 = the rows the tool examined. A completed row with no commit_hash is skipped, not
+failed: 15.5% of completed closes carry no provenance and cannot fail the check.
+full id/priority list: complete-rows-without-commit-hash.tsv
+
+## 3. Nothing in CI runs the check
+
+$ grep -rln 'board integrity' .github Makefile scripts
+(no output, rc=1)
+$ grep -nE '^\s{2}[a-z_-]+:|run:' .github/workflows/ci.yml
+jobs/steps: gofmt, build, vet, govulncheck, go test -short, specs selfcheck, docs_check — no board arm
+
+## 4. A naive CI gate would false-FAIL everything: checkout depth
+
+$ git clone --depth 1 file://<repo> <scratch> && (cd <scratch> && <repo>/bin/trouble board integrity)
+Total rows examined: 235
+Unresolved closes: 235
+rc=1
+full transcript: board-integrity-shallow-clone.txt
+
+actions/checkout@v4 in .github/workflows/ci.yml carries no `fetch-depth`, so it clones depth 1.
+The gate only means something with `fetch-depth: 0` (or an explicit `git fetch --unshallow`).
+
+## 5. Resolving commits that exist for each unresolved close
+
+All four verified ancestors of origin/main (`git merge-base --is-ancestor <sha> origin/main` rc=0):
+90c0c926f204d8884a4cee309df9bd191a20f4c4  2026-11-22  board(trouble): TRBL-148 trace-marker hygiene repaired (39->0 ...)
+9eb42ac96c8ec0bf6b22c0ffe80676ff7cf7ae7d  2026-10-25  fix: fence recurring performance budget gates. Addresses QA-TROUBLE-17-R2-R2.
+c8b2322bc3211aa231a55ee95ff9a11f3fa095e2  2026-11-22  board(trouble): close TRBL-135 (gitreins tier-2 verdict 0ea11ae8 ...)
+9ae3822                                    2026-10-25  board: close QA-TROUBLE-17-R2-R2

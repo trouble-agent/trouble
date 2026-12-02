@@ -1,0 +1,21 @@
+{
+  "tick_id": "trouble-foreman-2026-12-02-01-50-57",
+  "wave": false,
+  "mode": "serial",
+  "started_at": "2026-12-02T02:00:00Z",
+  "wave_budget": 12,
+  "independent_ready_rows": 1,
+  "base_sha": "7b1baf6a985f426f6917592535248b60e80d87c1",
+  "base_source": "origin/main (fetched, parity 0/0 pre-dispatch)",
+  "workers": [
+    {
+      "task_id": "QA-TROUBLE-037",
+      "branch": "wt/QA-TROUBLE-037",
+      "worktree": "/home/kara/worktrees/trouble-QA-TROUBLE-037",
+      "dispatch": "worker dispatch attempted twice: hermes chat -Q (session.create refused, gateway down) and hermes -z (Gateway connection failed; no local fallback) + gateway HTTP credential path consent-blocked; foreman-direct implementation per foreman skill small/diagnosed/single-file sanction",
+      "commit": "710a0bb",
+      "status": "merged-ff-to-main, judge pending lane"
+    }
+  ],
+  "notes": "Wave recovery section had nothing to recover: manifest trouble-foreman-2026-11-30-07-46-22 already closed (finished_at=2026-11-30T18:16:42Z, 0 workers) and no open manifests. Only 1 row dispatchable (QA-TROUBLE-037); TRBL-150 gates need live bunker infra; harness rows 031/033/034 owner-routed, 035/036 folded into TRBL-150."
+}

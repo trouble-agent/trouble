@@ -65,10 +65,29 @@ never edits the board or repository. From the repository root, run:
 ./bin/trouble board integrity
 ```
 
-The report prints `Total rows examined: N` and `Unresolved closes: N` after the
-per-row results. Exit `0` means all cited commits resolve; exit `1` means an
-unresolved close was found; exit `2` means validation could not run because the
-board could not be read or decoded.
+The report prints the per-row results, followed always by these three footer
+lines, in this order:
+
+```
+Total rows examined: N
+Rows without commit_hash (skipped): K
+Unresolved closes: M
+```
+
+`N` counts completed rows with a non-empty `commit_hash` that were actually
+examined; `K` counts completed rows skipped because they cite no commit at all;
+rows in any other status are excluded from both counts. A skipped close is
+visible, not silent: `K > 0` does not by itself fail the command. Exit `0` means
+all examined commits resolve; exit `1` means an unresolved close was found; exit
+`2` means validation could not run because the board could not be read or
+decoded.
+
+At `41ae9ce`, 43 of 278 completed rows had no `commit_hash` (235 rows examined,
+3 unresolved closes). The census was derived from the board with:
+
+```
+jq -r 'select(.status=="complete") | [.id, (.commit_hash // "")] | @tsv' .coding-hermes/board/tasks.jsonl | awk '$2==""{k++} {n++} END{print "completed=" n, "skipped=" k}'
+```
 
 ## 3. Recovery
 

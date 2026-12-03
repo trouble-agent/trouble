@@ -63,6 +63,28 @@ func newTempGitRepo(t *testing.T) (repoDir, headSHA string) {
 	return tmp, strings.TrimSpace(string(refContent))
 }
 
+// commitNewFile adds one file and commits it in repoDir, returning the new HEAD.
+func commitNewFile(t *testing.T, repoDir, name string) string {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(repoDir, name), []byte(name+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"add", name}, {"commit", "-m", "add " + name}} {
+		cmd := exec.Command("git", args...)
+		cmd.Dir = repoDir
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, string(out))
+		}
+	}
+	cmd := exec.Command("git", "rev-parse", "HEAD")
+	cmd.Dir = repoDir
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("git rev-parse HEAD: %v", err)
+	}
+	return strings.TrimSpace(string(out))
+}
+
 // TestPhantomShaFixture proves that a row closed against a non-existent
 // SHA is caught by the validation: git cat-file on 9a8b7c6 must fail.
 func TestPhantomShaFixture(t *testing.T) {
@@ -157,6 +179,81 @@ func TestNonCompleteRowsSkipped(t *testing.T) {
 	}
 }
 
+// TestCensusCountsSkippedCompletedRows proves that completed rows with an
+// empty commit_hash are counted separately from the rows actually examined.
+func TestCensusCountsSkippedCompletedRows(t *testing.T) {
+	tmp, firstSHA := newTempGitRepo(t)
+	secondSHA := commitNewFile(t, tmp, "second.txt")
+	if firstSHA == secondSHA {
+		t.Fatalf("expected two distinct commits, both are %s", firstSHA)
+	}
+
+	boardPath := filepath.Join(tmp, ".coding-hermes", "board", "tasks.jsonl")
+	if err := os.MkdirAll(filepath.Dir(boardPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	board := `{"id":"TRBL-FIRST","status":"complete","commit_hash":"` + firstSHA + `","description":"first"}` + "\n" +
+		`{"id":"TRBL-SECOND","status":"complete","commit_hash":"` + secondSHA + `","description":"second"}` + "\n" +
+		`{"id":"TRBL-NOHASH","status":"complete","commit_hash":"","description":"no hash"}` + "\n" +
+		`{"id":"TRBL-PENDING","status":"pending","commit_hash":"","description":"not complete"}` + "\n"
+	if err := os.WriteFile(boardPath, []byte(board), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	results, census, err := ValidateWithCensus(tmp, boardPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 2 {
+		t.Fatalf("expected 2 results, got %d", len(results))
+	}
+	if census.Skipped != 1 {
+		t.Fatalf("expected 1 skipped completed row, got %d", census.Skipped)
+	}
+
+	sum := SummaryWithCensus(results, census)
+	footer := "Total rows examined: 2\nRows without commit_hash (skipped): 1\nUnresolved closes: 0"
+	if !strings.Contains(sum, footer) {
+		t.Fatalf("summary missing the ordered footer %q:\n%s", footer, sum)
+	}
+	if strings.Contains(sum, "TRBL-PENDING") {
+		t.Fatalf("pending row leaked into the report:\n%s", sum)
+	}
+}
+
+// TestSkippedCensusIsVisible is the FAILIF arm: a board whose only completed
+// row carries no commit_hash must report that skipped row. Printing
+// "Unresolved closes: 0" without the skipped line makes this test red.
+func TestSkippedCensusIsVisible(t *testing.T) {
+	tmp, _ := newTempGitRepo(t)
+
+	boardPath := filepath.Join(tmp, ".coding-hermes", "board", "tasks.jsonl")
+	if err := os.MkdirAll(filepath.Dir(boardPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	board := `{"id":"TRBL-ONLY-NOHASH","status":"complete","commit_hash":"","description":"no hash"}` + "\n"
+	if err := os.WriteFile(boardPath, []byte(board), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	results, census, err := ValidateWithCensus(tmp, boardPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 0 {
+		t.Fatalf("expected no examined rows, got %d", len(results))
+	}
+	if census.Skipped != 1 {
+		t.Fatalf("expected 1 skipped completed row, got %d", census.Skipped)
+	}
+
+	sum := SummaryWithCensus(results, census)
+	footer := "Total rows examined: 0\nRows without commit_hash (skipped): 1\nUnresolved closes: 0"
+	if !strings.Contains(sum, footer) {
+		t.Fatalf("a completed row without a hash was hidden from the report; want footer %q:\n%s", footer, sum)
+	}
+}
+
 // TestSummaryFormat proves that Summary produces the expected output format.
 func TestSummaryFormat(t *testing.T) {
 	results := []Result{
@@ -165,7 +262,7 @@ func TestSummaryFormat(t *testing.T) {
 		{RowID: "TRBL-C", SHA: "def456", Exists: true, Branch: "wt/feat", Msg: "unmerged"},
 	}
 
-	sum := Summary(results)
+	sum := SummaryWithCensus(results, Census{Skipped: 2})
 	if !strings.Contains(sum, "OK    TRBL-A") {
 		t.Errorf("summary missing OK line for TRBL-A: %s", sum)
 	}
@@ -175,10 +272,14 @@ func TestSummaryFormat(t *testing.T) {
 	if !strings.Contains(sum, "WARN  TRBL-C") {
 		t.Errorf("summary missing WARN line for TRBL-C: %s", sum)
 	}
-	if !strings.Contains(sum, "Total rows examined: 3") {
-		t.Errorf("summary missing total count: %s", sum)
+	footer := "Total rows examined: 3\nRows without commit_hash (skipped): 2\nUnresolved closes: 1"
+	if !strings.Contains(sum, footer) {
+		t.Errorf("summary missing ordered footer %q: %s", footer, sum)
 	}
-	if !strings.Contains(sum, "Unresolved closes: 1") {
-		t.Errorf("summary missing unresolved count: %s", sum)
+
+	// The legacy one-argument Summary must still print the skipped line, even
+	// though it has no census to report.
+	if plain := Summary(results); !strings.Contains(plain, "Rows without commit_hash (skipped): 0") {
+		t.Errorf("legacy Summary omitted the skipped line: %s", plain)
 	}
 }

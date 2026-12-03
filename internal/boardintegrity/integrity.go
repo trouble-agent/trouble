@@ -33,6 +33,15 @@ type Result struct {
 	Msg    string `json:"msg,omitempty"`    // human-readable message on failure
 }
 
+// Census records the completed rows that were not examined because they cite
+// no commit at all. A completed row with an empty commit_hash has nothing to
+// resolve, so it cannot fail validation — but hiding it makes the report's
+// denominator lie. Skipped is that count; rows in every other status are
+// excluded from both the results and the census.
+type Census struct {
+	Skipped int `json:"skipped"`
+}
+
 // Validate reads the board JSONL and validates every completed row's
 // commit_hash resolves to a real commit in the current git repository.
 //
@@ -43,14 +52,24 @@ type Result struct {
 //
 // path is the directory containing the repo (where git cat-file runs).
 // boardPath is the path to tasks.jsonl (default: .coding-hermes/board/tasks.jsonl).
+//
+// Validate keeps its original signature for existing callers. Callers that
+// report the result should use ValidateWithCensus so completed rows with an
+// empty commit_hash are counted rather than silently omitted.
 func Validate(path, boardPath string) ([]Result, error) {
+	results, _, err := ValidateWithCensus(path, boardPath)
+	return results, err
+}
+
+// ValidateWithCensus is Validate plus the skipped-row census.
+func ValidateWithCensus(path, boardPath string) ([]Result, Census, error) {
 	if boardPath == "" {
 		boardPath = filepath.Join(path, ".coding-hermes", "board", "tasks.jsonl")
 	}
 
 	data, err := os.ReadFile(boardPath)
 	if err != nil {
-		return nil, fmt.Errorf("read board: %w", err)
+		return nil, Census{}, fmt.Errorf("read board: %w", err)
 	}
 
 	var rows []Row
@@ -62,14 +81,19 @@ func Validate(path, boardPath string) ([]Result, error) {
 		}
 		var r Row
 		if err := json.Unmarshal([]byte(line), &r); err != nil {
-			return nil, fmt.Errorf("decode row %q: %w", line[:min(len(line), 80)], err)
+			return nil, Census{}, fmt.Errorf("decode row %q: %w", line[:min(len(line), 80)], err)
 		}
 		rows = append(rows, r)
 	}
 
 	results := make([]Result, 0, len(rows))
+	census := Census{}
 	for _, row := range rows {
-		if row.Status != "complete" || row.CommitHash == "" {
+		if row.Status != "complete" {
+			continue
+		}
+		if row.CommitHash == "" {
+			census.Skipped++
 			continue
 		}
 		r := Result{
@@ -115,11 +139,20 @@ func Validate(path, boardPath string) ([]Result, error) {
 		results = append(results, r)
 	}
 
-	return results, nil
+	return results, census, nil
 }
 
-// Summary prints a human-readable validation summary.
+// Summary prints a human-readable validation summary without a skipped-row
+// census. Prefer SummaryWithCensus when the caller has one.
 func Summary(results []Result) string {
+	return SummaryWithCensus(results, Census{})
+}
+
+// SummaryWithCensus prints the per-row results followed by the mandatory
+// footer: rows examined, completed rows skipped for an empty commit_hash, and
+// unresolved closes. The footer is always emitted, even when every count is
+// zero — a skipped completed row must never disappear from the report.
+func SummaryWithCensus(results []Result, census Census) string {
 	var lines []string
 	total := len(results)
 	unresolved := 0
@@ -138,11 +171,8 @@ func Summary(results []Result) string {
 	}
 
 	lines = append(lines, fmt.Sprintf("Total rows examined: %d", total))
-	if unresolved > 0 {
-		lines = append(lines, fmt.Sprintf("Unresolved closes: %d", unresolved))
-	} else {
-		lines = append(lines, "Unresolved closes: 0")
-	}
+	lines = append(lines, fmt.Sprintf("Rows without commit_hash (skipped): %d", census.Skipped))
+	lines = append(lines, fmt.Sprintf("Unresolved closes: %d", unresolved))
 
 	return strings.Join(lines, "\n")
 }

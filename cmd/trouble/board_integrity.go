@@ -23,13 +23,13 @@ func cmdBoard(args []string) int {
 }
 
 func cmdBoardIntegrity(args []string) int {
-	results, err := boardintegrity.Validate(".", "")
+	results, census, err := boardintegrity.ValidateWithCensus(".", "")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "board integrity: %v\n", err)
 		return 2
 	}
 
-	fmt.Println(boardintegrity.Summary(results))
+	fmt.Println(boardintegrity.SummaryWithCensus(results, census))
 
 	for _, r := range results {
 		if !r.Exists {

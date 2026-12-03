@@ -184,8 +184,11 @@ Run it from the repository root so the command checks that checkout:
 ./bin/trouble board integrity
 ```
 
-The command prints one result per cited row, followed by `Total rows examined: N`
-and `Unresolved closes: N`. It exits `0` when every cited commit resolves, `1`
+The command prints one result per cited row, followed by `Total rows examined: N`,
+`Rows without commit_hash (skipped): N` and `Unresolved closes: N`. The skipped
+line counts completed rows that cite no commit at all, so a report cannot hide
+them behind its denominator; skipped rows are reporting, not failure — they do
+not change the exit code. It exits `0` when every cited commit resolves, `1`
 when at least one completed row has an unresolved close, and `2` when the board
 cannot be read or decoded (a validation error).
 

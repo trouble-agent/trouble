@@ -7,7 +7,17 @@
   "wave_budget": 12,
   "worker_model": "glm-5.3-flash",
   "worker_provider": "zai-glm",
-  "status": "dispatched",
+  "status": "closed",
+  "finished_at": "2026-12-03T11:15:00Z",
+  "closeout": {
+    "row": "TRBL-158 complete at graded tip 3aaebcd (ff-merge of wt/TRBL-158)",
+    "worker_commits": ["cc9fff7 fix: report skipped board closes and validate close provenance", "6c9c5c3 ci: gate board integrity on full history and document skipped closes"],
+    "foreman_commit": "3aaebcd docs: name the skipped-close line (worker-disclosed docs/cmd.md gap)",
+    "gates": "go build / go vet / go test ./internal/boardintegrity ./cmd/trouble -count=1 / go test -short ./... -count=1 exit 0; docs_check PASS; selfcheck PASS; board integrity rc 0 (235 examined, 43 skipped, 0 unresolved)",
+    "judge": "run a419e2a5 passed=true pass_class=judged ungraded=0 (two earlier z.ai runs degraded on reviewer 429; third run on the 9router kimi lane)",
+    "ci": "run 47090464198 success at 3aaebcd, Board integrity step success",
+    "seat_disclosure": "worker turn served by the morph fallback seats after hermes chat/-z died on the degraded gateway — qualifying provider-unavailable failure, disclosed on the row"
+  },
   "dispatched_at": "2026-12-03T10:40:00-05:00",
   "mode": "recovery-verified + serial single-worker (1 dispatchable in-repo row)",
   "tasks": [

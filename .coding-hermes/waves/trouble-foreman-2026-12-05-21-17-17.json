@@ -1,0 +1,35 @@
+{
+  "tick_id": "trouble-foreman-2026-12-05-21-17-17",
+  "project": "trouble",
+  "repo": "~/trouble",
+  "base": "origin/main",
+  "base_sha": "a80f1f5",
+  "wave_budget": 12,
+  "worker_model": "glm-5.3-flash",
+  "worker_provider": "zai-glm",
+  "status": "dispatched",
+  "dispatched_at": "2026-12-05T21:50:00Z",
+  "recovery_leg": {
+    "target": "trouble-foreman-2026-11-30-07-46-22",
+    "verdict": "STALE / ALREADY RECOVERED",
+    "evidence": "manifest finished_at=2026-11-30T18:16:42Z recovered_by_tick=trouble-foreman-2026-11-30-17-44-00; this tick re-proved ancestry independently: git merge-base --is-ancestor exit 0 for a41ca1e (TRBL-145-R2 graded commit) and 550479a (TRBL-134-R3 landing) against main @a80f1f5; branches wt/TRBL-145-R2 and wt/TRBL-134-R3 absent from branch list (deleted post-merge); board rows complete. Nothing owed."
+  },
+  "sibling_writer_event": "pm tick trouble-pm-2026-12-05-20-35-09 pushed 3 board commits during this tick's start (668418c 21:20Z, 66f8404 21:26Z incl. TRBL-159 split, a80f1f5 21:31Z ARM-4 re-grade); liveness probe: session 79c32ae5 static over 75s window (22 msgs, last_activity 21:32:52Z) + remote tip stable 12min -> tick ENDED; local main ff'd to a80f1f5 before dispatch.",
+  "tasks": [
+    {
+      "id": "TRBL-159",
+      "priority": "P1",
+      "title": "Wire the deploy leg into the loop-completion path: loop done must physically require the deploy decision",
+      "classification": "dispatchable; P1; only ready row (boardctl ready total_ready=1); independent seam internal/flow loop completion + internal/deploy leg call site",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/trouble-TRBL-159",
+      "branch": "wt/TRBL-159",
+      "base_sha": "a80f1f5",
+      "status": "dispatched",
+      "brief": "/tmp/brief-TRBL-159-20261205-2117.txt",
+      "dispatch_log": "/tmp/w159-20261205.log"
+    }
+  ],
+  "independence": "single dispatchable row: wave floor 1, serial wave of one worker; WAVE_BUDGET 12 is a ceiling, not a quota (owner WAVE_MANDATE: wave only at 2+ independent ready rows)",
+  "notes": "Worker does NOT push. Foreman merges serially, gates on merged tree (build/vet/test+deploy/flow suites), gitreins tier-2 judge (z.ai lane, detached), boardctl complete --evidence-run-id per TR-251, push with parity check. AC-37 status flip P->B in SPEC-INDEX.md only with specs/tools/selfcheck.py PASS (spec law 1)."
+}

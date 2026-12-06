@@ -7,8 +7,24 @@
   "wave_budget": 12,
   "worker_model": "glm-5.3-flash",
   "worker_provider": "zai-glm",
-  "status": "dispatched",
+  "status": "finished",
   "dispatched_at": "2026-12-05T21:50:00Z",
+  "started_at": "2026-12-05T21:50:00Z",
+  "finished_at": "2026-12-06T06:55:35Z",
+  "workers": [
+    {
+      "task_id": "TRBL-159",
+      "branch": "wt/TRBL-159",
+      "worktree": "/home/kara/worktrees/trouble-TRBL-159",
+      "outcome": "blocked-premise -> deferred BLOCKED-BY TRBL-160 (no code produced)"
+    },
+    {
+      "task_id": "TRBL-160",
+      "branch": "wt/TRBL-160",
+      "worktree": "/home/kara/worktrees/trouble-TRBL-160",
+      "outcome": "salvaged+landed: recovery tick trouble-foreman-2026-12-06-06-31-15 committed the dead worker's tree as 94802d1 on origin/main (parity 0); see recovery_leg_2"
+    }
+  ],
   "recovery_leg": {
     "target": "trouble-foreman-2026-11-30-07-46-22",
     "verdict": "STALE / ALREADY RECOVERED",
@@ -39,12 +55,18 @@
       "worktree": "/home/kara/worktrees/trouble-TRBL-160",
       "branch": "wt/TRBL-160",
       "base_sha": "a8db2fb",
-      "status": "dispatched",
+      "status": "salvaged-landed (worker session 421963c0 died pre-commit; recovery tick committed the tree as 94802d1)",
       "brief": "/tmp/brief-TRBL-160-20261205-2117.txt",
       "dispatch_log": "/tmp/w160-20261205.log",
-      "session": "421963c0 (seat verified glm-5.3-flash @ api.z.ai at +90s)"
+      "session": "421963c0 (seat verified glm-5.3-flash @ api.z.ai at +90s; END-OF-RUN SEAT LOG: glm 52 calls 23:54-00:23Z then openai-codex gpt-6.1-terra fallback 68 calls 00:23-00:57Z — z.ai leg drained mid-run)"
     }
   ],
+  "recovery_leg_2": {
+    "by_tick": "trouble-foreman-2026-12-06-06-31-15",
+    "target": "this manifest (TRBL-160 worker died mid-run)",
+    "evidence": "session 421963c0 status=failed agent_error 'turn stopped while a tool result was still pending' after 115 API calls; wt/TRBL-160 held the complete uncommitted tree (17 files +582/-9, build/vet/selfcheck/flow/types/lifecycle/app gates already green; worker's own commit message left at ~/.hermes/cache/scratch/trouble-TRBL-160-commit.txt); no live process held any worktree (census 0 owners)",
+    "action": "foreman committed the worker's tree UNCHANGED (salvage, no foreman code), rebased over board-only 3e59476, FF-merged, full go test ./... 30/30 packages green pre-merge, merged-tree gates re-run green, pushed origin/main 94802d1 parity 0; audit event 736 on the row; tier-2 judge dispatched async job-94aa0497aa2e479f9a698b601f360bf8"
+  },
   "independence": "single dispatchable row: wave floor 1, serial wave of one worker; WAVE_BUDGET 12 is a ceiling, not a quota (owner WAVE_MANDATE: wave only at 2+ independent ready rows)",
   "notes": "Worker does NOT push. Foreman merges serially, gates on merged tree (build/vet/test+deploy/flow suites), gitreins tier-2 judge (z.ai lane, detached), boardctl complete --evidence-run-id per TR-251, push with parity check. AC-37 status flip P->B in SPEC-INDEX.md only with specs/tools/selfcheck.py PASS (spec law 1)."
 }

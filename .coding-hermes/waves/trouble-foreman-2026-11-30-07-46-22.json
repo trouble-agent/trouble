@@ -5,6 +5,21 @@
   "base": "origin/main",
   "base_sha": "bb64078",
   "wave_budget": 2,
+  "started_at": "2026-11-30T13:05:00Z",
+  "workers": [
+    {
+      "task_id": "TRBL-145-R2",
+      "branch": "wt/TRBL-145-R2",
+      "worktree": "~/worktrees/trouble-TRBL-145-R2",
+      "outcome": "landed+judged 2026-11-30 (see recovery.TRBL-145-R2; graded commit a41ca1e ancestor of main)"
+    },
+    {
+      "task_id": "TRBL-134-R3",
+      "branch": "wt/TRBL-134-R3",
+      "worktree": "~/worktrees/trouble-TRBL-134-R3",
+      "outcome": "resumed+landed 2026-11-30/12-01 (see recovery.TRBL-134-R3; landing 550479a ancestor of main)"
+    }
+  ],
   "worker_model": "glm-5.3-flash",
   "worker_provider": "zai-glm",
   "status": "recovered",

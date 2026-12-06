@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/trouble-agent/trouble/internal/deploy"
 	"github.com/trouble-agent/trouble/internal/guardctl"
 	"github.com/trouble-agent/trouble/internal/types"
 )
@@ -60,6 +61,15 @@ type Deps struct {
 	// typed TROUBLE-LIFECYCLE error, which Promote surfaces unchanged.
 	MergeCommit func(sp types.SpawnRequest) (string, error)
 
+	// Deploy is the loop-completion gate (SPEC-08 §3.12a, TRBL-159): the
+	// hot-fix loop is done only when the deploy leg's decision says so —
+	// CompleteLoop asks it for the decision and never closes a loop on its
+	// own authority. Nil is the shipped no-[deploy]-table posture: the leg's
+	// own nil gate refuses typed TROUBLE-DEPLOY-001 with loop_done=false, so
+	// an unconfigured gate keeps every loop open instead of waving it
+	// through.
+	Deploy *deploy.Leg
+
 	Actors ActorInfo
 
 	// Screen is the TRBL-154 guard seam on actuator surface (b), the agent
@@ -99,6 +109,13 @@ type Flow struct {
 	queue    []types.SpawnRequest
 	inflight map[string]bool
 
+	// promotes is the completion gate's binding registry (TRBL-159): the
+	// promotion each terminal spawn decision produced, keyed by spawn id, so
+	// CompleteLoop's deploy request carries exactly the merge commit the
+	// promotion bound — never a re-queried or invented sha. In-memory like
+	// the spawn registries; the promote records are the durable trail.
+	promotes map[string]types.Promotion
+
 	// spool is the flow-owned durable dispatch queue (§3.9a): non-nil only when
 	// the composition root wired a store this subsystem can REPLAY. A sink that
 	// only implements Enqueue is not durability, and spoolPut says so.
@@ -132,7 +149,8 @@ func NewFlowWithBounds(cfg types.FlowConfig, autonomy types.AutonomyGates, b Spo
 		boards: map[string]*boardIndex{}, leases: map[string]types.HotfixLease{},
 		spawnSeq: map[string]types.SpawnRequest{}, bySig: map[string]types.SpawnRequest{},
 		inflight: map[string]bool{}, spoolInflight: map[string]bool{},
-		repoMu: map[string]chan struct{}{},
+		promotes: map[string]types.Promotion{},
+		repoMu:   map[string]chan struct{}{},
 	}, nil
 }
 

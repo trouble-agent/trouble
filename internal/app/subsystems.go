@@ -583,6 +583,12 @@ func flowDeps(d *Daemon, subs *Subsystems, hostID string, actor types.Actor, clk
 		// nil-safe getter reports the honest empty — the posture the deploy
 		// leg's TROUBLE-DEPLOY-002 gate refuses, exactly as shipped.
 		MergeCommit: mergeCommitSource(d.Cfg),
+		// TRBL-159 (SPEC-08 §3.12a): the loop-completion gate IS the daemon's
+		// deploy leg — the same instance the `[deploy]` table built, nil when
+		// the file declared none. The flow's CompleteLoop asks it for the
+		// decision loop completion consumes; with no table the leg's own nil
+		// gate refuses typed TROUBLE-DEPLOY-001 and every loop stays open.
+		Deploy: subs.Deploy,
 		RuleHotfix: func(inc string) bool {
 			// SPEC-05 owns the rule's hot-fix flag via the sensors' rule set.
 			// An incident whose rule cannot resolve (an unknown class with no

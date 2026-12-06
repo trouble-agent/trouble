@@ -148,6 +148,10 @@ func (f *Flow) Promote(ctx context.Context, spawnID string, decision string) (ty
 	}[p.Decision]
 	if sp.State != "" {
 		f.rememberSpawn(sp)
+		// TRBL-159 (SPEC-08 §3.12a): the completion gate binds the merge
+		// commit THIS promotion carried, so CompleteLoop's deploy request
+		// chains the same commit both promote records carry (AC-37).
+		f.rememberPromotion(sp.ID, p)
 	}
 	f.recordSpawn(ctx, sp, "promote", nonEmpty(sp.State, sp.State), map[string]any{
 		"decision": p.Decision, "decided_by": p.DecidedBy, "pr_url": p.PRURL,

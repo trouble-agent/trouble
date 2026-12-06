@@ -19,6 +19,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 	"time"
@@ -91,19 +92,31 @@ func (f *Flow) Promote(ctx context.Context, spawnID string, decision string) (ty
 		return p, &flowError{Code: types.CodeFlow015,
 			Msg: fmt.Sprintf("verify window has not passed for %s (result=%q)", sp.TaskID, ev.Result)}
 	}
+	// Bind exactly what the configured PR machinery reports; never infer a sha.
+	mc, merr := f.mergeCommit(sp)
+	if merr != nil {
+		f.record(ctx, types.Incident{ID: sp.Inc, Sig: sp.Sig}, map[string]any{
+			"stage": "promote", "decision": "failed", "reason": "merge_commit_source_failed",
+			"task_id": sp.TaskID, "repo": sp.Repo, "worktree": sp.Worktree,
+			"error_code": errorCodeOf(merr), "merge_commit": "",
+		})
+		return p, merr
+	}
+	p.MergeCommit = mc
 	if ev.Result != types.VerifyPassed {
 		// The discard half of a failed window: recorded with 015, never promoted.
 		p.Decision, p.DecidedBy = types.PromoteDiscard, f.actorName()
 		f.record(ctx, types.Incident{ID: sp.Inc, Sig: sp.Sig}, map[string]any{
 			"stage": "promote", "decision": types.PromoteDiscard, "task_id": sp.TaskID,
 			"repo": sp.Repo, "worktree": sp.Worktree, "verify_result": string(ev.Result),
-			"error_code": string(types.CodeFlow015),
+			"error_code": string(types.CodeFlow015), "merge_commit": p.MergeCommit,
 		})
 		sp.State = types.SpawnDiscarded
 		f.rememberSpawn(sp)
 		f.recordSpawn(ctx, sp, "promote", types.SpawnDiscarded, map[string]any{
 			"decision": types.PromoteDiscard, "verify_result": string(ev.Result),
 			"error_code": string(types.CodeFlow015), "task_id": sp.TaskID,
+			"merge_commit": p.MergeCommit,
 		})
 		f.emitRefusal(ctx, sp, ev, "verify_failed")
 		f.releaseLease(sp.Sig, "verify_failed")
@@ -117,7 +130,7 @@ func (f *Flow) Promote(ctx context.Context, spawnID string, decision string) (ty
 			f.record(ctx, types.Incident{ID: sp.Inc, Sig: sp.Sig}, map[string]any{
 				"stage": "promote", "decision": types.PromotePending, "reason": "policy_refused",
 				"error_code": string(types.CodeFlow016), "task_id": sp.TaskID,
-				"repo": sp.Repo, "worktree": sp.Worktree,
+				"repo": sp.Repo, "worktree": sp.Worktree, "merge_commit": p.MergeCommit,
 			})
 			return p, &flowError{Code: types.CodeFlow016, Msg: "promotion denied by policy outside autonomy=full"}
 		}
@@ -139,10 +152,12 @@ func (f *Flow) Promote(ctx context.Context, spawnID string, decision string) (ty
 	f.recordSpawn(ctx, sp, "promote", nonEmpty(sp.State, sp.State), map[string]any{
 		"decision": p.Decision, "decided_by": p.DecidedBy, "pr_url": p.PRURL,
 		"verify_result": string(ev.Result), "task_id": sp.TaskID,
+		"merge_commit": p.MergeCommit,
 	})
 	f.record(ctx, types.Incident{ID: sp.Inc, Sig: sp.Sig}, map[string]any{
 		"stage": "promote", "decision": p.Decision, "task_id": sp.TaskID, "repo": sp.Repo,
 		"worktree": sp.Worktree, "pr_url": p.PRURL, "decided_by": p.DecidedBy,
+		"merge_commit": p.MergeCommit,
 	})
 	// The learning step is never skipped (AC-26): promote captures the remedy,
 	// discard captures the refusal.
@@ -378,6 +393,30 @@ func (f *Flow) prURL(sp types.SpawnRequest) string {
 		return ""
 	}
 	return f.deps.PRURL(sp)
+}
+
+// mergeCommit asks the repo's PR machinery for the merge commit the promotion
+// binds (SPEC-08 §3.12a); trouble never invents one. A nil seam is the
+// unconfigured posture: the record carries merge_commit empty, which is what
+// the deploy leg's own gate refuses (TROUBLE-DEPLOY-002) — an honest empty,
+// never a guessed sha. A CONFIGURED source that fails returns its typed error,
+// which Promote surfaces unchanged and records with the source's code.
+func (f *Flow) mergeCommit(sp types.SpawnRequest) (string, error) {
+	if f.deps.MergeCommit == nil {
+		return "", nil
+	}
+	return f.deps.MergeCommit(sp)
+}
+
+// errorCodeOf mirrors a typed error's code into a record payload (SPEC-INDEX
+// §5 rule 3: a code a caller sees is also mirrored into the record that
+// describes the failure); an error without a code carries the empty string.
+func errorCodeOf(err error) string {
+	var ec interface{ ErrorCode() types.ErrorCode }
+	if errors.As(err, &ec) {
+		return string(ec.ErrorCode())
+	}
+	return ""
 }
 
 // emitSkill hands the remedy to SPEC-11 (§3.12).

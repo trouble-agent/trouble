@@ -713,6 +713,16 @@ promotion path is the leg's caller — it reports the merge commit the repo's PR
 consumes the decision; until that call site is armed live (the gate arm recorded as the follow-up in
 SPEC-INDEX §6.1) the decision contract above is what this spec ships and the AC is partial.
 
+### 3.12b Promotion merge evidence (TRBL-160)
+
+The promotion path obtains the merge commit from the repo owner's configured PR-machinery source
+(SPEC-12 §3.1h), not from a guessed branch head. A successful source's trimmed output is copied to
+`Promotion.merge_commit` and to the promotion's `flow` and `spawn` ledger records. No source or
+an empty report produces the empty string, which the deploy leg refuses with TROUBLE-DEPLOY-002.
+A failing configured source returns typed TROUBLE-LIFECYCLE-001 and records a failed promotion;
+it does not promote or release its lease. The source is responsible for identifying the exact
+spawn's merge. Promotion does not invoke the deploy leg in this amendment.
+
 ### 3.13 Ledger payloads (`flow`, `spawn`)
 
 `flow` (kind `flow`; one record per filing, comment, dispatch, gate refusal, promotion decision):

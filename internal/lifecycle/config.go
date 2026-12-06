@@ -326,6 +326,20 @@ type Config struct {
 		ReplayBatch      int            `toml:"replay_batch"`
 	} `toml:"flow"`
 
+	// MergeCommit is the promotion path's per-repo merge-commit source
+	// (SPEC-12 §3.1h, SPEC-08 §3.12a): per repo, the argv whose stdout is the
+	// merge commit the repo's PR machinery reports at promotion time, plus
+	// the per-run bound. Registered leaf by leaf like the flow bounds, so
+	// each key resolves with the ordinary precedence and carries its own
+	// `trouble config explain` row. The shipped posture is no source at all:
+	// the composition root's callback is then nil, promotions record the
+	// merge commit empty, and the deploy leg's own gate refuses any request
+	// built from that empty (TROUBLE-DEPLOY-002) — the honest chain.
+	MergeCommit struct {
+		Sources map[string][]string `toml:"sources"`
+		Timeout types.Duration      `toml:"timeout"`
+	} `toml:"merge_commit"`
+
 	Verify struct {
 		ZoneWindows map[string]types.Duration `toml:"zone_windows"`
 	} `toml:"verify"`
@@ -755,6 +769,13 @@ func defaults() *Config {
 	c.Flow.SpoolMaxAttempts = 5
 	c.Flow.ReplayEvery = "5s"
 	c.Flow.ReplayBatch = 100
+	// SPEC-12 §3.1h (TRBL-160): the promotion path's merge-commit source ships
+	// EMPTY — no source configured anywhere, which is the posture every
+	// promotion recorded before this table existed. Only the per-run bound
+	// carries a default; a source the operator declares without a bound gets
+	// the same 10s the composition root applies.
+	c.MergeCommit.Sources = map[string][]string{}
+	c.MergeCommit.Timeout = "10s"
 	c.Verify.ZoneWindows = map[string]types.Duration{
 		"loopback": "10m",
 		"lan":      "15m",
@@ -1216,6 +1237,39 @@ func applyToMapStringDuration(m map[string]types.Duration, v any) error {
 				return fmt.Errorf("bad zone_windows pair %q", part)
 			}
 			m[kv[0]] = types.Duration(kv[1])
+		}
+		return nil
+	default:
+		return fmt.Errorf("expected map, got %T", v)
+	}
+}
+
+// applyToMapStringStringSlice binds the `[merge_commit]` table's per-repo
+// source map (SPEC-12 §3.1h): repo → argv, the same argv shape the deploy
+// leg's `command` carries — never a shell string. A source that declares no
+// command is refused at resolution (the TROUBLE-LIFECYCLE-001 class this
+// resolver already carries for a bad key value): a declared source that cannot
+// run must never silently bind an empty merge commit.
+func applyToMapStringStringSlice(m map[string][]string, v any) error {
+	switch x := v.(type) {
+	case map[string][]string:
+		for k, row := range x {
+			if len(row) == 0 {
+				return fmt.Errorf("merge_commit source %q: declares no command", k)
+			}
+			m[k] = row
+		}
+		return nil
+	case map[string]any:
+		for k, e := range x {
+			row, err := asStringSlice(e)
+			if err != nil {
+				return fmt.Errorf("merge_commit source %q: %w", k, err)
+			}
+			if len(row) == 0 {
+				return fmt.Errorf("merge_commit source %q: declares no command", k)
+			}
+			m[k] = row
 		}
 		return nil
 	default:
@@ -2006,6 +2060,22 @@ func registry(c *Config) []keyMeta {
 			cfg.Flow.ReplayBatch = i
 			return err
 		}},
+		// SPEC-12 §3.1h × SPEC-08 §3.12a (TRBL-160): the promotion path's
+		// per-repo merge-commit source, registered leaf by leaf so each key
+		// resolves with the ordinary precedence and carries its own
+		// provenance. The shipped posture is no source: with an empty map the
+		// composition root's callback is nil, promotions record the merge
+		// commit empty, and the deploy leg's own gate refuses any request
+		// built from that empty (TROUBLE-DEPLOY-002). A timeout that is not
+		// strictly positive is refused, exactly like the flow bounds above.
+		{"merge_commit.sources", "merge_commit", "sources", c.MergeCommit.Sources, func(cfg *Config, v any) error {
+			return applyToMapStringStringSlice(cfg.MergeCommit.Sources, v)
+		}},
+		{"merge_commit.timeout", "merge_commit", "timeout", c.MergeCommit.Timeout, func(cfg *Config, v any) error {
+			d, err := asPositiveDuration(v)
+			cfg.MergeCommit.Timeout = d
+			return err
+		}},
 		{"verify.zone_windows", "verify", "zone_windows", c.Verify.ZoneWindows, func(cfg *Config, v any) error { return applyToMapStringDuration(cfg.Verify.ZoneWindows, v) }},
 		{"escalate.channels", "escalate", "channels", c.Escalate.Channels, func(cfg *Config, v any) error {
 			switch x := v.(type) {
@@ -2128,6 +2198,20 @@ func resolve(args []string, env []string, cfgPath string, explicit bool) (Resolv
 	// (SPEC-12 §3.1b) before the allowlist check below: `[issues]` and
 	// `[skills]` are one resolved value each, and their keys are the owning
 	// subsystem's, not this package's.
+	// Fold repo-keyed source declarations into the registered map leaf.
+	const sourcePrefix = "merge_commit.sources."
+	for k, v := range fileVals {
+		if strings.HasPrefix(k, sourcePrefix) {
+			repo := unquote(strings.TrimPrefix(k, sourcePrefix))
+			m, _ := fileVals["merge_commit.sources"].(map[string]any)
+			if m == nil {
+				m = make(map[string]any)
+			}
+			m[repo] = v
+			fileVals["merge_commit.sources"] = m
+			delete(fileVals, k)
+		}
+	}
 	if err := absorbTables(fileVals, tableDocs, known); err != nil {
 		return Resolved{}, err
 	}

@@ -148,8 +148,15 @@ type Promotion struct {
 	Decision       string   `json:"decision"` // promoted | discarded | pending_human
 	DecidedBy      string   `json:"decided_by"`
 	PRURL          string   `json:"pr_url"`
-	Worktree       string   `json:"worktree"`
-	DecidedTS      string   `json:"decided_ts"`
+	// MergeCommit is the commit that carries the merged fix, as the repo's PR
+	// machinery reported it at promotion time (SPEC-08 §3.12a: the promotion
+	// path is the deploy leg's caller and reports what the machinery
+	// produced). Trouble never invents one: a promotion the machinery gave no
+	// sha for carries it empty, and a deploy request built from an empty one
+	// is refused TROUBLE-DEPLOY-002 (merge_commit_missing).
+	MergeCommit string `json:"merge_commit"`
+	Worktree    string `json:"worktree"`
+	DecidedTS   string `json:"decided_ts"`
 }
 
 // Promotion decisions (SPEC-08 §3.12).

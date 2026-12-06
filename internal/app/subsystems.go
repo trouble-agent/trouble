@@ -576,6 +576,13 @@ func flowDeps(d *Daemon, subs *Subsystems, hostID string, actor types.Actor, clk
 			return incidentSeverity(d, inc)
 		},
 		PRURL: func(sp types.SpawnRequest) string { return "" }, // the repo's PR machinery owns the url; recorded empty until it reports one
+		// TRBL-160 (SPEC-08 §3.12a, SPEC-12 §3.1h): the deploy leg's binding
+		// substrate. The `[merge_commit]` table declares, per repo, the argv
+		// whose stdout is the merge commit the promotion records bind; with no
+		// source configured anywhere this seam stays nil and the flow's own
+		// nil-safe getter reports the honest empty — the posture the deploy
+		// leg's TROUBLE-DEPLOY-002 gate refuses, exactly as shipped.
+		MergeCommit: mergeCommitSource(d.Cfg),
 		RuleHotfix: func(inc string) bool {
 			// SPEC-05 owns the rule's hot-fix flag via the sensors' rule set.
 			// An incident whose rule cannot resolve (an unknown class with no

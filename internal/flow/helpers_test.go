@@ -241,6 +241,11 @@ type fixture struct {
 	severity types.Severity
 	hotfix   bool
 
+	// mergeCommit is the fixture's Deps.MergeCommit seam (TRBL-160): nil =
+	// unconfigured posture, which the deps wrapper below reports as the
+	// honest ("", nil). A test sets it (or the error it must return) per case.
+	mergeCommit func(types.SpawnRequest) (string, error)
+
 	lastTaskLines []string
 }
 
@@ -298,7 +303,13 @@ func newFixture(t *testing.T, mut func(*types.FlowConfig)) *fixture {
 		RuleHotfix: func(string) bool { return f.hotfix },
 		DiskFree:   func(string) (int64, error) { return 500, nil },
 		PRURL:      func(types.SpawnRequest) string { return "https://example.invalid/pr/42" },
-		Actors:     ActorInfo{HostID: "7f3a91c2d4e5b607", Version: "0.1.0", GitSHA: "9c1f0ab"},
+		MergeCommit: func(sp types.SpawnRequest) (string, error) {
+			if f.mergeCommit == nil {
+				return "", nil
+			}
+			return f.mergeCommit(sp)
+		},
+		Actors: ActorInfo{HostID: "7f3a91c2d4e5b607", Version: "0.1.0", GitSHA: "9c1f0ab"},
 	})
 	f.flow = fl
 	return f

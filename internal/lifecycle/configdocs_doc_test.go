@@ -266,7 +266,7 @@ func TestConfigReferenceRowShape(t *testing.T) {
 	knownTypes := []string{
 		"string", "boolean", "integer", "float", "duration",
 		"string array", "array of string arrays", "array of tables",
-		"string map", "duration map", "table",
+		"string map", "duration map", "argv map", "table",
 	}
 	var bad []string
 	for _, r := range rows {

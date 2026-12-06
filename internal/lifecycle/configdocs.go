@@ -71,6 +71,7 @@ var configDocGroupOrder = []string{
 	"server.duckbrain",
 	"spool",
 	"flow",
+	"merge_commit",
 	"verify",
 	"escalate",
 	"fs",
@@ -504,6 +505,10 @@ func configTypeLabel(t reflect.Type) (string, error) {
 			return "string map", nil
 		case reflect.Struct:
 			return "duration map", nil
+		case reflect.Slice:
+			if t.Elem().Elem().Kind() == reflect.String {
+				return "argv map", nil
+			}
 		}
 		return "", fmt.Errorf("unexpected map value %s", t.Elem())
 	case reflect.Struct:
@@ -591,6 +596,8 @@ func configValueText(v any) (string, error) {
 		if len(x) == 0 {
 			return "`[]`", nil
 		}
+		return fmt.Sprintf("`%d declared`", len(x)), nil
+	case map[string][]string:
 		return fmt.Sprintf("`%d declared`", len(x)), nil
 	case map[string]string:
 		return "`" + configDocPairs(len(x), func(add func(string)) {
@@ -857,6 +864,10 @@ var configKeyDocs = map[string]string{
 	"flow.spool_max_attempts": "Delivery attempts before a spooled record is given up on.",
 	"flow.replay_every":       "How often the spool is replayed.",
 	"flow.replay_batch":       "Records per replay pass, which bounds how much one pass can push.",
+
+	// [merge_commit]
+	"merge_commit.sources": "Per repo, the command (argv) whose standard output is the merge commit the promotion records bind — the repo's PR machinery reporting what it merged (SPEC-08 §3.12a). No source for a repo records the merge commit empty, which the deploy leg refuses honestly rather than deploying blind.",
+	"merge_commit.timeout": "Wall-clock cap on ONE merge-commit source run; a failed source is a typed TROUBLE-LIFECYCLE-001 refusal at promotion time, never a silent empty.",
 
 	// [verify]
 	"verify.zone_windows": "How long a verification result stays valid per trust zone (`loopback`, `lan`, `tailnet`, `public`), i.e. how often each zone is re-verified.",

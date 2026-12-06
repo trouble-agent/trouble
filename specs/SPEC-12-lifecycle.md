@@ -444,6 +444,27 @@ Rules, pinned:
   the loop that drains it read the same resolved bound, and no path runs on the compiled constants while an
   operator's key sits unread.
 
+### 3.1h Promotion merge-commit source (TRBL-160)
+
+The registered `merge_commit.sources` map associates an exact repository path with an argv command
+provided by that repo's PR machinery; `merge_commit.timeout` bounds one invocation (default `10s`,
+strictly positive). Example:
+
+```toml
+[merge_commit]
+timeout = "10s"
+[merge_commit.sources]
+"/srv/src/payment-api" = ["/usr/local/bin/merged-revision"]
+```
+
+At promotion time the command receives `TROUBLE_MERGE_REPO`, `TROUBLE_MERGE_TASK_ID`,
+`TROUBLE_MERGE_SPAWN_ID`, and `TROUBLE_MERGE_WORKTREE`. It must report only the actual merge
+commit for that spawn on stdout; exit zero with no output means unreported. No configured source
+also means unreported. A command failure is a typed TROUBLE-LIFECYCLE-001 promotion refusal.
+The source is operator trusted: the daemon does not independently attest that its output is a
+real merge. Commands are argv, not shell-interpreted. The sources map is declared through the TOML
+subtable; scalar environment or flag overrides for this map are not supported.
+
 ### 3.1e The `[sensors]` table: the SPEC-03 §4 detection-plane surface
 
 The detection plane owns 33 configuration keys (SPEC-03 §4). Each one is registered here as its own leaf, so

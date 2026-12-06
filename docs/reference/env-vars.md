@@ -231,6 +231,12 @@ it from `registry()` and fails on any key whose row is missing):
 | `flow.spool_max_attempts` | `TROUBLE_FLOW_SPOOL_MAX_ATTEMPTS` |  |
 | `flow.replay_every` | `TROUBLE_FLOW_REPLAY_EVERY` |  |
 | `flow.replay_batch` | `TROUBLE_FLOW_REPLAY_BATCH` |  |
+| `merge_commit.sources` | `TROUBLE_MERGE_COMMIT_SOURCES` | Map declared in the config file; scalar environment values are refused. The source receives `TROUBLE_MERGE_REPO`, `TROUBLE_MERGE_TASK_ID`, `TROUBLE_MERGE_SPAWN_ID`, and `TROUBLE_MERGE_WORKTREE`. |
+| `merge_commit.timeout` | `TROUBLE_MERGE_COMMIT_TIMEOUT` |  |
+| `TROUBLE_MERGE_REPO` | child environment | Repository path for the source command. |
+| `TROUBLE_MERGE_TASK_ID` | child environment | Task identity for the source command. |
+| `TROUBLE_MERGE_SPAWN_ID` | child environment | Spawn identity for the source command. |
+| `TROUBLE_MERGE_WORKTREE` | child environment | Worktree for the source command. |
 | `verify.zone_windows` | `TROUBLE_VERIFY_ZONE_WINDOWS` |  |
 | `escalate.channels` | `TROUBLE_ESCALATE_CHANNELS` |  |
 | `escalate.timeout` | `TROUBLE_ESCALATE_TIMEOUT` |  |

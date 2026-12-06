@@ -51,6 +51,15 @@ type Deps struct {
 	PRURL      func(sp types.SpawnRequest) string
 	RuleHotfix func(inc string) bool
 
+	// MergeCommit is the deploy leg's binding seam (SPEC-08 §3.12a): it
+	// reports the merge commit the repo's own PR machinery produced for this
+	// spawn's work, which the promotion and every promotion ledger record
+	// then carry verbatim. It never invents a commit: nothing reported is
+	// ("", nil) — the honest empty the deploy leg's own gate refuses
+	// (TROUBLE-DEPLOY-002) — and a CONFIGURED source that fails returns its
+	// typed TROUBLE-LIFECYCLE error, which Promote surfaces unchanged.
+	MergeCommit func(sp types.SpawnRequest) (string, error)
+
 	Actors ActorInfo
 
 	// Screen is the TRBL-154 guard seam on actuator surface (b), the agent

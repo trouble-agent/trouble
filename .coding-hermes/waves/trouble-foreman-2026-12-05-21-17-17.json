@@ -25,9 +25,24 @@
       "worktree": "/home/kara/worktrees/trouble-TRBL-159",
       "branch": "wt/TRBL-159",
       "base_sha": "a80f1f5",
-      "status": "dispatched",
+      "status": "blocked-premise -> deferred BLOCKED-BY TRBL-160",
       "brief": "/tmp/brief-TRBL-159-20261205-2117.txt",
-      "dispatch_log": "/tmp/w159-20261205.log"
+      "dispatch_log": "/tmp/w159-20261205.log",
+      "outcome": "worker session 5fa0c6aa ran 22:33-23:39Z (72min, seat glm-5.3-flash @ api.z.ai verified) and refused to fake the wiring: no trusted merge-commit source on the promotion path (foreman-verified grep: spawn.go:75/140/145, subsystems.go:578, leg.go:119-126 CodeDeploy002). Row deferred BLOCKED-BY TRBL-160; gitreins task deleted ungraded."
+    },
+    {
+      "id": "TRBL-160",
+      "priority": "P1",
+      "title": "Promotion path carries the fix merge commit: thread PR-machinery merge evidence through Flow.Promote so the deploy gate has a trusted source (unblocks TRBL-159)",
+      "classification": "continuation wave, serial (TRBL-159 parked on this row's substrate); internal/flow + internal/types + internal/app + SPEC-08/12 plumbing",
+      "depends_on": [],
+      "worktree": "/home/kara/worktrees/trouble-TRBL-160",
+      "branch": "wt/TRBL-160",
+      "base_sha": "a8db2fb",
+      "status": "dispatched",
+      "brief": "/tmp/brief-TRBL-160-20261205-2117.txt",
+      "dispatch_log": "/tmp/w160-20261205.log",
+      "session": "421963c0 (seat verified glm-5.3-flash @ api.z.ai at +90s)"
     }
   ],
   "independence": "single dispatchable row: wave floor 1, serial wave of one worker; WAVE_BUDGET 12 is a ceiling, not a quota (owner WAVE_MANDATE: wave only at 2+ independent ready rows)",

@@ -252,6 +252,12 @@ type fixture struct {
 // newFixture builds a wired Flow over a temp repo and board, with a scheduler
 // that reports the project as registered and enabled.
 func newFixture(t *testing.T, mut func(*types.FlowConfig)) *fixture {
+	return newFixtureBounds(t, mut, SpoolBounds{})
+}
+
+// newFixtureBounds is newFixture plus the composition root's bound set, so a
+// test that drives the flow's own Run loop picks the drain cadence.
+func newFixtureBounds(t *testing.T, mut func(*types.FlowConfig), b SpoolBounds) *fixture {
 	t.Helper()
 	repo := t.TempDir()
 	board := filepath.Join(repo, ".board")
@@ -288,11 +294,11 @@ func newFixture(t *testing.T, mut func(*types.FlowConfig)) *fixture {
 	if mut != nil {
 		mut(&cfg)
 	}
-	fl, err := NewFlow(cfg, types.AutonomyGates{
+	fl, err := NewFlowWithBounds(cfg, types.AutonomyGates{
 		Mode: types.AutoFull, AllowDetect: true, AllowResearch: true, AllowPlayMutate: true,
 		AllowAgent: true, AllowSpawn: true, AllowMerge: true, AllowPromote: true,
 		AllowSkillAccept: true,
-	})
+	}, b)
 	if err != nil {
 		t.Fatalf("NewFlow: %v", err)
 	}

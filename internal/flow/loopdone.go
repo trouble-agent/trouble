@@ -20,7 +20,9 @@ package flow
 
 import (
 	"context"
+	"errors"
 
+	"github.com/trouble-agent/trouble/internal/deploy"
 	"github.com/trouble-agent/trouble/internal/types"
 )
 
@@ -96,4 +98,63 @@ func (f *Flow) CompleteLoop(ctx context.Context, spawnID string) (types.DeployDe
 	}
 	f.record(ctx, types.Incident{ID: sp.Inc, Sig: sp.Sig}, payload)
 	return dec, err
+}
+
+// runLoopGate runs the completion gate for one promoted spawn from a
+// production path — the state machine's terminal transition or the run
+// loop's drain sweep — and settles the sweep's edge memory: a closed loop
+// and a process-static refusal are never re-armed, a pending verdict is. The
+// gate's own records carry the verdict and the error; the caller's own
+// outcome (the promotion that already landed, the drain) is never the gate's
+// to change, which is why the error is deliberately not merged into it.
+func (f *Flow) runLoopGate(ctx context.Context, spawnID string) (types.DeployDecision, error) {
+	dec, err := f.CompleteLoop(ctx, spawnID)
+	settled := ""
+	switch {
+	case err == nil && dec.LoopDone:
+		settled = "done"
+	case err != nil && isDeployRefusal(err):
+		settled = "refused"
+	}
+	if settled != "" {
+		f.mu.Lock()
+		f.loopGate[spawnID] = settled
+		f.mu.Unlock()
+	}
+	return dec, err
+}
+
+// isDeployRefusal reports whether the gate's error is the leg's typed
+// refusal — a posture static for this process (no [deploy] table, a disabled
+// leg, no declared target, no merge commit) that a per-tick sweep cannot
+// change and must not re-record every drain: the refusal was already
+// recorded truthfully the first time the gate ran.
+func isDeployRefusal(err error) bool {
+	var derr *deploy.Error
+	var ncfg *deploy.NotConfiguredError
+	return errors.As(err, &derr) || errors.As(err, &ncfg)
+}
+
+// completeOpenLoops is the run loop's loop-completion sweep (SPEC-08 §3.12a,
+// TRBL-159): every promoted spawn whose gate last answered deploy_pending is
+// re-asked — the running binary catching up to the merged fix is what closes
+// the loop, and only the leg's deployed receipt says so. Settled loops (the
+// loopGate edge memory) are not re-armed, and a spawn with no promotion
+// binding is never offered to the leg.
+func (f *Flow) completeOpenLoops(ctx context.Context) {
+	f.mu.Lock()
+	open := make([]string, 0, 2)
+	for id, sp := range f.spawnSeq {
+		if sp.State != types.SpawnPromoted || f.loopGate[id] != "" {
+			continue
+		}
+		if _, ok := f.promotes[id]; !ok {
+			continue
+		}
+		open = append(open, id)
+	}
+	f.mu.Unlock()
+	for _, id := range open {
+		_, _ = f.runLoopGate(ctx, id)
+	}
 }

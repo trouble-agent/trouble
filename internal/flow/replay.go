@@ -446,6 +446,11 @@ func (f *Flow) Run(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-drain.C:
+			// TRBL-159 (SPEC-08 §3.12a): the loop-completion sweep runs on
+			// the drain cadence whether or not a durable queue is wired — an
+			// open loop is a promoted spawn still waiting on the deploy leg's
+			// receipt, not a queue entry.
+			f.completeOpenLoops(ctx)
 			if f.spool == nil {
 				continue
 			}

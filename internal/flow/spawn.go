@@ -168,6 +168,15 @@ func (f *Flow) Promote(ctx context.Context, spawnID string, decision string) (ty
 	switch p.Decision {
 	case types.PromoteDone:
 		f.emitSkill(ctx, sp, ev, p)
+		// TRBL-159 (SPEC-08 §3.12a): promotion is not loop completion — the
+		// terminal transition runs the completion gate against the deploy
+		// leg. The verdict never changes the promotion that already landed:
+		// a pending deploy keeps the loop open (recorded truthfully as
+		// deploy_pending with loop_done=false), a refusal is the leg's own
+		// typed record, and only the leg's deployed receipt closes the loop.
+		// The gate's error is surfaced in its records, not in this
+		// promotion's outcome.
+		_, _ = f.runLoopGate(ctx, sp.ID)
 	case types.PromoteDiscard:
 		f.emitRefusal(ctx, sp, ev, "verify_failed")
 	}

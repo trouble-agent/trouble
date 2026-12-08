@@ -1,6 +1,8 @@
 {
   "tick_id": "trouble-foreman-2026-12-08-05-02-47",
   "status": "recovered-no-dispatch",
+  "finished_at": "2026-12-08T05:11:59Z",
+  "recovery_stamp": "closed by refire-10 closeout commit 67890e1 (CI completed success on 67890e1 at 2026-12-08T05:12:18Z); finished_at stamped add-only by recovery tick trouble-foreman-2026-12-08-05-19-58",
   "base_sha": "4074936db70bc8519e4e2f87c55d6135a443cf2b",
   "wave_budget": 12,
   "workers": [],

@@ -1,0 +1,215 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-23-35-11",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T23:43:37.234633+00:00",
+  "base_sha": "187a2b971cf942d359f2a3ac93d2be6cb64f9971",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "total_rows": 304,
+    "open_rows": 22,
+    "ready_rows": 0,
+    "source": ".coding-hermes/board/tasks.jsonl and boardctl ready",
+    "reason": "All pending rows deferred; no independent ready tasks."
+  },
+  "row_classifications": [
+    {
+      "id": "RELEASE-012",
+      "status": "deferred",
+      "review_by": "2026-12-15",
+      "owner": "trouble-releng",
+      "reason": "trouble-releng owns cut/no-cut under the owner authorization of 2026-11-29 (v0.1.0) and the 2026-12-06 COS lane-authority ruling; the row stays deferred on the owner's battery-green clause (TRBL-159 judged inert + newest dogfood DOES-NOT-DELIVER at 46ff919, no battery at the tip). Not coding work.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-1",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "Owner: qa-foreman (trouble-qa lane). The defect is in bunker-qa.sh launch (harness), not product code; coding workers cannot fix their own battery.\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): owner lane re-probed live — trouble-qa last tick 2026-12-05T11:27 completed outcome=dry_run (no_changes); trouble-dogfood last tick 2026-12-03T08:42 completed outcome=dry_run. The battery evidence this row needs has NOT been produced by its enabled owner lane. Park renewed to 2026-12-12; owner unchanged.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-REVIEW-1",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: launch-identity binding LANDED in the deployed driver (QA-CRIER-62, tools commit 88db19d 2026-11-17; deployed sha256 757be926; grep CODING_HERMES_QA_TARGET = 5; named subdir refusal at :5327). RESIDUAL = acceptance arm E only: one full battery on the fixed driver must show project=trouble on every evidence row. Owner: trouble-qa (enabled, ticking); executes as sibling row QA-TROUBLE-REVIEW-2, then grade E and close. Reviewed 2026-12-02 by tick trouble-pm-2026-12-02-14-06-55 cycle-5.\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): owner lane re-probed live — trouble-qa last tick 2026-12-05T11:27 completed outcome=dry_run (no_changes); trouble-dogfood last tick 2026-12-03T08:42 completed outcome=dry_run. The battery evidence this row needs has NOT been produced by its enabled owner lane. Park renewed to 2026-12-12; owner unchanged.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-README-10",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "Owner: qa-foreman (trouble-qa lane). Second collect pass on the harness driver; nothing to change in the product tree.\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): owner lane re-probed live — trouble-qa last tick 2026-12-05T11:27 completed outcome=dry_run (no_changes); trouble-dogfood last tick 2026-12-03T08:42 completed outcome=dry_run. The battery evidence this row needs has NOT been produced by its enabled owner lane. Park renewed to 2026-12-12; owner unchanged.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-2",
+      "status": "deferred",
+      "review_by": "2026-12-15",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: evidence-leg battery run+collect belongs to the trouble-qa lane bunker cadence, not a coding worker; owner: trouble-qa",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-REVIEW-2",
+      "status": "deferred",
+      "review_by": "2026-12-15",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: clean-JIT battery run+collect belongs to the trouble-qa lane bunker cadence; owner: trouble-qa",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-003",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh cell-ordering defect — owner: qa-foreman/bunker-qa lane (trouble-qa enabled, last tick 2026-12-02T06:28), review 2026-12-05. PM tick trouble-pm-2026-12-02-14-06-55 cycle 6 graded every AC leg at deployed harness sha256 757be926 (mtime 2026-12-02T06:53) and repo copy 3767ca00 (coding-hermes-tools master 61ebc06): LEG 1 MET — export DOCKER_HOST at bunker-qa.sh:3517 executes before the docker_build build at :3519, inside the mandatory-cell block opened at :3410, and qa_docker_endpoint_wait (:2096) resolves and WAITS for an answering endpoint before first daemon contact. LEG 2 UNGRADED at the current harness sha — the only passing battery is 2026-11-22 (agent 87f4b3cc, docker_build OK rc=0 builder=buildx endpoint=unix:///run/bunker/87f4b3cc/docker.sock; evidence .coding-hermes/evidence/qa-20261122T215705Z/evidence.jsonl sha256 006d04cb…), which predates the 2026-12-02 harness change; no qa-trouble scratch dir exists for a newer run. LEG 3 UNGRADED — needs an agent-side red-proof (env -u DOCKER_HOST docker version still dials /run/user/<uid>/docker.sock), not runnable from the PM box. UNBLOCK ACTION: the owning qa lane runs one battery on trouble at the current harness sha reporting docker_build OK naming a built image, plus the agent-side env -u DOCKER_HOST red-proof; close on those two outputs.\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): LEG 2 was graded at deployed sha 757be926; the deployed harness is now sha256 96f2521e (mtime 2026-12-05T10:33), so LEG 2 must be re-graded at the new sha before any close. Toolchain premise unchanged (all 11 coding-hermes-tools lanes enabled=0, OWNER DIRECTIVE 2026-11-16). Park renewed to 2026-12-12.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-004",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh tooling defect — owner: qa-foreman/bunker-qa lane; coding workers cannot close\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-005",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh tooling defect — owner: qa-foreman/bunker-qa lane; coding workers cannot close\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-25",
+      "status": "deferred",
+      "review_by": "2026-12-15",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: clean-JIT battery evidence leg = qa-lane harness run at fix 3cb39b2 (already in tree); owner: trouble-qa",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-26",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh tooling defect — owner: qa-foreman/bunker-qa lane; coding workers cannot close\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "TRBL-133",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-dogfood",
+      "reason": "ROUTE: dogfood fresh-machine battery terminalization; owner: trouble-dogfood lane (evidence destroyed with agent; needs dogfood harness fix)\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): owner lane re-probed live — trouble-qa last tick 2026-12-05T11:27 completed outcome=dry_run (no_changes); trouble-dogfood last tick 2026-12-03T08:42 completed outcome=dry_run. The battery evidence this row needs has NOT been produced by its enabled owner lane. Park renewed to 2026-12-12; owner unchanged.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-27",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh tooling defect — owner: qa-foreman/bunker-qa lane; coding workers cannot close\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "TRBL-146",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-dogfood",
+      "reason": "ROUTE: SKIPPED install-bunker leg for dogfood tick 2026-11-21; owner: trouble-dogfood lane\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): owner lane re-probed live — trouble-qa last tick 2026-12-05T11:27 completed outcome=dry_run (no_changes); trouble-dogfood last tick 2026-12-03T08:42 completed outcome=dry_run. The battery evidence this row needs has NOT been produced by its enabled owner lane. Park renewed to 2026-12-12; owner unchanged.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-031",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh tooling defect — owner: qa-foreman/bunker-qa lane; coding workers cannot close\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-17-R4-R2-R2",
+      "status": "deferred",
+      "review_by": "2026-12-15",
+      "owner": "trouble-qa",
+      "reason": "PARK: AC requires a QUIET host; this repo host ticks at load ~19/16 — rerunning the load-flake family (TestAmortizedThroughput/PerLineRegression/RebuildBudget/DeriveNeverBlocks) under load would misgrade it again; owner: trouble-qa on a quiet clean box; revisit when quiet host available",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-033",
+      "status": "deferred",
+      "review_by": "2026-12-15",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: durable fix is the bunker-qa.sh collect-side commit step (fleet tooling, not this repo's files); coding workers cannot close it; owner: qa-foreman HARNESS family (with QA-TROUBLE-27/28/031)",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-034",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": "trouble-qa",
+      "reason": "ROUTE: [HARNESS] ci-act substrate grading defect - the fix target /home/kara/.hermes/scripts/bunker-qa.sh is outside git ls-files of this repo; owner: qa-foreman/bunker-qa lane; coding workers cannot close (same ROUTE class as siblings QA-TROUBLE-DOCS-003/004/005, which are parked identically)\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-035",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": null,
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh tooling defect — owner: qa-foreman/bunker-qa lane; coding workers cannot close. PM measured 2026-12-02T15:5xZ (tick trouble-pm-2026-12-02-14-06-55): fix surface ~/coding-hermes-tools is clean at 61ebc06 and ALL 11 coding-hermes-tools scheduler lanes read enabled=0, so no enabled lane can land the change nor the required deploy to ~/.hermes/scripts/bunker-qa.sh. Unblock: re-enable coding-hermes-tools-foreman (or route an enabled tools-capable worker), land in that repo, deploy, then un-defer.\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-036",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": null,
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh tooling defect — owner: qa-foreman/bunker-qa lane; coding workers cannot close. PM measured 2026-12-02T15:5xZ (tick trouble-pm-2026-12-02-14-06-55): fix surface ~/coding-hermes-tools is clean at 61ebc06 and ALL 11 coding-hermes-tools scheduler lanes read enabled=0, so no enabled lane can land the change nor the required deploy to ~/.hermes/scripts/bunker-qa.sh. Unblock: re-enable coding-hermes-tools-foreman (or route an enabled tools-capable worker), land in that repo, deploy, then un-defer.\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "TRBL-150",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": null,
+      "reason": "PARKED 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): GATE 1 requires edits to bunker-qa.sh, whose versioned home ~/coding-hermes-tools is owner-paused (all 11 lanes enabled=0, OWNER DIRECTIVE 2026-11-16); GATE 2/3 require a clean JIT bunker. OWNER: Bane. UNBLOCK ACTION: re-enable coding-hermes-tools-foreman (or authorize a cross-repo harness edit from the trouble lane), or narrow this row to its trouble-repo slice on owner word.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    },
+    {
+      "id": "QA-TROUBLE-038",
+      "status": "deferred",
+      "review_by": "2026-12-12",
+      "owner": null,
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh copy reconciliation — owner: qa-foreman/bunker-qa lane; coding workers cannot close. PM measured 2026-12-02T15:5xZ (tick trouble-pm-2026-12-02-14-06-55): ARM 1 false on the repo tree (cap_node_based=2, qa_alias_bridge=0 with no commit ever carrying it), deployed copy 757be926 vs repo 3767ca00; ALL 11 coding-hermes-tools scheduler lanes read enabled=0. Unblock: re-enable coding-hermes-tools-foreman (or route an enabled tools-capable worker) to reconcile the two copies into one versioned source and redeploy.\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): premise re-probed live. (a) All 11 coding-hermes-tools scheduler lanes still read enabled=0 under OWNER DIRECTIVE 2026-11-16 ('DO NOT auto-re-enable; re-enable only on explicit owner order'). (b) Deployed /home/kara/.hermes/scripts/bunker-qa.sh sha256=96f2521e820b843b69768857db99ed80818cbc5f0f717e1b558585921d3cce82 (mtime 2026-12-05T10:33) vs repo ~/coding-hermes-tools/bunker-qa.sh sha256=3767ca00b373a68436cb5ec7c84ea380cf2db422be5821ee1a008e61317a06df (master 61ebc06): the deployed copy MOVED again today and the two copies still diverge, so every harness-sha citation in this row's earlier notes is stale. Park window renewed to 2026-12-12; unblock action unchanged (owner re-enables a tools-capable lane or authorizes a cross-repo harness edit).\n\nREVIEW 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): ARM 1 re-run at live HEAD — `git -C ~/coding-hermes-tools grep -c cap_node_based -- bunker-qa.sh` prints 2 (MET) and `grep -c qa_alias_bridge -- bunker-qa.sh` prints 0 (no match, rc=1) while the DEPLOYED copy carries 4 occurrences => ARM 1 FAILS. ARM 2 sha256(deployed)=96f2521e vs sha256(repo)=3767ca00 => FAIL. Drift PERSISTS and widened at the new deployed sha (deployed 6881 lines vs repo 6663). Unblock unchanged.\n\nARM 4 RE-RUN 2026-12-05 (tick trouble-pm-2026-12-05-20-35-09): `cd ~/coding-hermes-tools && bash scripts/qa_runner_drift_check.sh` grades the DEPLOYED copy 96f2521e and prints PASS rr-syntax, PASS rr-jq-guard (3), PASS rr-qajqpath-export (init=1, exports=3), PASS rr-jq-install-url, PASS rr-jq-curl-follow, PASS rr-jq-version-check (2), PASS rr-jq-fail-arm, PASS rr-jqctx-defined, PASS rr-jqctx-coverage (11/11), PASS rr-rendered (11/11 ci-pass cells) => 'qa-runner-drift: PASS (10 arms)', exit 0. The 2026-12-02 render regression ('cf: unbound variable') is CONFIRMED CLEARED in the deployed copy — cycle-9's claim stands. Sole residual is DRIFT rr-mirror-identity: graded copy 96f2521e820b != tracked mirror 3767ca00b373, i.e. arms 1-2 (repo reconciliation) still fail: the repo copy lacks the deployed-only identity-alias bridge (repo qa_alias_bridge=0, deployed=4). Row stays parked on the owner-gated tools pause; closing needs the two copies reconciled into one versioned source, which no enabled lane can do while all 11 coding-hermes-tools lanes are enabled=0.",
+      "provenance": "canonical board; blocker not independently revalidated"
+    }
+  ],
+  "gates": {
+    "go_build": "PASS",
+    "go_vet": "PASS",
+    "spec_selfcheck": "PASS",
+    "board_validate": "OK with legacy warnings"
+  },
+  "ci": {
+    "repository": "trouble-agent/trouble",
+    "base_sha": "187a2b971cf942d359f2a3ac93d2be6cb64f9971",
+    "run_id": 48186909118,
+    "conclusion": "success",
+    "recent_three": "success"
+  },
+  "publication": {
+    "remote_observed_sha": "187a2b971cf942d359f2a3ac93d2be6cb64f9971",
+    "instruction": "Do not push; explicit current project law overrides general push instruction. Prior remote publication does not authorize a new push."
+  },
+  "gitreins": "none: no task selected",
+  "memory_fabric": "unscoped",
+  "memory": "Two exact-key reads returned 200 but omit namespace; binding unverified",
+  "next_action": "Review deferred rows on their review dates; owner ruling needed before any push."
+}

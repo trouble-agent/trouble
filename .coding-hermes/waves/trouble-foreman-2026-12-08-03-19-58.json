@@ -1,0 +1,40 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-03-19-58",
+  "base_sha": "70f7f69f64985dbff1d943dacce2aad196a8ce40",
+  "wave_budget": 12,
+  "workers": [],
+  "status": "recovered",
+  "finished_at": "2026-12-08T03:23:32Z",
+  "recovery_stamp": {
+    "kind": "REFIRE-CARRY no-dispatch closeout",
+    "named_target": "trouble-foreman-2026-11-30-07-46-22",
+    "named_target_state": "status=recovered, finished_at=2026-11-30T18:16:42Z, workers[2]+tasks[2] (TRBL-145-R2 graded a41ca1e; TRBL-134-R3 landing 550479a)",
+    "verification": [
+      "git merge-base --is-ancestor a41ca1e main rc=0",
+      "git merge-base --is-ancestor 550479a main rc=0",
+      "wt/TRBL-145-R2 + wt/TRBL-134-R3 absent from refs/heads (for-each-ref empty) and from git worktree list",
+      "all successor manifests typed-roster checked: 01-07-59, 01-27-15, 01-51-36, 02-24-47, 03-03-58 every one status=recovered with finished_at (03-03-58 stamped finished_at=2026-12-08T03:10:17Z under commit 70f7f69); no unstamped successor found",
+      "note: refire-5 tick 2026-12-08-02-52-43 wrote no manifest (no-dispatch; its acts 1e28bf4/029e5a8/321cb4f carry green exact-head CI, recorded in manifest recovery record of refire-6 closeout)"
+    ],
+    "board_census": "304 rows = 281 complete + 1 closed + 22 pending; boardctl ready --json: ready_rows=0, blocked_rows=22, deferred_open=22 — every pending row deferred=true with an external owner (qa-foreman bunker-qa.sh harness class x15, RELEASE-012 releng owner gate, TRBL-133/TRBL-146 dogfood, TRBL-150 PARKED GATE-1 owner decision, QA-TROUBLE-17-R4-R2-R2 quiet-host park)",
+    "wave_decision": "wave_size=0 (concrete hazard class: zero dispatchable rows for the WAVE MANDATE; wave_budget 12 unused)",
+    "worker_dispatch": "none (morph-kimik31@morph pin unexercised; no eligible row)",
+    "gitreins_lifecycle": "none created (nothing implemented this tick)",
+    "gates": {
+      "head": "70f7f69f64985dbff1d943dacce2aad196a8ce40",
+      "go_build": "rc=0",
+      "go_vet": "rc=0",
+      "specs_selfcheck": "PASS (cited repo paths checked: 385 missing: 0)",
+      "go_test_cmd_trouble_short": "ok 14.259s",
+      "boardctl_validate": "OK with 232 tolerated legacy warnings",
+      "ci": "5 newest runs (trouble-agent/trouble) all completed/success; exact head 70f7f69 run 47976964896 success"
+    },
+    "preserved": [
+      "wt/TRBL-099 (~/worktrees/trouble-TRBL-099, 921e9f9) — unmerged superseded, evidence",
+      "wt/TRBL-105 (~/worktrees/trouble-TRBL-105, e3334b5) — unmerged superseded, evidence",
+      ".worktrees/t_* kanban-era worktrees untouched per project law 4"
+    ],
+    "module_law": "go.mod line 1 = github.com/trouble-agent/trouble (unchanged)",
+    "memory_fabric": "unscoped (fabric_status scoped=false, disclosed once, no retries)"
+  }
+}

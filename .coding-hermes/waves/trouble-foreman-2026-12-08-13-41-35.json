@@ -1,0 +1,166 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-13-41-35",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T13:47:03.031245+00:00",
+  "base_sha": "47bf43f5473d419ed33ccfe5f100e65b694c1533",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": "canonical tasks.jsonl; boardctl direction and ready",
+    "open_rows": 22,
+    "total_ready": 0,
+    "reason": "all 22 open rows structurally deferred; classifications inherited from prior manifest, not independently reverified in this tick"
+  },
+  "row_classifications": [
+    {
+      "id": "RELEASE-012",
+      "status": "pending",
+      "reason": "trouble-releng owns cut/no-cut under the owner authorization of 2026-11-29 (v0.1.0); stays deferred on the owner's battery-green clause (TRBL-159 judged inert + no fresh battery at the tip). Not coding work.",
+      "review_by": "2026-12-08"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-1",
+      "status": "pending",
+      "reason": "Owner: qa-foreman (trouble-qa lane). Harness launch defect, not product code. Park renewed 2026-12-05 to 2026-12-12 after owner-lane dry_run re-probe (tick trouble-pm-2026-12-05-20-35-09).",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-REVIEW-1",
+      "status": "pending",
+      "reason": "ROUTE: launch-identity fix landed (QA-CRIER-62); residual = acceptance arm E, one full battery on the fixed driver. Owner: trouble-qa; executes as sibling QA-TROUBLE-REVIEW-2. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-README-10",
+      "status": "pending",
+      "reason": "Owner: qa-foreman. Second collect pass on the harness driver. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-2",
+      "status": "pending",
+      "reason": "ROUTE: docs QA battery run+collect belongs to the trouble-qa lane bunker cadence.",
+      "review_by": "2026-12-08"
+    },
+    {
+      "id": "QA-TROUBLE-REVIEW-2",
+      "status": "pending",
+      "reason": "ROUTE: clean-JIT battery run+collect belongs to the trouble-qa lane bunker cadence.",
+      "review_by": "2026-12-08"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-003",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh cell-ordering defect; owner qa-foreman. Leg 1 graded MET 2026-12-02; legs 2-3 need an owner-lane battery + agent-side red-proof. coding-hermes-tools lanes owner-paused (OWNER DIRECTIVE 2026-11-16). Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-004",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] bunker-qa.sh GOTOOLCHAIN pin defect; owner qa-foreman; tools repo owner-paused. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-005",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] chaos-corruption /tmp state-root conflict; owner qa-foreman; tools repo owner-paused. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-25",
+      "status": "pending",
+      "reason": "ROUTE: clean-JIT battery evidence leg at fix 3cb39b2 (fix already in tree); owner: trouble-qa.",
+      "review_by": "2026-12-08"
+    },
+    {
+      "id": "QA-TROUBLE-26",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] ui-probe never exercises the authenticated dashboard; owner qa-foreman; tools repo owner-paused. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "TRBL-133",
+      "status": "pending",
+      "reason": "ROUTE: dogfood fresh-machine battery terminalization; owner trouble-dogfood lane. Park renewed to 2026-12-12 after owner-lane dry_run re-probe.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-27",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] collect aborts after one failed ssh probe; owner qa-foreman; tools repo owner-paused. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "TRBL-146",
+      "status": "pending",
+      "reason": "ROUTE: SKIPPED install-bunker leg for dogfood tick 2026-11-21; owner trouble-dogfood lane. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-031",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] no free-space ENOSPC preflight in bunker-qa.sh; owner qa-foreman; tools repo owner-paused. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-17-R4-R2-R2",
+      "status": "pending",
+      "reason": "Review due: load 10.03/8.60/8.81 on 16 cores; quiet clean host, exact revision, calibration and complete QA acceptance remain unverified; owner trouble-qa.",
+      "review_by": "2026-12-08"
+    },
+    {
+      "id": "QA-TROUBLE-033",
+      "status": "pending",
+      "reason": "ROUTE: durable fix is the bunker-qa.sh collect-side commit step (fleet tooling); owner qa-foreman HARNESS family.",
+      "review_by": "2026-12-08"
+    },
+    {
+      "id": "QA-TROUBLE-034",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] ci-act substrate grading defect (no D-Bus/journald in act container); fix surface outside this repo; owner qa-foreman. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-035",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] toolchain-bootstrap needs ensurepip/venv install; fix surface ~/coding-hermes-tools owner-paused (all 11 lanes enabled=0). Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-036",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] compose_config probed before compose plugin install; fix surface ~/coding-hermes-tools owner-paused. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "TRBL-150",
+      "status": "pending",
+      "reason": "PARKED 2026-12-05: GATE 1 needs bunker-qa.sh edits (owner-paused coding-hermes-tools repo); GATE 2/3 need a clean JIT bunker. OWNER: Bane. UNBLOCK: re-enable coding-hermes-tools-foreman, authorize a cross-repo harness edit, or narrow the row to its trouble-repo slice. Owner decision still outstanding at this tick; review_by 2026-12-12.",
+      "review_by": "2026-12-12"
+    },
+    {
+      "id": "QA-TROUBLE-038",
+      "status": "pending",
+      "reason": "ROUTE: [HARNESS] deployed bunker-qa.sh drifted from the versioned copy (drift widened at deployed sha 96f2521e, 6881 vs 6663 lines); owner qa-foreman; tools repo owner-paused. Park renewed to 2026-12-12.",
+      "review_by": "2026-12-12"
+    }
+  ],
+  "gates": {
+    "spec_selfcheck": "PASS exit 0, 385 paths checked",
+    "board_validate": "OK exit 0 with 232 legacy warnings",
+    "strict_census": "304 valid unique task rows, 22 pending, 281 complete, 1 closed; final newline present",
+    "product_suite": "not run: no implementation"
+  },
+  "ci": {
+    "repository": "trouble-agent/trouble",
+    "base_sha": "47bf43f5473d419ed33ccfe5f100e65b694c1533",
+    "run_id": 48069772994,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "publication": "No push: explicit project-scoped hold, irrespective of historical remote publication; local closeout carrier will follow base.",
+  "memory_fabric": "unscoped",
+  "next_action": "trouble-qa: quiet clean host and battery evidence; releng: RELEASE-012 battery-green clause; owner: TRBL-150 cross-repository authorization.",
+  "classification_provenance": "Carried from trouble-foreman-2026-12-08-13-11-59; QA performance acceptance and host load rechecked; other time-sensitive owner-lane claims not reverified."
+}

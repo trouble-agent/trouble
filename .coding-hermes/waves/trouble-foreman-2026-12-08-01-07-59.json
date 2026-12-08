@@ -1,5 +1,8 @@
 {
   "tick_id": "trouble-foreman-2026-12-08-01-07-59",
+  "status": "recovered",
+  "finished_at": "2026-12-08T02:00:00Z",
+  "recovery_stamp": "Stamped closed by recovery tick trouble-foreman-2026-12-08-01-51-36 (third refire of the same scheduler target). This manifest's roster is EMPTY (workers=[], tasks=null) — no dispatch work is owed; its acts (successor manifest 12-06-10-06-03 stamped finished, wt/TRBL-159 reaped with patch-id proof, board event 743, gates green) landed in closeout commit efb90c3 (origin/main parity 0/0) with exact-head CI run 47961523006 completed/success. Stamped per the wave-recovery-sweep typed-roster rule: an unstamped manifest is re-investigated by every later tick otherwise. Content above preserved unchanged.",
   "mode": "REFIRE-CARRY no-dispatch closeout (wave_size=0)",
   "refire_carry": " Sequential refire of sibling tick trouble-foreman-2026-12-08-00-57-16, which delivered its no-dispatch closeout at 01:03:04Z (DuckBrain /trouble/decisions) ~5 minutes before this tick: it re-verified the recovery target, confirmed all pending rows owner-gated, and reported 0 dispatchable. No relaunch performed; this tick verified its evidence (HEAD 0243e0d committed 00:57:36Z, clean census, parity 0/0) and did the ONE recovery act the sibling left open: stamping the genuinely unfinished successor manifest 12-06-10-06-03 (see its recovery_close).",
   "wave_budget": 12,

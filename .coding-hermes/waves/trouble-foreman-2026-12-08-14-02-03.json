@@ -1,0 +1,47 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-14-02-03",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T14:14:13Z",
+  "base_sha": "3e585421e7846adad83d5392f009545eccf23412",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": "canonical tasks.jsonl; boardctl ready --json run FIRST-HAND this tick",
+    "open_rows": 22,
+    "total_ready": 0,
+    "reason": "all 22 open rows deferred with live blockers; key-row blockers freshly re-verified this tick (scheduler producer flags, loadavg, hosted CI); remaining classifications carried forward from the 13-11-59 manifest which re-verified them 30-60 minutes before this tick"
+  },
+  "row_classifications": [
+    {
+      "id": "RELEASE-012",
+      "status": "pending",
+      "reason": "TWO blockers, unchanged: (1) owner battery-green clause — no battery at or product-equivalent to candidate 046a9f6, producers trouble-dogfood/trouble-qa auto-disabled since 2026-12-07; (2) degraded candidate verdict 168544b8 — re-scoped 11-11-34 to the gitreins fix_verification engine-policy class or explicit owner acceptance of arm-level evidence. Mechanical gates green, owner authorization v0.1.0 present. Owner: trouble-releng.",
+      "fresh_this_tick": "blocker synthesis note appended (shared unblock action with TRBL-150)"
+    },
+    {
+      "id": "TRBL-150",
+      "status": "pending",
+      "reason": "parked owner-gated (PM 2026-12-05). DECISION SPACE COLLAPSED this tick: the narrow-option code half (promotion-path live gate arm, TRBL-152 verdict 380ab472) is DONE by TRBL-159 (merged 046a9f6, PR #1, production callers verified) — remaining is GATE 2/3 only, same producer-disabled class as RELEASE-012 blocker 1. Owner choice is now ONE action: re-enable trouble-dogfood/trouble-qa. GATE 1 harness edits (coding-hermes-tools, owner-paused OWNER DIRECTIVE 2026-11-16) can follow separately.",
+      "fresh_this_tick": "decision-space synthesis appended to foreman_note"
+    },
+    {
+      "id": "QA-TROUBLE-17-R4-R2-R2",
+      "status": "pending",
+      "reason": "quiet-host park STANDS: loadavg re-measured this tick 9.06/12.43/11.12 on 16 cores — far from quiet. Owner: trouble-qa (lane disabled).",
+      "fresh_this_tick": "loadavg re-measured"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-1/REVIEW-1/README-10/DOCS-2/REVIEW-2/25/26/133/146/27/031/033/034/035/036/038",
+      "status": "pending",
+      "reason": "harness/ROUTE rows: coding-hermes-tools lanes enabled=false fresh-read this tick (11 lanes); producer batteries owned by disabled trouble-qa/trouble-dogfood lanes. Carried forward from 13-11-59 re-verification."
+    }
+  ],
+  "value_add": [
+    "TRBL-150 + RELEASE-012 foreman notes: owner choice collapsed to ONE action (producer-lane re-enablement) after TRBL-159 landed the narrow-option code half",
+    "off-by-one post-debug submission: gitreins-empty-diff-certification (class uncached, corpus 0 hits — first bank of the empty-diff certification trap + fix pattern + fix_verification cap reading rule)"
+  ],
+  "publication": "push planned after gates; hosted CI green x3 on main at tick start (latest run at 3e58542 board commit)",
+  "gitreins_lifecycle": "none — no implementation row picked (verification-only tick)",
+  "memory_fabric": "unscoped (disclosed once per mandate)"
+}

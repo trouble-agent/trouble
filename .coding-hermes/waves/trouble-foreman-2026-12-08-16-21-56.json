@@ -1,0 +1,29 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-16-21-56",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "refire_of": "trouble-foreman-2026-12-08-16-10-55",
+  "base_sha": "0bdd2cc050c8462c8356bb12b56e1d35db6723b8",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": ".coding-hermes/board/tasks.jsonl; boardctl direction --json and boardctl ready --json",
+    "open_rows": 22,
+    "total_ready": 0,
+    "reason": "REFIRE-CARRY of trouble-foreman-2026-12-08-16-10-55 (same no-dispatch state): boardctl direction reports 304 total / 22 remaining / ready_now=0; boardctl ready reports all 22 blocked with blocker_class=deferred. No worker or GitReins task selected; wave floor satisfied by the named refire law (re-verify time-sensitive premises, carry static owner-decision classifications verbatim)."
+  },
+  "row_classifications": {
+    "basis": "Carried from trouble-foreman-2026-12-08-16-10-55.json (itself carried from 15-34-16). Time-sensitive premises re-verified this tick; static owner-decision entries carried verbatim.",
+    "rechecked_this_tick": "Producer-lane census re-derived live from the scheduler projects API (:9090, pages offset 0/200/400/600 of total 743): trouble-qa=false, trouble-dogfood=false, trouble-docs=false, trouble-sync=false - the four disabled producer lanes match the carried classification; trouble-foreman/ops/perf/pm/readme/releng/review enabled. Quiet-host trigger for QA-TROUBLE-17-R4-R2-R2 re-checked: load 4.34/5.15/5.16 on 16 CPUs at 16:27 local (down from 6.47 at 16-10-55) - still not proof of the row's quiet-clean-host/exact-revision/calibration acceptance, and its QA owner lane is disabled, so the deferred state stands. No parked window falls due (park windows run to 2026-12-12).",
+    "static_owner_decisions": "All 22 pending rows remain parked on owner-gated or disabled-lane blockers: QA-HARNESS family (QA-TROUBLE-DOCS-003/004/005/26/27/031/033/034/035/036/038) on bunker-qa.sh / coding-hermes-tools owner pause (all 11 tools lanes enabled=0, OWNER DIRECTIVE 2026-11-16); QA evidence legs (QA-TROUBLE-DOCS-1/2, REVIEW-1/2, README-10, QA-TROUBLE-25, TRBL-133, TRBL-146) on the disabled trouble-qa/trouble-dogfood lanes; RELEASE-012 on the owner battery-green precondition; TRBL-150 owner-paused tools lanes; QA-TROUBLE-17-R4-R2-R2 on quiet-host + disabled QA owner."
+  },
+  "gates": {
+    "spec_selfcheck": "PASS; 385 cited paths, zero missing (fresh run this tick at base 0bdd2cc)",
+    "board_validate": "OK with 232 warnings (fresh run pre-append; identical count to the 16-10-55 tick - tolerated legacy warnings, none normalized)",
+    "ci": "Fresh gh run list (trouble-agent/trouble, limit 3): all three runs conclusion=success; newest 48104611102 (2026-12-08T16:20:04Z) at headSha 0bdd2cc050c8462c8356bb12b56e1d35db6723b8 == local HEAD; remote parity 0/0 after fetch."
+  },
+  "publication": "Project law 2 forbids pushing to github.com/trouble-agent/trouble (first push blocked on the owner history-rewrite decision; 136 private-identity co-author trailers). No push this tick. Observation (disclosed, no action): origin/main already carries 0bdd2cc - a sibling/harvester published the prior tick's board commit after 16-10-55 ended (CI run 48104611102 graded it success); this tick claims no push of its own closeout commit and makes no CI claim for it.",
+  "gitreins_lifecycle": "none: no implementation selected",
+  "memory_fabric": "unscoped (disclosed once; no fabric retries)",
+  "off_by_one": "No debugging or new fix design performed; no submission owed."
+}

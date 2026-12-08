@@ -1,0 +1,17 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-10-22-28",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T10:26:38Z",
+  "base_sha": "7f2f96639ef4cd23791a7715883a5a0ade3365fd",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {"source": "boardctl ready --json", "open_rows": 22, "total_ready": 0, "deferred_open": 22, "reason": "No ready row; no worker or GitReins lifecycle selected."},
+  "open_rows": ["RELEASE-012", "QA-TROUBLE-DOCS-1", "QA-TROUBLE-REVIEW-1", "QA-TROUBLE-README-10", "QA-TROUBLE-DOCS-2", "QA-TROUBLE-REVIEW-2", "QA-TROUBLE-DOCS-003", "QA-TROUBLE-DOCS-004", "QA-TROUBLE-DOCS-005", "QA-TROUBLE-25", "QA-TROUBLE-26", "TRBL-133", "QA-TROUBLE-27", "TRBL-146", "QA-TROUBLE-031", "QA-TROUBLE-17-R4-R2-R2", "QA-TROUBLE-033", "QA-TROUBLE-034", "QA-TROUBLE-035", "QA-TROUBLE-036", "TRBL-150", "QA-TROUBLE-038"],
+  "gates": {"go_build": "exit 0", "go_vet": "exit 0", "spec_selfcheck": "PASS; 385 paths checked, 0 missing", "board_validate": "OK; 304 tasks, 768 events, 232 warnings"},
+  "ci": {"repository": "trouble-agent/trouble", "exact_base_run": 48039343956, "state": "completed success on recheck at 2026-12-08T10:28Z", "previous_two": "success"},
+  "ownership": "Canonical and linked-worktree censuses returned zero foreign owners; porcelain clean at census, historical ORIG_HEAD left untouched. Checks were initiated in parallel with the canonical census, so sequencing preflight was not followed.",
+  "publication": "No push: explicit current project instruction holds publication pending owner decision, despite remote already existing and later prior publications. The tick bookkeeping commit is local only.",
+  "memory_fabric": "unscoped; fail-closed",
+  "next_action": "Owner resolves publication hold. Releng and QA owners continue deferred release, battery, and harness work. Re-run ready census next tick."
+}

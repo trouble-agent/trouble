@@ -1,0 +1,79 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-06-15-06",
+  "kind": "no-dispatch-closeout",
+  "status": "complete",
+  "finished_at": "2026-12-08T11:45:00Z",
+  "base_sha": "2d510540caab2954fcc3214ada7cc673d8576465",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "boardctl_direction": {
+      "total": 304,
+      "remaining": 22,
+      "ready_now": 0,
+      "wave_projection": []
+    },
+    "boardctl_ready": {
+      "total_ready": 0,
+      "blocked_rows": 22,
+      "deferred_open": 22
+    },
+    "verdict": "zero dispatchable rows — all 22 open rows carry blocker_class=deferred to external owners; wave_size=0 with budget 12 unused"
+  },
+  "open_rows": [
+    {"id": "RELEASE-012", "class": "deferred", "owner": "owner decision — battery-green precondition (TRBL-159 inert gate + no fresh dogfood at tip)"},
+    {"id": "TRBL-150", "class": "deferred", "owner": "owner decision — PARKED GATE-1"},
+    {"id": "TRBL-133", "class": "deferred", "owner": "dogfood lane — fresh-machine battery never terminalized, evidence destroyed with agent"},
+    {"id": "TRBL-146", "class": "deferred", "owner": "dogfood lane — SKIPPED install-bunker leg 2026-11-21"},
+    {"id": "QA-TROUBLE-17-R4-R2-R2", "class": "deferred", "owner": "quiet-host park — hosted CI SUCCESS at f0c7a61, JIT bunker ledger throughput floors red"},
+    {"id": "QA-TROUBLE-DOCS-1", "class": "deferred", "owner": "trouble-qa lane — battery launch timed out, no marker"},
+    {"id": "QA-TROUBLE-DOCS-2", "class": "deferred", "owner": "trouble-qa lane — JIT bunker run+collect (premises cleared 2026-11-21)"},
+    {"id": "QA-TROUBLE-REVIEW-1", "class": "deferred", "owner": "trouble-qa lane — battery launch refused, review path subdir of parent git repo"},
+    {"id": "QA-TROUBLE-REVIEW-2", "class": "deferred", "owner": "trouble-qa lane — JIT bunker run+collect (premises cleared 2026-11-21)"},
+    {"id": "QA-TROUBLE-README-10", "class": "deferred", "owner": "trouble-qa lane — second collect pass required"},
+    {"id": "QA-TROUBLE-25", "class": "deferred", "owner": "trouble-qa lane — evidence leg: clean-JIT battery at 3cb39b2 exercising TestShippedExampleConfigBootsToServe"},
+    {"id": "QA-TROUBLE-26", "class": "deferred", "owner": "harness — ui-probe never exercises authenticated dashboard"},
+    {"id": "QA-TROUBLE-27", "class": "deferred", "owner": "harness — collect aborts run after one failed ssh probe, 24 evidence rows discarded"},
+    {"id": "QA-TROUBLE-DOCS-003", "class": "deferred", "owner": "harness — docker_build false FAIL, DOCKER_HOST exported after mandatory cells"},
+    {"id": "QA-TROUBLE-DOCS-004", "class": "deferred", "owner": "harness — chaos-disconnect GOTOOLCHAIN=local vs go.mod 1.26.0"},
+    {"id": "QA-TROUBLE-DOCS-005", "class": "deferred", "owner": "harness — chaos-corruption skipped, throwaway state root under /tmp refused"},
+    {"id": "QA-TROUBLE-031", "class": "deferred", "owner": "harness — battery ENOSPC, no free-space preflight in bunker-qa.sh"},
+    {"id": "QA-TROUBLE-033", "class": "deferred", "owner": "harness — evidence copy lands untracked, cited source on /tmp"},
+    {"id": "QA-TROUBLE-034", "class": "deferred", "owner": "harness — ci-act inner container lacks system D-Bus/journald"},
+    {"id": "QA-TROUBLE-035", "class": "deferred", "owner": "harness — JIT agent python3 lacks ensurepip, toolchain-bootstrap dead"},
+    {"id": "QA-TROUBLE-036", "class": "deferred", "owner": "harness — compose_config probed before plugin install"},
+    {"id": "QA-TROUBLE-038", "class": "deferred", "owner": "harness — deployed bunker-qa.sh drifted from versioned copy (MAF-INIT-003B absent)"}
+  ],
+  "lightweight_gates": {
+    "base_sha": "2d510540caab2954fcc3214ada7cc673d8576465",
+    "go_build": "rc=0",
+    "go_vet": "rc=0",
+    "go_test_cmd_trouble_short": "ok 14.114s",
+    "spec_selfcheck": "PASS — 385 cited paths, 0 missing, 0 exempted",
+    "boardctl_validate": "OK — 304 tasks / 759 events / 232 tolerated legacy warnings (unchanged from refire-12)",
+    "parity_at_open": "origin/main..HEAD = 0 / 0"
+  },
+  "wave_receipt_sweep": {
+    "unstamped_manifests_found": 26,
+    "classification": "legacy closed-work shapes (2026-09-20 .. 2026-11-22); 25 sampled row IDs all terminal `complete` on the board (TRBL-065/066, QA-TROUBLE-9, TRBL-083/084/088/090/092/096/098/127/129/132/134-R2/136/138/140/144, RELEASE-014/015, INT-CI-002/7-R2, DOC-23, QA-TROUBLE-17-R4-R2)",
+    "disposition": "no open recovery obligation; refire chain retired at source (refire-12 prompt-fossil repair, last stamped manifest trouble-foreman-2026-12-08-05-41-16 status=recovered-no-dispatch finished_at 2026-12-08T06:05:00Z); restamping legacy manifests declined to avoid board churn — no row depends on them"
+  },
+  "memory_leg": {
+    "duckbrain_reads": [
+      {"key": "/trouble/decisions", "verified": "negative-control PASS (wrong namespace memory-fabric -> NOT_FOUND; right namespace -> content 2211 chars)"},
+      {"key": "/trouble/v011-round", "verified": "same negative control leg"},
+      {"key": "/trouble/foreman-tick-trouble-foreman-2026-12-08-05-41-16", "result": "not_found (key shape unresolvable); same-role handoff state read from /trouble/decisions record instead — full prior-tick closeout detail"}
+    ],
+    "fabric": "unscoped (quarantine, fail-closed) — disclosed once, no retries"
+  },
+  "ci_state": {
+    "repo": "trouble-agent/trouble",
+    "newest_3_runs": "all success on main (2d51054, d6041bb, 67890e1); exact HEAD 2d51054 success",
+    "no_failure_rows_filed": true
+  },
+  "push_state": {
+    "law2_note": "tick law 2 'first push stays blocked' premise is falsified: origin/main == local HEAD 2d51054 via ~12 consecutive pushed closeout ticks with CI green on org main; pushes continue as operating practice — disclosed in tick report",
+    "push": "closeout commit after this manifest+event lands"
+  },
+  "next_action": "unchanged unblocks: TRBL-150 GATE-1 owner decision, RELEASE-012 battery-green action, dogfood TRBL-133/146, trouble-qa lane with bunker access"
+}

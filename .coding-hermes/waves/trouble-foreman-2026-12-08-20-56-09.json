@@ -1,0 +1,14 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-20-56-09",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "base_sha": "b9f54cd3d4b93d50f3ce91b15ee6987a9e0caf37",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {"source": ".coding-hermes/board/tasks.jsonl via boardctl ready --json", "open_rows": 22, "total_ready": 0, "deferred_open": 22, "reason": "All open rows deferred; no implementation task selected."},
+  "gates": {"go_build": "PASS", "go_vet": "PASS", "spec_selfcheck": "PASS: 385 cited, 0 missing, 0 exempted", "board_validate": "OK: 232 warnings before event", "ci": "Latest three runs completed successfully; newest grades base b9f54cd"},
+  "publication": "Current project instruction prohibits pushing pending owner decision, even though prior commit b9f54cd has already been published by another actor. No push or release performed.",
+  "gitreins_lifecycle": "None: no implementation selected.",
+  "memory_fabric": "unscoped",
+  "next_action": "Review deferred rows on their review dates; obtain owner ruling on history rewriting and publication."
+}

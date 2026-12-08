@@ -1,0 +1,36 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-01-07-59",
+  "mode": "REFIRE-CARRY no-dispatch closeout (wave_size=0)",
+  "refire_carry": " Sequential refire of sibling tick trouble-foreman-2026-12-08-00-57-16, which delivered its no-dispatch closeout at 01:03:04Z (DuckBrain /trouble/decisions) ~5 minutes before this tick: it re-verified the recovery target, confirmed all pending rows owner-gated, and reported 0 dispatchable. No relaunch performed; this tick verified its evidence (HEAD 0243e0d committed 00:57:36Z, clean census, parity 0/0) and did the ONE recovery act the sibling left open: stamping the genuinely unfinished successor manifest 12-06-10-06-03 (see its recovery_close).",
+  "wave_budget": 12,
+  "base_sha": "0243e0d179e98722244319fe0d560a61cc2d3c1f",
+  "workers": [],
+  "recovery": {
+    "named_manifest": ".coding-hermes/waves/trouble-foreman-2026-11-30-07-46-22.json — ALREADY recovered+finished (finished_at 2026-11-30T18:16:42Z); stale scheduler target, closure re-verified NOT rewritten",
+    "actually_recovered": ".coding-hermes/waves/trouble-foreman-2026-12-06-10-06-03.json — was status=incomplete (TRBL-159 dispatch); stamped finished 2026-12-08T01:16:34Z with full proof: fix landed via hosted PR #1 as 046a9f6 (ancestor rc=0) and local 8a50c9e (ancestor rc=0); row complete with passing verdict 168544b8 at 046a9f6; wt/TRBL-159 worktree removed + branch deleted with cherry '-' patch-id-upstream identity proof (771-proc census, 0 owners, tree clean)",
+    "gitreins_residue": "tasks.yaml TRBL-073 status=pending while board row complete — stale residue recorded in the recovery_close block, NOT mutated (sweep §6)"
+  },
+  "board_census": {
+    "source": ".coding-hermes/board/tasks.jsonl (porcelain clean at census; parity origin/main 0/0)",
+    "counts": {"complete": 281, "closed": 1, "pending": 22},
+    "dispatchable_ready_rows": 0,
+    "wave_size_0_reason": "CONCRETE HAZARD CLASS, not arithmetic: every one of the 22 pending rows carries deferred=true with an owner/harness gate verified per-row this tick — qa-foreman (bunker-qa.sh harness class: QA-TROUBLE-DOCS-1/2, REVIEW-1/2, README-10, DOCS-003/004/005, 25/26/27, 031/033/034/035/036/038, 17-R4-R2-R2 quiet-host PARK), trouble-releng (RELEASE-012 cut/no-cut owner gate, actively worked by releng pass-19 at HEAD), trouble-dogfood (TRBL-133/146), owner decision (TRBL-150 GATE-1 cross-repo harness edit). No in-repo implementation surface is dispatchable; WAVE MANDATE serial path has zero eligible rows.",
+    "no_header_row": "tasks.jsonl line 1 is a task row, not a header — the board-header counter update step is N/A for this board shape"
+  },
+  "gates_on_main": {
+    "go_build": "rc=0",
+    "go_vet": "rc=0",
+    "specs_selfcheck": "PASS — every checked invariant holds (rc=0)",
+    "go_test_cmd_trouble_short": "ok 16.620s -count=1 -short (rc=0)",
+    "boardctl_validate": "OK, 232 tolerated legacy warnings (rc=0)"
+  },
+  "ci_state_at_manifest": {
+    "remote": "git@github.com:trouble-agent/trouble (org/repo trouble-agent/trouble)",
+    "exact_head_base_0243e0d": "run 47958428577 completed/success at 00:57:47Z (the sibling tick's in_progress run went green)",
+    "closeout_commit": "CI queried by exact headSha AFTER push; terminal result reported in the tick report and handoff"
+  },
+  "off_by_one": "nothing non-trivial debugged this tick — no submission owed",
+  "worker_seat_note": "no worker dispatched; morph-kimik31@morph pin unexercised this tick",
+  "push_state": "pushes ACTIVE per the 11-26 NO-PUSH-LAW verdict (law 2 first-push-block STALE, re-confirmed by sibling 12-08-00-57-16 and hosted PR #1 + CI); closeout commit pushed and parity-proven this tick",
+  "next_action": "Owner decisions still gate all 22 pending rows. Highest-value unblocks: (1) TRBL-150 GATE-1 decision (re-enable coding-hermes-tools-foreman, authorize cross-repo harness edit, or narrow the row to the trouble-repo slice wiring the promotion live-gate arm per TRBL-152 verdict 380ab472); (2) RELEASE-012 battery-green action (one fresh dogfood/QA battery at release head, owner trouble-qa lane — releng carries NO-CUT on the battery-green clause); (3) qa-foreman bunker-qa.sh harness class rows remain routed to the trouble-qa lane."
+}

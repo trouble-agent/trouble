@@ -28,8 +28,13 @@
         "/home/kara/trouble-wt-qa-20261129c3",
         "/home/kara/trouble-wt-trouble-qa-2026-11-29-18-18-32"
       ],
-      "branches_deleted": ["qa-trouble-20261129-c3"],
-      "preserved": ["/home/kara/worktrees/trouble-TRBL-099", "/home/kara/worktrees/trouble-TRBL-105"],
+      "branches_deleted": [
+        "qa-trouble-20261129-c3"
+      ],
+      "preserved": [
+        "/home/kara/worktrees/trouble-TRBL-099",
+        "/home/kara/worktrees/trouble-TRBL-105"
+      ],
       "kanban_era_untouched": "/home/kara/trouble/.worktrees/* (gitignored, left alone per project law 4)",
       "census": "bounded /proc cwd scan: scanned=220 readable, unreadable=625 (foreign-uid links), OWNER hits for reap candidates = 0; every candidate additionally clean (git status --porcelain = 0 lines) and ancestor-of-main before removal"
     }
@@ -44,8 +49,18 @@
     "dispatchable_in_repo": 0,
     "classification": {
       "owner_routed_deferred": 21,
-      "by_owner": {"trouble-qa": 17, "trouble-dogfood": 2, "trouble-releng": 1, "trouble-qa_parked_quiet_host": 1},
-      "not_deferred": ["QA-TROUBLE-035", "QA-TROUBLE-036", "TRBL-146-R2", "TRBL-150"],
+      "by_owner": {
+        "trouble-qa": 17,
+        "trouble-dogfood": 2,
+        "trouble-releng": 1,
+        "trouble-qa_parked_quiet_host": 1
+      },
+      "not_deferred": [
+        "QA-TROUBLE-035",
+        "QA-TROUBLE-036",
+        "TRBL-146-R2",
+        "TRBL-150"
+      ],
       "why_not_dispatchable": "QA-TROUBLE-035/036 fix surface is the unversioned fleet script /home/kara/.hermes/scripts/bunker-qa.sh (outside this repo) and both demand a fresh-JIT battery PASS this repo tick cannot run; TRBL-146-R2 needs a live bunker-qa launch/collect; TRBL-150 (P1 E2E autonomy-loop demo) is a sequenced 3-gate row whose GATE 1 folds 031/033/035/036 and whose GATEs 2-3 need live JIT bunker infra. RELEASE-012 is releng-owned (owner cut decision). QA-TROUBLE-17-R4-R2-R2 stays parked: its AC requires a QUIET host and load_avg_1m was 20.88 on 16 cores at gate time (threshold not met)."
     },
     "defer_recheck": "QA-TROUBLE-17-R4-R2-R2 quiet-host trigger re-checked live this tick: uptime load 20.88/18.16/17.67 on nproc=16 -> still not quiet, defer preserved with the same reason."
@@ -71,9 +86,21 @@
       "repo": "trouble-agent/trouble",
       "head_at_tick": "d7f1f884b7e621428e72507ee8b29148eb95a9a5",
       "runs": [
-        {"sha": "d7f1f88", "conclusion": "success", "title": "board: close QA-TROUBLE-037"},
-        {"sha": "ef79b83", "conclusion": "success", "title": "board: tick 12-02-01-50-57 — serial QA-TROUBLE-037 manifest"},
-        {"sha": "7b1baf6", "conclusion": "success", "title": "board: close wave 12-01-17-05-38"}
+        {
+          "sha": "d7f1f88",
+          "conclusion": "success",
+          "title": "board: close QA-TROUBLE-037"
+        },
+        {
+          "sha": "ef79b83",
+          "conclusion": "success",
+          "title": "board: tick 12-02-01-50-57 — serial QA-TROUBLE-037 manifest"
+        },
+        {
+          "sha": "7b1baf6",
+          "conclusion": "success",
+          "title": "board: close wave 12-01-17-05-38"
+        }
       ],
       "verdict": "GREEN — no red run to file"
     }
@@ -83,5 +110,10 @@
     "residue": "not re-touched during recovery; the only lifecycle event this tick is the previously completed QA-TROUBLE-037 (run 28a421a9)"
   },
   "next_action": "The whole QA-harness backlog (17 rows) and TRBL-150 GATE 1 hinge on edits to /home/kara/.hermes/scripts/bunker-qa.sh, which no repo worktree worker can reach and which this repo tick cannot prove without a fresh-JIT battery. Next executable step is a trouble-qa lane tick with bunker access: apply the 036 re-probe-after-HARNESS-COMPOSE=ok fix + the 035 offline bootstrap path, prove both with one battery whose cells flip OK, then land TRBL-150 GATE 1 and proceed to GATE 2.",
-  "finished_at": "2026-12-02T04:25:00Z"
+  "finished_at": "2026-12-02T04:25:00Z",
+  "status": "recovered",
+  "recovery_stamp": {
+    "stamped_by": "trouble-foreman-2026-12-08-04-44-59",
+    "note": "empty no-dispatch manifest: workers/tasks rosters empty, work was bookkeeping-only; finished_at pre-existing; stamped additively by the refire-9 recovery sweep (typed-roster pass over all manifests)"
+  }
 }

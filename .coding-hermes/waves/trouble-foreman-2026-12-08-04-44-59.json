@@ -1,0 +1,64 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-04-44-59",
+  "status": "recovered-no-dispatch",
+  "base_sha": "c08355c7dcb57a0348b8538c4e4592c29a155fd4",
+  "wave_budget": 12,
+  "workers": [],
+  "recovery_target": {
+    "named_manifest": ".coding-hermes/waves/trouble-foreman-2026-11-30-07-46-22.json",
+    "verdict": "ALREADY-RECOVERED — verified, not rewritten",
+    "status_on_disk": "recovered",
+    "finished_at": "2026-11-30T18:16:42Z",
+    "landing_proof": [
+      "TRBL-145-R2 graded tip a41ca1ea03cc1ab3bd12a703ff2c335e0d15200b: git merge-base --is-ancestor main rc=0",
+      "TRBL-134-R3 landing 550479afde74c919013c2ed51dcd6a1f1036f927 (fix(ladder): walk the rung table...): git merge-base --is-ancestor main rc=0",
+      "branches wt/TRBL-145-R2 and wt/TRBL-134-R3 absent from refs/heads; worktrees gone"
+    ],
+    "refire_count": "9th injection of the stale target (refire-1..8 closed by prior ticks; this tick re-verified from disk)"
+  },
+  "recovery_sweep": {
+    "typed_roster_pass": "all .coding-hermes/waves/*.json projected with file-bound typed rosters; newest manifests (12-06-10-06-03, 12-08-01-07-59 through 12-08-04-21-15) all stamped",
+    "stamped_this_tick": [
+      ".coding-hermes/waves/trouble-foreman-2026-12-02-03-48-40.json (had finished_at, status NULL -> status=recovered + recovery_stamp, ADD-only)",
+      ".coding-hermes/waves/trouble-foreman-2026-12-02-10-20-12.json (had finished_at, status NULL -> status=recovered + recovery_stamp, ADD-only)"
+    ],
+    "preserved_branches": [
+      "wt/TRBL-099 ahead=1, git cherry -v main -> 1 '+' line (NOT upstream; superseded class) — worktree /home/kara/worktrees/trouble-TRBL-099 preserved",
+      "wt/TRBL-105 ahead=3, git cherry -v main -> 3 '+' lines (NOT upstream; superseded class) — worktree /home/kara/worktrees/trouble-TRBL-105 preserved",
+      ".worktrees/t_* kanban-era registered worktrees left alone per project law 4"
+    ]
+  },
+  "board": {
+    "census": "304 rows = 281 complete + 1 closed + 22 pending",
+    "dispatchable": 0,
+    "pending_projection": "all 22 pending rows deferred=true: qa-foreman bunker-qa harness class (14), RELEASE-012 releng battery-green clause, dogfood TRBL-133/TRBL-146, TRBL-150 PARKED GATE-1, QA-TROUBLE-17-R4-R2-R2 quiet-host park",
+    "boardctl_ready": "total_ready=0, blocked_rows=22, cycles=[], dangling=[]",
+    "wave_decision": "wave_size=0 — fewer than 2 independent ready rows; serial threshold also unmet (0 ready)"
+  },
+  "gates": {
+    "go_build": "PASS (rc=0)",
+    "go_vet": "PASS (rc=0)",
+    "specs_selfcheck": "PASS — 385 cited paths, 0 missing",
+    "go_test_short": "ok github.com/trouble-agent/trouble/cmd/trouble 12.932s (-count=1 -short)",
+    "boardctl_validate": "OK (232 tolerated legacy warnings, unchanged from refire-8)"
+  },
+  "ci": {
+    "repo": "trouble-agent/trouble",
+    "exact_head": "run at c08355c7dcb57a0348b8538c4e4592c29a155fd4 (refire-8 closeout): status completed, conclusion success",
+    "recent": "3 newest main runs all success (c08355c 04:26Z, 3830464 03:24Z, 70f7f69 03:12Z)",
+    "verdict": "GREEN — nothing to file",
+    "closeout_commit_ci": "PENDING at manifest-write time; polled after push"
+  },
+  "publication": {
+    "posture": "push authorized — law-2 first-push-block premise verified stale (origin/main carries full history with green CI; refire-6/7/8 closeouts published)",
+    "parity_before": "git rev-list --left-right --count HEAD...origin/main = 0/0 after fetch"
+  },
+  "seats": {
+    "worker_pin": "morph-kimik31 @ morph",
+    "exercised": false,
+    "reason": "0 dispatchable rows — no worker dispatched, no gitreins lifecycle created"
+  },
+  "off_by_one": "nothing non-trivial debugged this tick; no submission owed",
+  "memory_fabric": "unscoped (scoped=false) — disclosed once, no fabric retries",
+  "next_action": "unchanged: every open row gates on an external owner — trouble-qa lane (bunker-qa.sh harness class + TRBL-150 GATE 1), trouble-releng (RELEASE-012 battery-green action), trouble-dogfood (TRBL-133/TRBL-146). Next executable coding work requires a trouble-qa lane tick with bunker access."
+}

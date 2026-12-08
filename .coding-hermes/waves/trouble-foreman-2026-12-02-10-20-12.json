@@ -35,7 +35,12 @@
     "closed": 1,
     "pending": 22,
     "deferred": 18,
-    "undeferred_foreign_surface": ["QA-TROUBLE-035", "QA-TROUBLE-036", "TRBL-146-R2", "TRBL-150"],
+    "undeferred_foreign_surface": [
+      "QA-TROUBLE-035",
+      "QA-TROUBLE-036",
+      "TRBL-146-R2",
+      "TRBL-150"
+    ],
     "dispatchable_in_repo": 0
   },
   "board_event": "audit event 720 appended (task_id null after byte-preserving repair; detail 4068 chars read back; events.jsonl still 725 lines)",
@@ -49,5 +54,10 @@
   "gitreins": "none — no implementation, no task created/started/completed",
   "off_by_one": "nothing non-trivial debugged this tick; no submit",
   "next_action": "trouble-qa lane tick with bunker access: land QA-TROUBLE-036 re-probe-after-HARNESS-COMPOSE=ok + QA-TROUBLE-035 offline bootstrap path, prove with one fresh-JIT battery (cells flip OK), then TRBL-150 GATE 1 -> GATE 2",
-  "finished_at": "2026-12-02T10:43:25Z"
+  "finished_at": "2026-12-02T10:43:25Z",
+  "status": "recovered",
+  "recovery_stamp": {
+    "stamped_by": "trouble-foreman-2026-12-08-04-44-59",
+    "note": "empty no-dispatch manifest: workers/tasks rosters empty, work was bookkeeping-only; finished_at pre-existing; stamped additively by the refire-9 recovery sweep (typed-roster pass over all manifests)"
+  }
 }

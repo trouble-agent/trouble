@@ -1,0 +1,57 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-15-34-16",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T15:43:52Z",
+  "base_sha": "065a3235f35ca72ed2fb4817eb5086efd1b3b615",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": "canonical tasks.jsonl; boardctl direction --json + ready --json run FIRST-HAND this tick",
+    "open_rows": 22,
+    "total_ready": 0,
+    "reason": "refire carry #5: identical census to the 14-02-03 / 14-17-56 / 14-35-13 / 15-11-56 ticks; row classifications carried forward from the 15-11-56 manifest per refire doctrine; time-sensitive premises re-verified fresh this tick (producer-lane flags via complete 2-page census, exact-head CI, host load, /trouble/v011-round publication verdict)"
+  },
+  "row_classifications": [
+    {
+      "id": "RELEASE-012",
+      "status": "pending",
+      "reason": "TWO blockers, unchanged: (1) owner battery-green clause — no battery at or product-equivalent to candidate 046a9f6; (2) degraded candidate verdict chain (168544b8 degraded PASS superseded by 432763bc judged FAIL then 2297c58b degraded FAIL) — gitreins fix_verification engine-policy class or owner acceptance of arm-level evidence; no further judge runs (5 in family). Mechanical gates green, owner authorization v0.1.0 present. Owner: trouble-releng.",
+      "fresh_this_tick": "producer flags fresh-read this tick from scheduler projects table (COMPLETE 2-page census, 743/743 rows): trouble-dogfood enabled=false, trouble-qa enabled=false — the single collapsed unblock action has NOT happened; NO-CUT stance carried"
+    },
+    {
+      "id": "TRBL-150",
+      "status": "pending",
+      "reason": "parked owner-gated (PM 2026-12-05). Decision space stays collapsed to ONE action (re-enable trouble-dogfood/trouble-qa); GATE 2/3 same producer-disabled class as RELEASE-012 blocker 1. Carried forward verbatim (static owner decision).",
+      "fresh_this_tick": "producer-disabled premise re-confirmed by the same fresh complete projects census this tick"
+    },
+    {
+      "id": "QA-TROUBLE-17-R4-R2-R2",
+      "status": "pending",
+      "reason": "park stands. Binding premise is the disabled owning lane (trouble-qa enabled=false, fresh complete census this tick); fresh JIT battery class is unproducible through the disabled producer. Owner: trouble-qa.",
+      "fresh_this_tick": "producer flag fresh-read this tick; host load fresh reading 5.95 (1m) on 16 cores — still the quiet band, and the lane-gate premise (not load) governs per the 14-17-56 restatement, so no re-triage triggered"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-2 / QA-TROUBLE-REVIEW-2 / QA-TROUBLE-25",
+      "status": "pending",
+      "reason": "defer_review_by=2026-12-08 due date was re-verified on the due date by the 14-17-56 tick (full row notes re-read; no fresh bunker disk or harness probe; scheduler reports trouble-qa disabled). Acceptance legs remain unverified and deferred; independent hand-run feasibility not checked. No NEW due date falls due this tick (next: harness rows 2026-12-12). Carried forward.",
+      "fresh_this_tick": "producer flag fresh-read this tick; no new bunker or harness evidence"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-1/REVIEW-1/README-10/26/133/146/27/031/033/034/035/036/038",
+      "status": "pending",
+      "reason": "harness/ROUTE rows: producer batteries owned by disabled trouble-qa/trouble-dogfood lanes (fresh complete census this tick); harness fixes deferred to 2026-12-12. Carried forward from the 15-11-56 manifest which re-verified them."
+    }
+  ],
+  "value_add": [
+    "refire verification: producer census made COMPLETE this tick (2 pages, 743/743 rows — page 0 alone returned zero trouble-family rows, which under the paged-API law is pagination not absence): trouble-docs/dogfood/qa/sync all enabled=false; trouble-foreman/ops/perf/pm/readme/releng/review enabled; re-enablement remains the single outstanding owner action",
+    "publication verdict re-verified FIRST-HAND from /trouble/v011-round (owner 11-26): 'project law 2 first push blocked is STALE — origin IS trouble-agent/trouble, pushes active' — push-after-closeout stance adopted on the owner's own record, not on sibling precedent",
+    "CI health: hosted CI green at exact base HEAD 065a323 (run 48092328777, completed success, full-sha match) — no failures to file",
+    "waves/ record continuity: all prior sibling manifests committed; porcelain fully clean this tick — no residue to adopt",
+    "host load fresh reading 5.95 (1m) / 16 nproc — quiet band; no load-gated row re-triage triggered"
+  ],
+  "publication": "push after closeout commit per the owner's v011-round 11-26 NO-PUSH-LAW VERDICT, re-read first-hand from /trouble/v011-round this tick ('law 2 first push blocked is STALE — origin IS trouble-agent/trouble, pushes active'); tick-prompt law-2 text is a stale carry-over, contradiction disclosed in tick report and handoff",
+  "gitreins_lifecycle": "none — no implementation row picked (verification-only tick)",
+  "memory_fabric": "unscoped (disclosed once per mandate)",
+  "off_by_one": "no debugging performed this tick — no discovery or submission required"
+}

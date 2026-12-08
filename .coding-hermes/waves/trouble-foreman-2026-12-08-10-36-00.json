@@ -1,0 +1,29 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-10-36-00",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T10:47:00Z",
+  "base_sha": "73239c50c465e4180380b23ce0d6ff1a137881b0",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {"source": "boardctl ready --json + direction --json", "open_rows": 22, "total_ready": 0, "deferred_open": 22, "reason": "No ready row (8th consecutive zero-ready tick); no worker or GitReins lifecycle selected. Every deferral premise re-verified against live state this tick."},
+  "open_rows": ["RELEASE-012", "QA-TROUBLE-DOCS-1", "QA-TROUBLE-REVIEW-1", "QA-TROUBLE-README-10", "QA-TROUBLE-DOCS-2", "QA-TROUBLE-REVIEW-2", "QA-TROUBLE-DOCS-003", "QA-TROUBLE-DOCS-004", "QA-TROUBLE-DOCS-005", "QA-TROUBLE-25", "QA-TROUBLE-26", "TRBL-133", "QA-TROUBLE-27", "TRBL-146", "QA-TROUBLE-031", "QA-TROUBLE-17-R4-R2-R2", "QA-TROUBLE-033", "QA-TROUBLE-034", "QA-TROUBLE-035", "QA-TROUBLE-036", "TRBL-150", "QA-TROUBLE-038"],
+  "owner_lane_census": {
+    "trouble-foreman": "enabled=true, last tick completed 2026-12-08T05:36-05:00, no_progress_ticks=31",
+    "trouble-releng": "enabled=true, alive; last tick completed 2026-12-08T05:24-05:00 (pass 30, commit ca5d21a); actively carries RELEASE-012",
+    "trouble-qa": "DISABLED — auto-disable 2026-12-07T13:19:34Z by failure governor: 'failure rate 90.0% (81/90 ticks, window 100, threshold 0.90)', consecutive_failures=82. Evidence: scheduler /api/v1/projects row. 18 of the 22 deferred rows route to this lane; the prior manifest's premise 'QA owners continue deferred work' is FALSE. The lane's own failure cause is the JIT-agent harness defect class the deferred rows describe (disk ENOSPC, docker_build false FAIL, GOTOOLCHAIN pin, act daemon missing, toolchain venv) — a circular block no lane can resolve while the fix surface (bunker-qa.sh) lives in owner-paused coding-hermes-tools (all 11 lanes enabled=0, OWNER DIRECTIVE 2026-11-16).",
+    "host_load": "load_avg_1m 7.82 on 16 cores at census (2026-12-08T05:40-05:00) — quiet-host premise for QA-TROUBLE-17-R4-R2-R2 throughput-floor battery still unmet"
+  },
+  "deferral_premise_verification": {
+    "RELEASE-012": "premise current: held by battery-green precondition; releng re-certified NO-CUT at pass 30 (ca5d21a, 2026-12-08T10:10-05:00 tick); owner authorization v0.1.0 present but battery clause unmet",
+    "QA-harness rows (QA-TROUBLE-DOCS-003/004/005/031/033/034/035/036/038, QA-TROUBLE-25/26/27, TRBL-133/146, QA-TROUBLE-DOCS-1/2, QA-TROUBLE-REVIEW-1/2, QA-TROUBLE-README-10)": "spot-verified fix surfaces (QA-TROUBLE-DOCS-003, QA-TROUBLE-033): bunker-qa.sh — versioned home ~/coding-hermes-tools (owner-paused) — not dispatchable from this board/lane; battery rows additionally gated on the harness fixes",
+    "QA-TROUBLE-17-R4-R2-R2": "quiet-host premise unmet at load 7.82/16",
+    "TRBL-150": "parked on owner decision (TRBL-150 foreman_note, PM pass 2026-12-05): GATE 1 needs coding-hermes-tools unpaused or a cross-repo authorization; GATE 2/3 need clean JIT bunker; owner unblock options named in row"
+  },
+  "gates": {"go_build": "exit 0", "go_vet": "exit 0", "spec_selfcheck": "PASS — every checked invariant holds", "board_validate": "OK; 304 tasks, 232 tolerated legacy warnings"},
+  "ci": {"repository": "trouble-agent/trouble", "exact_head_run": "completed success on base 73239c50c465e4180380b23ce0d6ff1a137881b0 (createdAt 2026-12-08T10:30:07Z)", "previous_two": "success"},
+  "ownership": "Exact-cwd census of /home/kara/trouble returned only this probe's own wrapper shell (excluded per probe-exclusion rule); porcelain clean; module path re-verified github.com/trouble-agent/trouble (head -1 go.mod); fetch shows origin/main == local main at base, 0/0 ahead/behind.",
+  "publication": "No push: project law 2 holds org-repo publication pending owner decision. Carrier commit lands LOCAL ONLY. Observed: origin/main already carries prior publications through base 73239c5 (CI ran on it at 10:30:07Z); pusher attribution unknown, disclosed not claimed.",
+  "memory_fabric": "unscoped; fail-closed",
+  "next_action": "Owner decisions now required (lane census makes the standing deferral handoff unsound for 18 rows): (1) re-enable/re-architect trouble-qa (auto-disabled 2026-12-07, 90% failure) or authorize re-routing the harness-fix surface out of owner-paused coding-hermes-tools; (2) TRBL-150 park decision (named options in row); (3) RELEASE-012 battery clause stays with alive releng lane; (4) publication hold ruling. Re-run ready census next tick."
+}

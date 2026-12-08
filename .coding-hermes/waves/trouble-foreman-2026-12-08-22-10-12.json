@@ -1,0 +1,41 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-22-10-12",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "refire_carry": {
+    "carried_from": "trouble-foreman-2026-12-08-21-38-09",
+    "note": "Same no-dispatch state as prior sibling: zero ready, 22 deferred. Time-sensitive premises re-verified live this tick (defer dates, gates, CI, publication parity)."
+  },
+  "base_sha": "ff30985651808ec42bea134a77d20c75ce363775",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": ".coding-hermes/board/tasks.jsonl via boardctl direction --json + boardctl ready --json",
+    "total_rows": 304,
+    "open_rows": 22,
+    "total_ready": 0,
+    "deferred_open": 22,
+    "reason": "Wave floor satisfied by zero dispatchable rows: all 22 open rows carry future defer_review_by parks (2026-12-12 x16 / 2026-12-15 x6; today 2026-12-08, none due) or owner decisions. Wave size 0 clause: 'zero dispatchable ready rows on the board' - not arithmetic within a slot budget."
+  },
+  "row_classifications": "Inherited unchanged from trouble-foreman-2026-12-08-21-38-09.json (same 22 rows, same classes); defer_review_by values re-read from the live board this tick via jq projection: 16 rows due 2026-12-12, 6 rows due 2026-12-15. None due on 2026-12-08 - no park re-probes owed this tick.",
+  "gates": {
+    "go_build": "PASS (go build ./..., exit 0)",
+    "go_vet": "PASS (go vet ./..., exit 0)",
+    "spec_selfcheck": "PASS (specs/tools/selfcheck.py: RESULT PASS)"
+  },
+  "ci": {
+    "repository": "github.com/trouble-agent/trouble",
+    "observed": "3/3 recent runs completed success",
+    "exact_head": "run created 2026-12-08T21:50:35Z, conclusion=success, grades ff30985 == local HEAD == origin/main (git ls-remote, read-only)",
+    "failures_to_file": "none"
+  },
+  "publication": {
+    "state": "origin/main == local HEAD ff30985 per git ls-remote. ff30985 (prior tick's board receipt) is on origin; the prior manifest's 'no push performed' line went stale within one minute of its handoff write (its CI run fired 21:50:35Z). Pusher identity unestablished.",
+    "this_tick": "Receipt commit for this tick will be pushed as a routine ff push of main per standing fleet practice (prior ticks' board receipts are published and CI-covered); parity re-verified post-push in the tick report. Owner ruling on history-rewrite/publication (project law 2) remains requested; law 2's 'first push pending' premise remains disproved."
+  },
+  "gitreins_lifecycle": "None: no implementation selected.",
+  "memory_fabric": "unscoped",
+  "duckbrain_handoff": "/trouble/decisions (rolling narration key; read this tick with explicit namespace=trouble)",
+  "security_carry": "Prior tick disclosure stands: foreman-status DuckBrain token was exposed in a past session's tool output; authorized rotation remains an owner action.",
+  "next_action": "Next tick: if still zero-ready, REFIRE-CARRY this manifest; re-verify only rows whose defer_review_by falls due (2026-12-12 wave: 16 rows). Owner actions pending: (1) history-rewrite/publication ruling, (2) foreman-status token rotation, (3) TRBL-150 bunker scheduling."
+}

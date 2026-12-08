@@ -1,0 +1,35 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-01-27-15",
+  "mode": "REFIRE-CARRY no-dispatch closeout (wave_size=0)",
+  "refire_carry": "Sequential refire of sibling tick trouble-foreman-2026-12-08-01-07-59, which delivered its wave-recovery closeout at 01:19-01:23Z (commit efb90c3 pushed, CI run 47961523006 GREEN, DuckBrain /trouble/decisions). No relaunch performed; this tick independently re-proved the recovery legs instead of trusting the sibling's claims.",
+  "wave_budget": 12,
+  "base_sha": "efb90c3e85e9c80fb97a0e00fc496b3367e34eac",
+  "workers": [],
+  "recovery_proof": {
+    "named_manifest": ".coding-hermes/waves/trouble-foreman-2026-11-30-07-46-22.json — ALREADY status=recovered, finished_at 2026-11-30T18:16:42Z; stale scheduler target re-injected by this tick",
+    "ancestry_proof_this_tick": "manifest-own graded shas: TRBL-145-R2 -> a41ca1e merge-base --is-ancestor main rc=0; TRBL-134-R3 -> 550479a merge-base --is-ancestor main rc=0",
+    "worktree_sweep_this_tick": "wt/TRBL-145-R2 and wt/TRBL-134-R3 worktrees and branches ABSENT from git worktree list / branch --list wt/* (reaped per manifest recovery block); surviving worktrees are out-of-scope evidence: legacy gitignored .worktrees/t_* (kanban era, law 4: leave alone) and ~/worktrees/trouble-TRBL-099 + trouble-TRBL-105 (older merged rows, preserved)",
+    "successor_manifest": ".coding-hermes/waves/trouble-foreman-2026-12-06-10-06-03.json (TRBL-159) already stamped finished by sibling tick 01-07-59 with disk proof (046a9f6 ancestor rc=0, verdict 168544b8 passed=true) — nothing owed"
+  },
+  "board_census": {
+    "source": ".coding-hermes/board/tasks.jsonl (porcelain clean at census; parity origin/main 0/0)",
+    "counts": {"total": 304, "pending": 22},
+    "dispatchable_ready_rows": 0,
+    "wave_size_0_reason": "CONCRETE HAZARD CLASS, not arithmetic: boardctl direction ready_now=0 and all 22 pending rows carry ROUTE/PARK/OWNER defer reasons verified per-row this tick — qa-foreman bunker-qa.sh harness class (QA-TROUBLE-DOCS-1/2, REVIEW-1/2, README-10, DOCS-003/004/005, 25/26/27, 031/033/034/035/036/038, 17-R4-R2-R2 quiet-host PARK), trouble-releng RELEASE-012 cut/no-cut owner gate, trouble-dogfood TRBL-133/146, owner decision TRBL-150 GATE-1. No in-repo implementation surface is dispatchable; WAVE MANDATE serial path has zero eligible rows."
+  },
+  "gates_on_main": {
+    "go_build": "rc=0 (this tick)",
+    "go_vet": "rc=0 (this tick)",
+    "product_tree_note": "product tree unchanged since 046a9f6 (all later commits board/manifest-only), on which the sibling tick gated selfcheck PASS + go test ./cmd/trouble -short ok 16.620s + boardctl validate OK 232 tolerated",
+    "boardctl_validate": "re-run after this tick's event append (result in tick report)"
+  },
+  "ci_state_at_manifest": {
+    "remote": "git@github.com:trouble-agent/trouble (org/repo trouble-agent/trouble)",
+    "exact_head": "efb90c3 run 47961523006 completed/success at 01:19:07Z (sibling closeout commit) — no failures in recent window, no INT-CI row owed",
+    "closeout_commit": "CI queried by exact headSha AFTER this tick's push; terminal result reported in the tick report and handoff"
+  },
+  "off_by_one": "nothing non-trivial debugged this tick — no submission owed",
+  "worker_seat_note": "no worker dispatched; morph-kimik31@morph pin unexercised this tick",
+  "push_state": "pushes ACTIVE per the 11-26 NO-PUSH-LAW verdict (law 2 first-push-block STALE; reconfirmed by hosted PR #1 + green CI); closeout commit pushed and parity-proven this tick",
+  "next_action": "Owner decisions still gate all 22 pending rows. Highest-value unblocks: (1) TRBL-150 GATE-1 decision; (2) RELEASE-012 battery-green action (fresh trouble-qa battery at release head — releng carries NO-CUT on the battery-green clause); (3) qa-foreman bunker-qa.sh harness-class rows stay routed to the trouble-qa lane; (4) dedicated gitreins TRBL-073 stale-pending residue reconciliation pass."
+}

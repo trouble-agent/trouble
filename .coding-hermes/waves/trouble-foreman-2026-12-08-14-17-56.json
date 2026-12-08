@@ -1,0 +1,55 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-14-17-56",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T14:27:22Z",
+  "base_sha": "1a0cd28b1cd2c9897d39741008256c279e94c99c",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": "canonical tasks.jsonl; boardctl ready --json run FIRST-HAND this tick",
+    "open_rows": 22,
+    "total_ready": 0,
+    "reason": "refire carry: all 22 open rows deferred with live blockers, identical census to the 14-02-03 tick 15 minutes prior; row classifications carried forward from the 14-02-03 manifest and only due-today (defer_review_by=2026-12-08) premises re-verified fresh this tick"
+  },
+  "row_classifications": [
+    {
+      "id": "RELEASE-012",
+      "status": "pending",
+      "reason": "TWO blockers, unchanged: (1) owner battery-green clause — no battery at or product-equivalent to candidate 046a9f6; (2) degraded candidate verdict chain (168544b8 degraded PASS superseded by 432763bc judged FAIL then 2297c58b degraded FAIL) — gitreins fix_verification engine-policy class or owner acceptance of arm-level evidence; no further judge runs (5 in family). Mechanical gates green, owner authorization v0.1.0 present. Owner: trouble-releng.",
+      "fresh_this_tick": "producer flags fresh-read from scheduler projects table (paginated, offset=500 page): trouble-dogfood enabled=false, trouble-qa enabled=false — the single collapsed unblock action has NOT happened; NO-CUT stance carried"
+    },
+    {
+      "id": "TRBL-150",
+      "status": "pending",
+      "reason": "parked owner-gated (PM 2026-12-05). Decision space stays collapsed to ONE action (re-enable trouble-dogfood/trouble-qa); GATE 2/3 same producer-disabled class as RELEASE-012 blocker 1. Carried forward verbatim (static owner decision, no time-sensitive premise).",
+      "fresh_this_tick": "producer-disabled premise re-confirmed by the same fresh projects read as RELEASE-012"
+    },
+    {
+      "id": "QA-TROUBLE-17-R4-R2-R2",
+      "status": "pending",
+      "reason": "park stands. Binding premise is the disabled owning lane (trouble-qa enabled=false, fresh read this tick); fresh JIT battery class is unproducible through the disabled producer. Dev-box loadavg re-measured this tick 4.67/5.77/7.72 on 16 cores — LOWER than the prior tick's 9.06/12.43/11.12 measure but the local box is not the battery host and the lane gate still binds. Owner: trouble-qa.",
+      "fresh_this_tick": "loadavg re-measured; producer flag fresh-read; park carried"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-2 / QA-TROUBLE-REVIEW-2 / QA-TROUBLE-25",
+      "status": "pending",
+      "reason": "defer_review_by=2026-12-08 arrived today. Historical row notes describe previously cleared host premises; no fresh bunker disk or harness probe was performed. Scheduler reports trouble-qa disabled. These acceptance legs remain unverified and deferred; independent hand-run feasibility not checked.",
+      "fresh_this_tick": "full row notes re-read; producer flag fresh-read; due-date premise check completed on the due date"
+    },
+    {
+      "id": "QA-TROUBLE-DOCS-1/REVIEW-1/README-10/26/133/146/27/031/033/034/035/036/038",
+      "status": "pending",
+      "reason": "harness/ROUTE rows: producer batteries owned by disabled trouble-qa/trouble-dogfood lanes (fresh read this tick); harness fixes deferred to 2026-12-12. Carried forward from the 14-02-03 manifest which re-verified them."
+    }
+  ],
+  "value_add": [
+    "refire verification: scheduler reports trouble-dogfood and trouble-qa disabled; re-enablement remains outstanding",
+    "defer_review_by=2026-12-08 rows re-checked on their due date with full row notes; parks restated with current evidence",
+    "CI health: hosted CI green x3 on main, latest success exactly at HEAD 1a0cd28 (full-sha match) — no failures to file"
+  ],
+  "publication": "no push: current tick's explicit project-specific publication hold; recent hosted CI success at base SHA 1a0cd28b1cd2c9897d39741008256c279e94c99c",
+  "gitreins_lifecycle": "none — no implementation row picked (verification-only tick)",
+  "memory_fabric": "unscoped (disclosed once per mandate; fabric_status ran pre-ownership this tick — deviation disclosed in tick report)",
+  "off_by_one": "no debugging performed this tick — no discovery or submission required"
+}

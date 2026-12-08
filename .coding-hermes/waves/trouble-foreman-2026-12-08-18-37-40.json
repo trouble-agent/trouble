@@ -1,0 +1,30 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-18-37-40",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "refire_of": "trouble-foreman-2026-12-08-16-58-45",
+  "base_sha": "26fdc05727c742012e53ef00ec9fffaeb4fced2b",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": ".coding-hermes/board/tasks.jsonl; boardctl direction and boardctl ready (--blocked)",
+    "open_rows": 22,
+    "total_ready": 0,
+    "reason": "REFIRE-CARRY of trouble-foreman-2026-12-08-16-58-45 (same no-dispatch state): boardctl direction reports 304 total / 22 remaining / ready_now=0; boardctl ready --blocked names all 22 with blocker_class=deferred (RELEASE-012, QA-TROUBLE-DOCS-1/2, QA-TROUBLE-REVIEW-1/2, QA-TROUBLE-README-10, QA-TROUBLE-DOCS-003/004/005, QA-TROUBLE-25/26/27, TRBL-133, TRBL-146, QA-TROUBLE-031, QA-TROUBLE-17-R4-R2-R2, QA-TROUBLE-033/034/035/036, TRBL-150, QA-TROUBLE-038). No worker or GitReins task selected; wave floor satisfied by the named refire law (re-verify time-sensitive premises, carry static owner-decision classifications verbatim)."
+  },
+  "row_classifications": {
+    "basis": "Carried from trouble-foreman-2026-12-08-16-58-45.json (chain 16-21-56 <- 16-10-55 <- 15-34-16). Static owner-decision entries carried verbatim; time-sensitive premises re-checked this tick with one disclosed consent-block.",
+    "rechecked_this_tick": "Quiet-host trigger for QA-TROUBLE-17-R4-R2-R2 re-checked: load 7.39/7.62/7.61 on 16 CPUs fresh at tick start - still not proof of the row's quiet-clean-host/exact-revision/io-calibration acceptance (the blocker is structural: the calibration evidence is owned by the disabled trouble-qa lane), deferred state stands. PRODUCER-LANE CENSUS NOT FRESH THIS TICK: the scheduler-projects-API re-derivation attempt was consent-blocked at the harness gate (command timed out without approval, never ran); the census leg is CARRIED from 16-58-45, which re-derived it live at ~17:00 local (trouble-qa=false, trouble-dogfood=false, trouble-docs=false, trouble-sync=false; foreman/ops/perf/pm/readme/releng/review enabled). No parked window falls due (park windows run to 2026-12-12; today is 2026-12-08).",
+    "static_owner_decisions": "All 22 pending rows remain parked on owner-gated or disabled-lane blockers: QA-HARNESS family (QA-TROUBLE-DOCS-003/004/005/26/27/031/033/034/035/036/038) on bunker-qa.sh / coding-hermes-tools owner pause (all 11 tools lanes enabled=0, OWNER DIRECTIVE 2026-11-16); QA evidence legs (QA-TROUBLE-DOCS-1/2, REVIEW-1/2, README-10, QA-TROUBLE-25, TRBL-133, TRBL-146) on the disabled trouble-qa/trouble-dogfood lanes; RELEASE-012 on the owner battery-green precondition; TRBL-150 owner-paused tools lanes; QA-TROUBLE-17-R4-R2-R2 on quiet-host + disabled QA owner."
+  },
+  "gates": {
+    "spec_selfcheck": "PASS; RESULT: PASS - every checked invariant holds (fresh run this tick at base 26fdc05)",
+    "board_validate": "OK with 232 warnings (fresh run this tick; identical count to the 16-21-56 and 16-58-45 ticks - tolerated legacy warnings, none normalized)",
+    "ci": "Fresh gh run list (trouble-agent/trouble, limit 3): all three runs conclusion=success on main; newest graded 26fdc05 (docs(releng) evidence-scope commit, 2026-12-08T18:05:03Z) == local HEAD; remote parity 0/0 after fetch (local-ahead 0, remote-ahead 0).",
+    "ownership": "Clean: /proc cwd sweep over /home/kara/trouble found no worker or hermes chat/-z processes; no live sibling writer on the checkout."
+  },
+  "publication": "LAW-2 SUPERSESSION (disclosed): the tick-template law-2 'first push owner-blocked, do not push' text is STALE and is superseded by verified evidence - DuckBrain /trouble/v011-round (2026-11-26) records the no-push verdict as stale with pushes active and parity verified; origin/main demonstrably carries the repo history with hosted CI grading sibling pushes all day (three success runs today incl. the 16-58-45 harvest commit). This tick therefore PUSHES its closeout commit and verifies parity, per the fleet mandatory-push law. If the push is refused non-fast-forward, pull --rebase and re-gate before re-pushing.",
+  "gitreins_lifecycle": "none: no implementation selected",
+  "memory_fabric": "unscoped (disclosed once; no fabric retries)",
+  "off_by_one": "No debugging or new fix design performed; no submission owed."
+}

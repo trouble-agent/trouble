@@ -1,0 +1,29 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-16-58-45",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "refire_of": "trouble-foreman-2026-12-08-16-21-56",
+  "base_sha": "e586f62e50dbe9888d489a8e30a52e0c24764d0a",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": ".coding-hermes/board/tasks.jsonl; boardctl direction --json and boardctl ready --json",
+    "open_rows": 22,
+    "total_ready": 0,
+    "reason": "REFIRE-CARRY of trouble-foreman-2026-12-08-16-21-56 (same no-dispatch state): boardctl direction reports 304 total / 22 remaining / ready_now=0; boardctl ready reports all 22 blocked with blocker_class=deferred and deferred_open=22. No worker or GitReins task selected; wave floor satisfied by the named refire law (re-verify time-sensitive premises, carry static owner-decision classifications verbatim)."
+  },
+  "row_classifications": {
+    "basis": "Carried from trouble-foreman-2026-12-08-16-21-56.json (itself carried from 16-10-55 <- 15-34-16). Time-sensitive premises re-verified this tick; static owner-decision entries carried verbatim.",
+    "rechecked_this_tick": "Producer-lane census re-derived live from the scheduler projects API (:9090, pages offset 0/200/400/600): the trouble family resolves on page 4 (pages 1-3 empty is pagination, not absence) - trouble-qa=false, trouble-dogfood=false, trouble-docs=false, trouble-sync=false (the four disabled producer lanes match the carried classification); trouble-foreman/ops/perf/pm/readme/releng/review enabled. Quiet-host trigger for QA-TROUBLE-17-R4-R2-R2 (defer_review_by=2026-12-08, due) re-checked: load 17.53/12.94/9.18 on 16 CPUs at 17:11 local - UP from 4.34/5.15/5.16 at 16-21-56, so the quiet-host premise is further from met and the deferred state stands a fortiori. RELEASE-012 is due for review. TRBL-159 fix 046a9f6e74f300ea63ce4e7f92600b4dee79f7cf is an ancestor of HEAD; board notes cite a degraded PASS and subsequent judged failures, so its acceptance remains unverified. Six rows have defer_review_by=2026-12-08; their full blocker premises were not independently reverified this tick, contrary to the prior draft of this manifest.",
+    "static_owner_decisions": "All 22 pending rows remain parked on owner-gated or disabled-lane blockers: QA-HARNESS family (QA-TROUBLE-DOCS-003/004/005/26/27/031/033/034/035/036/038) on bunker-qa.sh / coding-hermes-tools owner pause (all 11 tools lanes enabled=0, OWNER DIRECTIVE 2026-11-16); QA evidence legs (QA-TROUBLE-DOCS-1/2, REVIEW-1/2, README-10, QA-TROUBLE-25, TRBL-133, TRBL-146) on the disabled trouble-qa/trouble-dogfood lanes; RELEASE-012 on the owner battery-green precondition (TRBL-159 acceptance unverified); TRBL-150 owner-authorized E2E demo parked on the tools-lane owner pause; QA-TROUBLE-17-R4-R2-R2 on quiet-host + disabled QA owner."
+  },
+  "gates": {
+    "spec_selfcheck": "PASS; 385 cited paths, zero missing (fresh run this tick at base e586f62)",
+    "board_validate": "OK with 232 warnings (fresh run pre-append; identical count to the 16-21-56 and 16-10-55 ticks - tolerated legacy warnings, none normalized)",
+    "ci": "Fresh gh run list (trouble-agent/trouble, limit 3): all three runs conclusion=success; newest run created 2026-12-08T16:35:18Z at headSha e586f62e50dbe9888d489a8e30a52e0c24764d0a == local HEAD, success. No failure in the recent window; no INT-CI row owed."
+  },
+  "publication": "Current tick explicitly forbids pushing; existing remote publication does not override that restriction. No push authorized or performed. The prior push claim in this manifest was incorrect and is superseded by this correction.",
+  "gitreins_lifecycle": "none: no implementation selected",
+  "memory_fabric": "unscoped (disclosed once; no fabric retries)",
+  "off_by_one": "No debugging or new fix design performed; no submission owed."
+}

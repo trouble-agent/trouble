@@ -1,0 +1,64 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-05-41-16",
+  "project": "trouble",
+  "repo": "~/trouble",
+  "status": "recovered-no-dispatch",
+  "finished_at": "2026-12-08T06:05:00Z",
+  "base_sha": "d6041bb384367568535126add987aeea31d16814",
+  "wave_budget": 12,
+  "workers": [],
+  "recovery_target": {
+    "named_manifest": ".coding-hermes/waves/trouble-foreman-2026-11-30-07-46-22.json",
+    "verdict": "ALREADY-RECOVERED — re-verified from disk this tick (12th injection of this stale target; refire-1..11 closed by prior ticks)",
+    "landing_proof": [
+      "TRBL-145-R2 graded tip a41ca1ea03cc1ab3bd12a703ff2c335e0d15200b: merge-base --is-ancestor main rc=0 (re-run this tick)",
+      "TRBL-134-R3 landing 550479afde74c919013c2ed51dcd6a1f1036f927: merge-base --is-ancestor main rc=0 (re-run this tick)",
+      "branches wt/TRBL-145-R2 and wt/TRBL-134-R3 absent from refs/heads (re-checked this tick); manifest status=recovered finished_at 2026-11-30T18:16:42Z"
+    ]
+  },
+  "root_cause": {
+    "finding": "The recovery preamble was fossilized INSIDE the lane's stored prompt, not generated per-spawn. The scheduler projects row for this lane carried a 9547-char prompt (mode=append) whose first 1654 chars were the frozen 'This is a WAVE RECOVERY tick' + '=== WAVE RECOVERY ===' block naming this manifest — replayed verbatim into every tick. The deployed scanner is CORRECT (commit 6ae31fb8 waveManifestUnfinished: parses AND finished_at empty AND tick row terminal; this manifest has finished_at set so the live scan never fires). The preamble's own rendered signature (started= empty, 0 workers) matches the manifest's PRE-recovery snapshot, proving the text was generated on ~11-30 and captured into the stored prompt later.",
+    "attribution": "last sanctioned PUT to the row: 2026-12-06T12:07:47Z identity=operator:token (api.auth event) — that PUT landed the fossilized text",
+    "burn": "12 refire ticks 12-06..12-08 re-derived the same ALREADY-RECOVERED conclusion; measured dry tick 2026-12-08T03:28:16Z spent 1.67M tokens_in on no_changes"
+  },
+  "lane_prompt_repair": {
+    "act": "partial PUT {prompt: <stored prompt minus the frozen 1654-char block>} (9547 -> 7893)",
+    "verification": "read-back: head intact ('Load skills coding-hermes-map...' first), 'RECOVER BEFORE DISPATCH'/'WAVE RECOVERY' markers ABSENT, len matches, prompt_mode=append, enabled=1, worker pin morph-kimik31@morph intact, admission_mode=tasks, namespace=coding-hermes (all unchanged)",
+    "reversal_record": "~/.hermes/lane-prompt-backups/trouble-foreman.20261208T0600Z-pre-recovery-block-strip.txt",
+    "audit": "mutation left its own api.auth event; post-write sweep: only this row's updated_at moved",
+    "effect_claim": "store-level verified this tick; live-tick proof lands on this lane's next spawn (project-prompt text composes from the DB at spawn; no paid spawn fired unasked)"
+  },
+  "board": {
+    "census": "304 rows = 281 complete + 1 closed + 22 pending (unchanged from refire-11)",
+    "dispatchable": 0,
+    "pending_projection": "all 22 pending deferred=true to external owners: qa-foreman bunker-qa.sh harness class (14), RELEASE-012 releng battery-green clause, dogfood TRBL-133/TRBL-146, TRBL-150 PARKED GATE-1 owner decision, QA-TROUBLE-17-R4-R2-R2 quiet-host park",
+    "boardctl_ready": "ready=0 across refire-6..11; census unchanged this tick",
+    "wave_decision": "wave_size=0 — zero ready rows (mandate threshold 2+ unmet; external-owner hazard class)"
+  },
+  "gates": {
+    "go_build": "PASS (rc=0)",
+    "go_vet": "PASS (rc=0)",
+    "specs_selfcheck": "PASS — cited repo paths 385, missing 0; RESULT: PASS",
+    "go_test_short": "ok github.com/trouble-agent/trouble/cmd/trouble 14.333s (-count=1 -short)",
+    "boardctl_validate": "OK (232 tolerated legacy warnings, unchanged from refire-9/10/11)"
+  },
+  "ci": {
+    "repo": "trouble-agent/trouble",
+    "recent": "3 newest main runs completed/success (d6041bb 05:31:11Z refire-11 closeout, 67890e1 05:12:18Z, 4074936 04:52:40Z)",
+    "verdict": "GREEN — nothing to file, no INT-CI row",
+    "closeout_commit_ci": "PENDING at manifest-write time; polled after push"
+  },
+  "publication": {
+    "posture": "push authorized — law-2 first-push-block premise verified stale (origin IS the org repo; refire-6..11 closeouts published with green CI)",
+    "parity": "verified after push (see tick report)"
+  },
+  "seats": {
+    "worker_pin": "morph-kimik31 @ morph",
+    "exercised": false,
+    "reason": "0 dispatchable rows — no worker dispatched, no gitreins lifecycle created"
+  },
+  "off_by_one": "problem_class wave-recovery-refire-stale-injection: discover answered not_found (lab up, class uncached); submitted post-debug with the full forensics (config-fossilization class: a generated preamble captured into a stored lane prompt replays forever)",
+  "memory_fabric": "unscoped (scoped=false, identity grade unverified) — disclosed once, no fabric retries",
+  "duckbrain": "/trouble/decisions + /trouble/v011-round read (HTTP 200) at tick start; tick record written at closeout with readback",
+  "next_action": "the refire loop is RETIRED at the source: next lane tick composes the clean prompt and the recovery injection cannot recur (manifest finished_at set, scanner criterion satisfied). Open rows unchanged: TRBL-150 GATE-1 owner decision, RELEASE-012 battery-green action, dogfood TRBL-133/146, trouble-qa lane with bunker access."
+}

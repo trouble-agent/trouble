@@ -116,6 +116,15 @@ type Flow struct {
 	// the spawn registries; the promote records are the durable trail.
 	promotes map[string]types.Promotion
 
+	// loopGate is the loop-completion sweep's edge memory (TRBL-159): the
+	// terminal transition and every run-loop drain re-ask the gate only for
+	// a loop whose last verdict was deploy_pending — "done" (the leg's
+	// deployed receipt closed the loop) and "refused" (the leg's typed,
+	// process-static refusal) are both settled, and neither is re-armed.
+	// In-memory like the registries above; the loop_done records are the
+	// durable trail.
+	loopGate map[string]string
+
 	// spool is the flow-owned durable dispatch queue (§3.9a): non-nil only when
 	// the composition root wired a store this subsystem can REPLAY. A sink that
 	// only implements Enqueue is not durability, and spoolPut says so.
@@ -149,8 +158,8 @@ func NewFlowWithBounds(cfg types.FlowConfig, autonomy types.AutonomyGates, b Spo
 		boards: map[string]*boardIndex{}, leases: map[string]types.HotfixLease{},
 		spawnSeq: map[string]types.SpawnRequest{}, bySig: map[string]types.SpawnRequest{},
 		inflight: map[string]bool{}, spoolInflight: map[string]bool{},
-		promotes: map[string]types.Promotion{},
-		repoMu:   map[string]chan struct{}{},
+		promotes: map[string]types.Promotion{}, loopGate: map[string]string{},
+		repoMu: map[string]chan struct{}{},
 	}, nil
 }
 

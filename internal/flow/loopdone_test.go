@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/trouble-agent/trouble/internal/deploy"
 	"github.com/trouble-agent/trouble/internal/types"
@@ -202,6 +203,95 @@ func TestCompleteLoopRequiresTheDeployDecision(t *testing.T) {
 	lr2 := loopDoneRecord(fx.rec, types.KFlow)
 	mustEqual(t, lr2["loop_done"], true, "gate record loop_done after the deployed receipt")
 	mustEqual(t, lr2["spawn_id"], sp.ID, "the closed loop is the same incident's")
+}
+
+// TestLoopCompletionGateOnTheProductionPath is AC-3's wiring proof: the gate
+// is driven by the PRODUCTION path — this test never calls CompleteLoop.
+// Half 1 is the spawn state machine's terminal transition: Spawn then Promote
+// runs the gate, and a merged fix whose running binary still reports the
+// pre-fix revision yields loop_done=false over the leg's deploy_pending
+// chain. Half 2 is the flow's own run loop: Run's drain sweep re-asks the
+// gate, and once the leg returns a deployed receipt the same incident's loop
+// closes (loop_done=true).
+func TestLoopCompletionGateOnTheProductionPath(t *testing.T) {
+	ctx := context.Background()
+
+	fx := newFixtureBounds(t, nil, SpoolBounds{ReplayEvery: 2 * time.Millisecond})
+	fx.mergeCommit = func(types.SpawnRequest) (string, error) { return fixedRev, nil }
+	leg, legRec, ready, _ := gateLeg(t, fx.repo)
+	fx.flow.deps.Deploy = leg
+
+	sp, err := fx.flow.Spawn(ctx, fx.spawnReq(""))
+	if err != nil {
+		t.Fatalf("Spawn: %v", err)
+	}
+	p, err := fx.flow.Promote(ctx, sp.ID, "promote")
+	if err != nil {
+		t.Fatalf("Promote: %v", err)
+	}
+	mustEqual(t, p.Decision, types.PromoteDone, "promotion decision")
+
+	// Half 1 — the terminal transition itself ran the gate: no sweep has
+	// run and no test line named the gate, so the verdict below exists only
+	// if the production promote path called it. The running binary is behind
+	// the merge: loop_done=false plus the leg's deploy_pending chain, and
+	// never a deployed receipt.
+	lr := loopDoneRecord(fx.rec, types.KFlow)
+	if lr == nil {
+		t.Fatalf("the promotion's terminal transition must run the completion gate: no stage=loop_done record")
+	}
+	mustEqual(t, lr["loop_done"], false, "gate record loop_done")
+	mustEqual(t, lr["decision"], types.DeployStatusPending, "gate record decision")
+	mustEqual(t, lr["merge_commit"], fixedRev, "gate record merge commit")
+	mustEqual(t, lr["spawn_id"], sp.ID, "gate record spawn id")
+	got := legStatuses(legRec)
+	if len(got) == 0 {
+		t.Fatalf("the promotion path must have run the deploy leg: no deploy records")
+	}
+	for _, d := range legRec.ofKind(types.KDeploy) {
+		if d.Payload["status"] == types.DeployStatusDone {
+			t.Fatalf("the leg recorded a deployed receipt while the binary was behind: %v", d.Payload)
+		}
+		mustEqual(t, d.Payload["status"], types.DeployStatusPending, "leg record status")
+		mustEqual(t, d.Payload["merge_commit"], fixedRev, "leg record merge commit")
+	}
+	first := legRec.ofKind(types.KDeploy)[0]
+	mustEqual(t, first.Payload["reason"], "running_binary_behind_merge", "first pending reason")
+	mustEqual(t, first.Payload["running_revision"], behindRev, "the pre-fix revision the binary reports")
+
+	// Half 2 — the flow's own run loop re-asks the gate. The deploy can now
+	// land (the fixture's action copies the fixed build over the deployed
+	// path and the fault-class marker appears); Run's drain sweep is what
+	// carries the same incident from pending to done.
+	if err := os.WriteFile(ready, []byte("ok"), 0o644); err != nil {
+		t.Fatalf("arm the fixture deploy: %v", err)
+	}
+	rctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go fx.flow.Run(rctx)
+	deadline := time.Now().Add(15 * time.Second)
+	for {
+		lr := loopDoneRecord(fx.rec, types.KFlow)
+		if lr != nil && lr["loop_done"] == true {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the run loop's sweep never closed the loop; last gate record = %v", lr)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	cancel()
+	lr2 := loopDoneRecord(fx.rec, types.KFlow)
+	mustEqual(t, lr2["loop_done"], true, "gate record loop_done after the deployed receipt")
+	mustEqual(t, lr2["spawn_id"], sp.ID, "the closed loop is the same incident's")
+	mustEqual(t, lr2["merge_commit"], fixedRev, "the closed loop binds the promotion's merge commit")
+	last := legRec.last(types.KDeploy)
+	if last == nil || last["status"] != types.DeployStatusDone {
+		t.Fatalf("last leg record = %v, want deployed", last)
+	}
+	mustEqual(t, last["receipt_revision"], fixedRev, "receipt revision")
+	mustEqual(t, last["recovered"], true, "receipt recovery")
+	mustEqual(t, last["receipt_exit"], 0, "receipt exit")
 }
 
 // TestCompleteLoopRefusals pins the gate's refusal posture: an unknown spawn,

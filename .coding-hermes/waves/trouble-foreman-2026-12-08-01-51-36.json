@@ -46,5 +46,13 @@
   "off_by_one": "nothing non-trivial debugged this tick — no submission owed",
   "worker_seat_note": "no worker dispatched; morph-kimik31@morph pin unexercised this tick",
   "push_state": "pushes ACTIVE per the 11-26 NO-PUSH-LAW verdict (law 2 first-push-block STALE; reconfirmed by hosted PR #1 + green CI); this tick's closeout commit pushed and parity-proven",
-  "next_action": "Owner decisions still gate all 22 pending rows. Highest-value unblocks: (1) TRBL-150 GATE-1 decision (re-enable coding-hermes-tools-foreman, authorize cross-repo harness edit, or narrow to the trouble-repo slice per TRBL-152 verdict 380ab472); (2) RELEASE-012 battery-green action (one fresh trouble-qa battery at release head — releng carries NO-CUT on the battery-green clause); (3) qa-foreman bunker-qa.sh harness-class rows stay routed to the trouble-qa lane; (4) dedicated gitreins TRBL-073 stale-pending residue reconciliation pass (owner-authorized)."
+  "next_action": "Owner decisions still gate all 22 pending rows. Highest-value unblocks: (1) TRBL-150 GATE-1 decision (re-enable coding-hermes-tools-foreman, authorize cross-repo harness edit, or narrow to the trouble-repo slice per TRBL-152 verdict 380ab472); (2) RELEASE-012 battery-green action (one fresh trouble-qa battery at release head — releng carries NO-CUT on the battery-green clause); (3) qa-foreman bunker-qa.sh harness-class rows stay routed to the trouble-qa lane; (4) dedicated gitreins TRBL-073 stale-pending residue reconciliation pass (owner-authorized).",
+  "status": "recovered",
+  "finished_at": "2026-12-08T02:30:00Z",
+  "recovery_stamp": {
+    "stamped_by_tick": "trouble-foreman-2026-12-08-02-24-47",
+    "shape": "typed roster EMPTY (workers=[], tasks=null); was unstamped (no status/finished_at keys)",
+    "proof": "its own acts landed in closeout commit 40a0371 (origin/main, parity 0/0 at this tick's census) with exact-head CI run 47967572583 completed/success",
+    "content_preserved": "every pre-existing key left byte-identical; this stamp adds only status/finished_at/recovery_stamp"
+  }
 }

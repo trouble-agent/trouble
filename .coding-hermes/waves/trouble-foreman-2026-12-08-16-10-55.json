@@ -1,0 +1,15 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-16-10-55",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "base_sha": "a80ed950f71c5de76a1228c0c12c4c861ce0dbe0",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {"source": ".coding-hermes/board/tasks.jsonl; boardctl ready and direction", "open_rows": 22, "total_ready": 0, "reason": "All pending rows are deferred; no worker or GitReins task selected."},
+  "row_classifications": {"basis": "Carried from trouble-foreman-2026-12-08-15-34-16.json, not independently revalidated row by row.", "time_sensitive": "Scheduler project page containing all trouble family names reports trouble-qa, trouble-dogfood, trouble-docs and trouble-sync disabled. QA-TROUBLE-17-R4-R2-R2 requires a quiet clean host, exact revision, and calibration; 1-minute load 6.47 on 16 CPUs alone does not prove these conditions. No battery or manual-run feasibility checked."},
+  "gates": {"spec_selfcheck": "PASS; 385 cited paths, zero missing", "board_validate": "OK with 232 warnings", "ci": "Base a80ed950f71c5de76a1228c0c12c4c861ce0dbe0: GitHub Actions run 48097711208 completed success; three latest runs succeeded."},
+  "publication": "Current tick explicitly forbids pushing; no push. Historical /trouble/v011-round record says earlier pushes were active; it does not override this tick's explicit restriction.",
+  "gitreins_lifecycle": "none: no implementation selected",
+  "memory_fabric": "unscoped",
+  "off_by_one": "No debugging or new fix design performed."
+}

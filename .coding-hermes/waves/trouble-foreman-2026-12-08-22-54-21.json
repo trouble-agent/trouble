@@ -1,0 +1,45 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-22-54-21",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "refire_carry": {
+    "carried_from": "trouble-foreman-2026-12-08-22-10-12",
+    "note": "Same no-dispatch state as prior sibling: zero ready, 22 deferred. Time-sensitive premises re-verified live this tick (defer_review_by dates via jq on the live board, gates, CI, publication parity)."
+  },
+  "base_sha": "a69d5e70b4b5c39a64bd78bf78e193badd302fc8",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": ".coding-hermes/board/tasks.jsonl via jq projection (statuses + defer_review_by re-read live this tick)",
+    "total_rows": 304,
+    "open_rows": 22,
+    "total_ready": 0,
+    "deferred_open": 22,
+    "reason": "All 22 open rows carry future defer_review_by parks re-read from the live board this tick: 16 rows due 2026-12-12, 6 rows due 2026-12-15; today is 2026-12-08, none due - no park re-probes owed. Remaining rows are owner-lane routes (coding-hermes-tools lanes enabled=0 under OWNER DIRECTIVE 2026-11-16; trouble-qa/dogfood owner lanes last ticked dry_run) or owner decisions (RELEASE-012 cut authorization, TRBL-150 bunker scheduling). Wave size 0 clause: 'zero dispatchable ready rows on the board'."
+  },
+  "gates": {
+    "go_build": "PASS (go build ./..., exit 0)",
+    "go_vet": "PASS (go vet ./..., exit 0)",
+    "spec_selfcheck": "PASS (specs/tools/selfcheck.py: RESULT: PASS - every checked invariant holds)"
+  },
+  "ci": {
+    "repository": "github.com/trouble-agent/trouble",
+    "observed": "3/3 recent runs completed success (gh run list, 2026-12-08T22:57Z)",
+    "exact_head": "newest run created 2026-12-08T22:16:37Z, conclusion=success, displayTitle 'board: record trouble no-dispatch foreman tick', grades a69d5e7 == local HEAD == origin/main (ahead 0 after fetch)",
+    "failures_to_file": "none"
+  },
+  "worktree_census": {
+    "finding": "Two non-kanban spent worktrees verified clean (git status empty) with tips NOT on main: ~/worktrees/trouble-TRBL-099 @ 921e9f9 and ~/worktrees/trouble-TRBL-105 @ e3334b5.",
+    "disposition": "SAFE-TO-REAP, not reaped this tick: their board rows are complete with DIFFERENT landed hashes (TRBL-099 -> 1703de8, TRBL-105 -> 1b00cfa), so the worktree tips are superseded orphan attempts and the trees hold no uncommitted work. Left for the worktree-hygiene cron 9a718ab9e0d4; kanban-era .worktrees/ untouched per project law 4."
+  },
+  "publication": {
+    "state": "origin/main == local HEAD a69d5e7 pre-receipt (git fetch + rev-list ahead 0).",
+    "this_tick": "Receipt commit for this tick pushed as a routine ff push of main per standing practice (all recent board receipts published and CI-covered); parity re-verified post-push in the tick report. Owner ruling on history-rewrite/publication (project law 2) remains requested; law 2's 'first push pending' premise remains disproved by active publication."
+  },
+  "gitreins_lifecycle": "None: no implementation selected.",
+  "memory_fabric": "unscoped",
+  "duckbrain_handoff": "/trouble/decisions (rolling narration key; read this tick with explicit namespace=trouble; write post-push)",
+  "security_carry": "Prior tick disclosure stands: foreman-status DuckBrain token was exposed in a past session's tool output; authorized rotation remains an owner action.",
+  "off_by_one": "No debugging performed this tick (carry tick, zero dispatches) - no post-debug submission owed.",
+  "next_action": "Next tick: if still zero-ready, REFIRE-CARRY this manifest; 2026-12-12 park-review wave (16 rows) is the next actionable window. Owner actions pending: (1) history-rewrite/publication ruling, (2) foreman-status token rotation, (3) TRBL-150 bunker scheduling, (4) coding-hermes-tools lane re-enable ruling that unblocks the 11-row harness family."
+}

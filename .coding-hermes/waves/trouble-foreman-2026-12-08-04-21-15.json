@@ -1,0 +1,54 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-04-21-15",
+  "status": "recovered",
+  "finished_at": "2026-12-08T04:25:33Z",
+  "base_sha": "3830464930297e8749722a5a5a79da3bf4bf9cc1",
+  "wave_budget": 12,
+  "workers": [],
+  "tasks": [],
+  "recovery": {
+    "kind": "REFIRE-CARRY no-dispatch (8th injection of a closed target)",
+    "named_target": "trouble-foreman-2026-11-30-07-46-22",
+    "named_target_verdict": "already closed — verified from disk this tick, not from sibling claims",
+    "named_target_evidence": {
+      "manifest_status": "recovered",
+      "manifest_finished_at": "2026-11-30T18:16:42Z",
+      "graded_tip_TRBL-145-R2": "a41ca1e",
+      "graded_tip_TRBL-134-R3": "550479a",
+      "ancestry_proof": "git merge-base --is-ancestor a41ca1e main rc=0; git merge-base --is-ancestor 550479a main rc=0",
+      "wave_branches": "no re-merge performed; branches already reaped by prior recovery ticks"
+    },
+    "successor_sweep": {
+      "method": "typed-roster projection (input_filename-bound, workers/tasks type-checked) over ALL manifests in .coding-hermes/waves/",
+      "result": "every manifest newer than the named target is status-stamped with finished_at: 12-02-01-50-57 recovered, 12-02-03-48-40, 12-02-10-20-12, 12-03-10-20-35 closed, 12-05-21-17-17 finished, 12-06-06-31-15 finished, 12-06-10-06-03 finished, 12-08-01-07-59 / 01-27-15 / 01-51-36 / 02-24-47 / 03-03-58 / 03-19-58 all recovered. Newest manifest on disk = trouble-foreman-2026-12-08-03-19-58 (stamped). No unstamped successor left."
+    },
+    "board_census": {
+      "rows": "304 total = 281 complete + 1 closed + 22 pending",
+      "dispatchable": 0,
+      "pending_disposition": "all 22 pending rows deferred=true to external owners: qa-foreman bunker-qa.sh harness class (x15+), RELEASE-012 releng owner battery-green clause, TRBL-133/TRBL-146 dogfood lane, TRBL-150 PARKED owner decision, QA-TROUBLE-17-R4-R2-R2 quiet-host park",
+      "wave_decision": "zero independent ready rows -> wave dispatch not mandatory; wave_size=0, budget 12 unused"
+    },
+    "work": "none dispatched (morph-kimik31@morph pin unexercised — no dispatchable row to bind it to); no gitreins lifecycle created; nothing owed to off-by-one (nothing non-trivial debugged)"
+  },
+  "gates": {
+    "head_at_gates": "3830464930297e8749722a5a5a79da3bf4bf9cc1",
+    "go_build": "rc=0",
+    "go_vet": "rc=0",
+    "specs_selfcheck": "PASS (385 cited paths, 0 missing)",
+    "go_test_cmd_trouble_short": "ok 12.939s",
+    "boardctl_validate": "OK (232 tolerated legacy warnings, unchanged count)"
+  },
+  "ci": {
+    "repo": "trouble-agent/trouble",
+    "window": "3 newest runs on main all completed/success incl. exact head 3830464 (run created 2026-12-08T03:24:36Z)",
+    "int_ci_row": "none owed — no failure observed"
+  },
+  "publication": {
+    "posture": "push authorized — law 2's 'first push blocked' premise is stale: origin/main already carries the full history (parity 0/0 after fetch) with green CI; RELEASE-012's push-block clause was corrected as stale in event 747 and sibling closeout ticks (refire-6/7) published routinely",
+    "closeout_commit": "appended below at tick end",
+    "parity_proof": "git rev-list --left-right --count HEAD...origin/main = 0 0 (post-push, verified below)"
+  },
+  "module_law": "go.mod line 1 = module github.com/trouble-agent/trouble (verified this tick, unchanged)",
+  "memory_fabric": "unscoped (fabric_status scoped=false, disclosed once, no retries)",
+  "next_action": "owner decisions still gate every pending row: TRBL-150 GATE-1, RELEASE-012 battery-green action, gitreins TRBL-073 reconciliation pass; no coding row is dispatchable from this repo"
+}

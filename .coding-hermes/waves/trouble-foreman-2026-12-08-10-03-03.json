@@ -1,0 +1,70 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-10-03-03",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T10:14:00Z",
+  "base_sha": "76bfc09634dbae35ac07b7d945c4ceace877b9ec",
+  "wave_budget": 12,
+  "wave_size": 0,
+  "workers": [],
+  "selection": {
+    "boardctl_direction": {
+      "total": 304,
+      "remaining": 22,
+      "ready_now": 0
+    },
+    "boardctl_ready": {
+      "total_ready": 0,
+      "blocked_rows": 22,
+      "deferred_open": 22
+    },
+    "reason": "zero dispatchable rows (ninth consecutive): every open row is blocker_class=deferred (owner-gated or routed to another lane); wave floor 1 not triggered because no ready row exists; serial fallback likewise has nothing to pick"
+  },
+  "open_rows": [
+    {"id": "RELEASE-012", "class": "deferred", "owner": "trouble-releng + owner", "reason": "NO-CUT under battery-green precondition; defer_review_by 2026-12-08 rechecked this tick with the NEWEST releng evidence: pass-28 artifact 63072b2 + row rebind 76bfc09 (2026-12-08 09:51-09:53Z) re-affirm NO-CUT (battery clause + degraded verdict); premise HOLDS, deferral PRESERVED"},
+    {"id": "TRBL-150", "class": "deferred", "owner": "owner decision (GATE-1)", "reason": "E2E autonomy-loop demo: GATE-1 needs bunker-qa.sh edits in coding-hermes-tools, owner-paused; defer_review_by 2026-12-12 not yet due"},
+    {"id": "TRBL-133", "class": "deferred", "owner": "trouble-dogfood lane", "reason": "dogfood fresh-machine battery terminalization; harness fix needed; defer_review_by 2026-12-12"},
+    {"id": "TRBL-146", "class": "deferred", "owner": "trouble-dogfood lane", "reason": "SKIPPED install-bunker leg 2026-11-21; dogfood owner gate; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-DOCS-1", "class": "deferred", "owner": "qa-foreman (trouble-qa)", "reason": "battery launch timeout harness defect; coding workers cannot fix own battery; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-REVIEW-1", "class": "deferred", "owner": "qa-foreman (trouble-qa)", "reason": "battery launch refused: review path subdir of parent git repo; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-README-10", "class": "deferred", "owner": "qa-foreman (trouble-qa)", "reason": "second collect pass on harness driver; no product-tree change; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-DOCS-2", "class": "deferred", "owner": "trouble-qa", "reason": "docs QA battery run+collect on JIT bunker; defer_review_by 2026-12-08 rechecked this tick: no bunker battery capacity change observable from this lane; premise HOLDS, deferral PRESERVED"},
+    {"id": "QA-TROUBLE-REVIEW-2", "class": "deferred", "owner": "trouble-qa", "reason": "review QA battery run+collect on JIT bunker; defer_review_by 2026-12-08 rechecked this tick: same result as QA-TROUBLE-DOCS-2; premise HOLDS, deferral PRESERVED"},
+    {"id": "QA-TROUBLE-DOCS-003", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "docker_build cell false FAIL: DOCKER_HOST exported after mandatory cells; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-DOCS-004", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "chaos-disconnect pinned GOTOOLCHAIN=local vs go 1.26 requirement; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-DOCS-005", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "chaos-corruption probe skipped: throwaway state root under /tmp refused by product; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-25", "class": "deferred", "owner": "trouble-qa", "reason": "clean-JIT evidence leg at landed fix 3cb39b2 (fix already in tree, do not re-implement); defer_review_by 2026-12-08 rechecked this tick: fix still in tree, battery still qa-lane-owned; premise HOLDS, deferral PRESERVED"},
+    {"id": "QA-TROUBLE-26", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "ui-probe port list omits configured 7644; health-only verdicts; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-27", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "collect aborts after ONE failed ssh probe; 24 evidence rows discarded; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-031", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "battery ENOSPC on JIT agent; no free-space preflight in bunker-qa.sh; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-17-R4-R2-R2", "class": "deferred", "owner": "trouble-qa", "reason": "ledger throughput-floor recurrence: AC requires QUIET CLEAN host + exact revision f0c7a61 export + I/O calibration; defer_review_by 2026-12-08 rechecked this tick (load 3.60/4.22/4.55 on 16 cores — quiet-trigger CONTINUES MET, lowest reading of the day, but low load is only a trigger, not proof of quiet clean host/calibration); deferral PRESERVED, rerun belongs to owner trouble-qa"},
+    {"id": "QA-TROUBLE-033", "class": "deferred", "owner": "qa-foreman (harness)", "reason": "battery evidence copy lands untracked; fix surface is coding-hermes-tools (outside this repo's ls-files); defer_review_by 2026-12-08 rechecked this tick: premise HOLDS, deferral PRESERVED"},
+    {"id": "QA-TROUBLE-034", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "ci-act inner container lacks D-Bus/journald; fix target outside this repo's ls-files; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-035", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "toolchain-bootstrap cannot create venv (no ensurepip); fix surface in coding-hermes-tools; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-036", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "compose_config probed before compose plugin installed; defer_review_by 2026-12-12"},
+    {"id": "QA-TROUBLE-038", "class": "deferred", "owner": "qa-foreman/bunker-qa", "reason": "deployed bunker-qa.sh drifted from versioned coding-hermes-tools copy; defer_review_by 2026-12-12"}
+  ],
+  "gates": {
+    "go_build": "rc=0",
+    "go_vet": "rc=0",
+    "specs_selfcheck": "RESULT: PASS — every checked invariant holds (AC-37 P SPEC-01, SPEC-08)",
+    "boardctl_validate": "OK 304 tasks / 767 events / 3 fixtures / header parsed; tolerated legacy key-drift warnings unchanged",
+    "host_load_1m": 3.60
+  },
+  "ci": {
+    "repo": "trouble-agent/trouble",
+    "state": "green — 3 newest runs completed success (latest: 'board: RELEASE-012 pass-28 note + detail rebind' at 09:53:48Z, exact-head 76bfc09634dbae35ac07b7d945c4ceace877b9ec == this tick's base_sha); no failure, no INT-CI row filed"
+  },
+  "ownership": "canonical ownership receipt PASS: standalone porcelain clean; no operation markers except stale-benign ORIG_HEAD (mtime 2026-12-07 21:52:50 -0500, content 1e28bf4, ordinary commits after it in reflog, no op dir, left untouched); exact-cwd census zero foreign owners (CANONICAL_CENSUS_DONE); remote tip == local HEAD at base_sha via ls-remote (observed-only, hold active)",
+  "gitreins_lifecycle": "none — no picked task (zero ready rows); create/start/complete lifecycle not applicable to a no-dispatch tick",
+  "off_by_one": "not exercised — no non-trivial debugging this tick",
+  "publication_hold": "UNCHANGED from the 09-17-31 manifest: the 08:06 tick handoff reported the 2ca0fc9 push as UNAUTHORIZED and the owner push hold remains binding until the owner decides the push disposition + publication policy. THIS tick commits the manifest/event/header locally and does NOT push; publication stays owner-gated (tick-prompt law 2 and the newest handoff /trouble/decisions 2026-12-08T10:01:04Z agree on no-push). Local HEAD will run 1 commit ahead of origin/main after the closeout commit — expected under the hold, carried to the owner ruling.",
+  "fabric": "unscoped (identity grade undeclared, fail-closed quarantine) — disclosed once in report, no retries",
+  "next_action": "next tick: re-run boardctl ready; unblocks unchanged — owner decides the 2ca0fc9 push disposition + publication policy (gates ALL pushes incl. closeout commits), RELEASE-012 battery-green action stays with trouble-releng (pass-28 re-affirmed NO-CUT today), trouble-qa lane batteries incl. QA-TROUBLE-17-R4-R2-R2 quiet-host rerun (quiet-trigger met at load 3.60/16 — lowest of the day), coding-hermes-tools bunker-qa.sh fix surface (QA-TROUBLE-033/035/036/038) + deploy to ~/.hermes/scripts, TRBL-150 GATE-1 owner decision",
+  "residue": [
+    {"path": "~/worktrees/trouble-TRBL-099", "branch": "wt/TRBL-099 @ 921e9f9", "row": "TRBL-099", "row_status": "complete", "disposition": "stale unmerged evidence: go.mod 1.26.9 bump superseded by main go 1.26.11; worktree clean; left untouched (worktree-hygiene owns reaping)"},
+    {"path": "~/worktrees/trouble-TRBL-105", "branch": "wt/TRBL-105 @ e3334b5", "row": "TRBL-105", "row_status": "complete 2026-10-17", "disposition": "stale unmerged closed-row evidence; worktree clean; left untouched"},
+    {"path": ".worktrees/t_* (7 dirs)", "row_status": "n/a", "disposition": "legacy kanban-era worktrees, gitignored, left alone per project law 4"}
+  ],
+  "defer_review": "six rows carried defer_review_by 2026-12-08 (RELEASE-012, QA-TROUBLE-DOCS-2, QA-TROUBLE-REVIEW-2, QA-TROUBLE-25, QA-TROUBLE-17-R4-R2-R2, QA-TROUBLE-033) — all six rechecked this tick with fresh evidence where it exists (RELEASE-012: pass-28 landed 09:51Z, newer than the prior tick's pass-22 citation); ALL premises HOLD, all six remain deferred with owner re-triage owed by trouble-releng/trouble-qa/owner; no row un-deferred by this lane because every acceptance belongs to another lane's operator surface"
+}

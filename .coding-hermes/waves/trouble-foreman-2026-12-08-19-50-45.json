@@ -1,0 +1,31 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-19-50-45",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "base_sha": "3d2f417feb1b23431160ae9fe89531b50cb94709",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": ".coding-hermes/board/tasks.jsonl; boardctl ready --json (fresh this tick)",
+    "open_rows": 22,
+    "total_ready": 0,
+    "reason": "FRESH census this tick (not a refire-carry): boardctl ready --json reports total_ready=0, stats open_rows=22 / blocked_rows=22 / deferred_open=22; every open row blocker_class=deferred (owner-gated RELEASE-012 / TRBL-150, bunker-qa harness family, disabled trouble-qa/trouble-dogfood lane legs). Wave mandate needs 2+ independent READY rows; zero ready -> no wave, no worker, no GitReins lifecycle (binds to implementation tasks only)."
+  },
+  "row_classifications": {
+    "basis": "All 22 pending rows re-listed from the live board this tick (boardctl ready --json full blocked list). Static owner-decision/route classifications carried verbatim from the 16-58-45 through 19-38-54 manifest chain.",
+    "rechecked_this_tick": "PARK WINDOWS: parks renewed to 2026-12-15 by tick 19-03-10 (board commit 2cf7173); none due 2026-12-08. QUIET-HOST TRIGGER for QA-TROUBLE-17-R4-R2-R2 re-checked fresh: /proc/loadavg 9.89/8.00/8.27 on 16 CPUs at tick start — materially below the ~19 the row cites but not the row's quiet-host premise; deferred state stands. RELEASE-PREMISE (cheap re-verify): .gitreins/history/2026-12-08/ holds 4 runs; newest 432763bc grades TRBL-159 at 046a9f6 (ancestor of HEAD) with overall passed=false, pass_class=judged, merge_recommendation=needs_review — TRBL-159 row itself is complete on the board; no new evidence satisfies the owner's battery-green precondition, RELEASE-012 NO-CUT stands (trouble-releng owns cut/no-cut). PRODUCER-LANE CENSUS: CARRIED from 16-58-45 live re-derivation (trouble-qa=false, trouble-dogfood=false, trouble-docs=false, trouble-sync=false; 18-37-40 re-derivation attempt consent-blocked, never ran) — decision-irrelevant this tick: all open rows are non-dispatchable by ownership regardless of owning-lane state.",
+    "static_owner_decisions": "QA-HARNESS family (QA-TROUBLE-DOCS-003/004/005/26/27/031/033/034/035/036/038) on bunker-qa.sh / coding-hermes-tools owner pause (fix targets outside this repo; tools lanes enabled=0, OWNER DIRECTIVE 2026-11-16); QA evidence legs (QA-TROUBLE-DOCS-1/2, REVIEW-1/2, README-10, QA-TROUBLE-25, TRBL-133, TRBL-146) on the disabled trouble-qa/trouble-dogfood lanes; RELEASE-012 on the owner battery-green precondition; TRBL-150 on the owner-paused tools lanes; QA-TROUBLE-17-R4-R2-R2 on quiet-host + disabled QA owner."
+  },
+  "gates": {
+    "go_build": "rc=0 (fresh run at base 3d2f417)",
+    "go_vet": "rc=0 (fresh run)",
+    "spec_selfcheck": "PASS — RESULT: PASS, every checked invariant holds (385 cited repo paths, 0 missing, 0 exempted KNOWN_ROTTED)",
+    "board_validate": "OK with 232 warnings (fresh run; identical count to 16-21-56/16-58-45/18-37-40/19-38-54 — tolerated legacy warnings, none normalized)",
+    "ci": "Fresh gh run list (trouble-agent/trouble, limit 3): 3/3 conclusion=success on main; newest 2026-12-08T19:46:34Z grades HEAD 3d2f417; no INT-CI row owed",
+    "ownership": "Clean: canonical-owner-census receipt — porcelain empty, no operation markers (ORIG_HEAD present = historical pointer 2026-12-07, stale-benign, untouched), no op dirs, no index.lock, foreign_owner_count=0, no live sibling writer"
+  },
+  "publication": "LAW-2 SUPERSESSION (carried, disclosed): tick-template law-2 'first push owner-blocked' text is STALE — origin=git@github.com:trouble-agent/trouble.git is live, DuckBrain /trouble/v011-round (2026-11-26) records pushes active, and origin/main carries today's sibling board commits with hosted CI grading them (3/3 success today). This tick PUSHES its board-bookkeeping commit and verifies parity 0. Owner-gated acts (first-release cut, tags, RELEASE-012) stay gated — untouched this tick. Non-fast-forward push -> pull --rebase, re-gate, re-push.",
+  "gitreins_lifecycle": "none: no implementation selected (mandatory lifecycle binds to implementation tasks only)",
+  "memory_fabric": "unscoped (fabric_status scoped:false at tick start; disclosed once, no fabric retries)",
+  "off_by_one": "No debugging or new fix design performed this tick; no submission owed."
+}

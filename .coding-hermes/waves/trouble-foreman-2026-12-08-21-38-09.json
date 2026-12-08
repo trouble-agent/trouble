@@ -1,0 +1,67 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-21-38-09",
+  "kind": "no-dispatch-closeout",
+  "status": "finished",
+  "refire_carry": {
+    "carried_from": "trouble-foreman-2026-12-08-20-56-09",
+    "note": "Same no-dispatch state as prior sibling: zero ready, 22 deferred. Carried its classification set; time-sensitive premises re-verified live this tick (defer dates, CI, publication)."
+  },
+  "base_sha": "d889b1c756d3e77b59f5432c9a7e34d0c92ce600",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {
+    "source": ".coding-hermes/board/tasks.jsonl via boardctl direction --json + boardctl ready --json",
+    "total_rows": 304,
+    "open_rows": 22,
+    "total_ready": 0,
+    "deferred_open": 22,
+    "reason": "Wave floor violated by zero dispatchable rows: all 22 open rows carry future defer_review_by parks (2026-12-12 / 2026-12-15; today 2026-12-08, none due) or owner decisions. Wave size 0 clause: 'zero dispatchable ready rows on the board' — not arithmetic within a slot budget."
+  },
+  "row_classifications": [
+    {"id": "RELEASE-012", "class": "owner-decision", "reason": "NO CUT on owner battery-green precondition (TRBL-159 inert gate, no fresh dogfood); owner authorization v0.1.0 present but publication owner-gated", "defer_review_by": "2026-12-15", "reverified_this_tick": false},
+    {"id": "TRBL-150", "class": "owner-authorized-parked", "reason": "E2E autonomy-loop demo OWNER-AUTHORIZED 2026-11-30; parked on harness/bunker premises", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-DOCS-1", "class": "qa-lane", "reason": "battery launch timed out before any marker", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-REVIEW-1", "class": "qa-lane", "reason": "battery launch refused; review path subdir of parent git repo", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-README-10", "class": "qa-lane", "reason": "battery unfinished/uncollected; second collect pass required", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-DOCS-2", "class": "qa-lane", "reason": "run+collect docs QA battery on JIT bunker", "defer_review_by": "2026-12-15", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-REVIEW-2", "class": "qa-lane", "reason": "run+collect review QA battery on JIT bunker", "defer_review_by": "2026-12-15", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-DOCS-003", "class": "qa-harness", "reason": "docker_build false FAIL on JIT agent (DOCKER_HOST exported late)", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-DOCS-004", "class": "qa-harness", "reason": "chaos-disconnect cannot run (GOTOOLCHAIN=local vs go1.26.0 required)", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-DOCS-005", "class": "qa-harness", "reason": "chaos-corruption probe skipped (throwaway state under /tmp refused by product)", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-25", "class": "qa-evidence-leg", "reason": "clean-JIT battery at 3cb39b2 must exercise TestShippedExampleConfigBootsToServe; fix in tree", "defer_review_by": "2026-12-15", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-26", "class": "qa-harness", "reason": "ui-probe never exercises authenticated dashboard (port list omits 7644, no token store)", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "TRBL-133", "class": "qa-evidence-leg", "reason": "dogfood fresh-machine battery never terminalizes; evidence destroyed with agent", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-27", "class": "qa-harness", "reason": "collect aborts run after ONE failed ssh probe; 24 evidence rows discarded", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "TRBL-146", "class": "qa-evidence-leg", "reason": "SKIPPED install-bunker leg for dogfood tick 2026-11-21", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-031", "class": "qa-harness", "reason": "battery exhausted JIT agent disk (ENOSPC); no free-space preflight in bunker-qa.sh", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-17-R4-R2-R2", "class": "qa-evidence-leg", "reason": "ledger throughput-floor class red on JIT bunker while hosted CI green at same sha", "defer_review_by": "2026-12-15", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-033", "class": "qa-harness", "reason": "battery evidence copy untracked in repo evidence tree; cited source on /tmp", "defer_review_by": "2026-12-15", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-034", "class": "qa-harness", "reason": "ci-act cannot pass on JIT agent (no system D-Bus/journald in inner container)", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-035", "class": "qa-harness", "reason": "toolchain-bootstrap cannot create venv (stock JIT python3 lacks ensurepip)", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-036", "class": "qa-harness", "reason": "compose_config probed BEFORE toolchain-bootstrap installs compose plugin", "defer_review_by": "2026-12-12", "reverified_this_tick": false},
+    {"id": "QA-TROUBLE-038", "class": "qa-harness", "reason": "deployed bunker-qa.sh drifted from versioned coding-hermes-tools copy (MAF-INIT-003B cap fix absent)", "defer_review_by": "2026-12-12", "reverified_this_tick": false}
+  ],
+  "defer_dates_note": "All defer_review_by values re-read from the live board this tick via jq projection: 16 rows due 2026-12-12, 6 rows due 2026-12-15. None due on 2026-12-08 — no park re-probes owed this tick.",
+  "gates": {
+    "go_build": "PASS (go build ./..., exit 0)",
+    "go_vet": "PASS (go vet ./..., exit 0)",
+    "spec_selfcheck": "PASS: 385 cited, 0 missing, 0 exempted",
+    "board_validate": "OK: 232 warnings (same tolerated legacy set as prior ticks; none normalized)"
+  },
+  "ci": {
+    "repository": "github.com/trouble-agent/trouble",
+    "observed": "3/3 recent runs completed success (observed-only read, no fetch)",
+    "exact_head": "run created 2026-12-08T21:10:56Z, conclusion=success, headSha=d889b1c756d3e77b59f5432c9a7e34d0c92ce600 == local HEAD == origin/main",
+    "failures_to_file": "none"
+  },
+  "publication": {
+    "state": "origin/main == local HEAD d889b1c per git ls-remote (read-only). SUPERSEDES prior handoff line 'd889b1c is local, not pushed': the prior tick's bookkeeping commit is now published; the time and identity of the pusher were not established.",
+    "this_tick": "No push performed: project law 2 (owner history-rewrite/publication ruling) is a current-instruction no-push restriction; it overrides the tick template's push mandate. Contradiction disclosed: law 2's 'first push to org repo pending' premise is disproved (repo published, CI active since before 2026-12-08); owner ruling on routine publication still requested.",
+    "prior_published_commits": ["7eefd14b804e67f7fd49cbc010a52c9a75a470f6", "b9f54cd3d4b93d50f3ce91b15ee6987a9e0caf37", "d889b1c756d3e77b59f5432c9a7e34d0c92ce600"]
+  },
+  "gitreins_lifecycle": "None: no implementation selected.",
+  "memory_fabric": "unscoped",
+  "duckbrain_handoff": "/trouble/decisions (rolling key; namespace scoping proven by negative control: wrong-namespace GET=NOT_FOUND, trouble GET=200)",
+  "security_carry": "Prior tick disclosure stands: foreman-status DuckBrain token was exposed in a past session's tool output; rotation remains an owner action. This tick used header-file auth and printed no token.",
+  "next_action": "Next tick: if still zero-ready, REFIRE-CARRY this manifest; re-verify only rows whose defer_review_by falls due (2026-12-12 wave: 16 rows). Owner actions pending: (1) release/publication ruling incl. routine-push decision for board commits, (2) token rotation, (3) TRBL-150 bunker scheduling."
+}

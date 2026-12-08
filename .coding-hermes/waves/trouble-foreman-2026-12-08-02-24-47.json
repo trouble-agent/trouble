@@ -1,5 +1,8 @@
 {
   "tick_id": "trouble-foreman-2026-12-08-02-24-47",
+  "status": "recovered",
+  "finished_at": "2026-12-08T03:10:17Z",
+  "recovery_stamp": "Stamped by recovery tick trouble-foreman-2026-12-08-03-03-58 (refire-6): this manifest's only acts were bookkeeping (stamping predecessor 01-51-36) and its own closeout commit 0ff20a387badac80371a90ffcb90282416f010a3 is on origin/main (parity 0/0 re-proven this tick) with exact-head CI run 47971591132 completed/success. Named target 11-30-07-46-22 re-verified independently this tick: graded tips a41ca1e + 550479a both merge-base --is-ancestor main rc=0; wt/TRBL-145-R2 and wt/TRBL-134-R3 absent from refs/heads/wt and git worktree list. All pre-existing keys above preserved byte-identical.",
   "mode": "WAVE RECOVERY refire-4 no-dispatch closeout (wave_size=0)",
   "wave_budget": 12,
   "base_sha": "40a0371c5d2c202c9c8eb2519594ff3fa1467854",

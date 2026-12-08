@@ -1,0 +1,57 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-03-03-58",
+  "mode": "WAVE RECOVERY refire-6 no-dispatch closeout (REFIRE-CARRY; wave_size=0)",
+  "wave_budget": 12,
+  "base_sha": "321cb4f8f1bdc946917324c020adb38743d40452",
+  "workers": [],
+  "status": "recovered",
+  "finished_at": "2026-12-08T03:10:17Z",
+  "recovery": {
+    "named_manifest": ".coding-hermes/waves/trouble-foreman-2026-11-30-07-46-22.json — 6th scheduler injection of the same stale target; closure re-verified from disk, NOT rewritten. status=recovered, finished_at 2026-11-30T18:16:42Z. Independent re-proof this tick: graded shas a41ca1e (TRBL-145-R2) and 550479a (TRBL-134-R3) both git merge-base --is-ancestor main rc=0; wt/TRBL-145-R2 and wt/TRBL-134-R3 absent from refs/heads/wt (57 wt/* refs enumerated) and from git worktree list. Scheduler's '(0 worker(s))' is a workers[]-only count lagging the typed roster (workers[2]+tasks[2]).",
+    "verdict": "REFIRE-CARRY — no relaunch, no re-audit, no re-gate of landed work.",
+    "successors_found_unstamped": [
+      {
+        "manifest": ".coding-hermes/waves/trouble-foreman-2026-12-08-02-24-47.json",
+        "shape": "refire-4 closeout manifest (workers=[]), status/finished_at were ABSENT (it stamped predecessor 01-51-36 but left itself unstamped — the classic closeout-tick shape)",
+        "proof": "its closeout commit 0ff20a387badac80371a90ffcb90282416f010a3 is on origin/main with exact-head CI run 47971591132 completed/success",
+        "action": "stamped status=recovered + finished_at 2026-12-08T03:10:17Z + recovery_stamp block; all pre-existing keys preserved byte-identical"
+      },
+      {
+        "manifest": "trouble-foreman-2026-12-08-02-52-43 (refire-5) wrote NO manifest file at all",
+        "shape": "no-dispatch refire whose only acts were the RELEASE-012 pass-20 note lineage (1e28bf4, 029e5a8, 321cb4f)",
+        "proof": "all three commits on origin/main, exact-head CI runs 47974235093/47974424111/47975025737 all completed/success",
+        "action": "covered by this manifest's recovery record; no retroactive file created for a foreign tick (evidence preserved here instead)"
+      }
+    ],
+    "refire_chain": "00-57-16 -> 01-07-59 -> 01-27-15 -> 01-51-36 -> 02-24-47 -> 02-52-43 (refire-5, decisions handoff only) -> this tick 03-03-58. ALL manifests in the chain now carry status+finished_at except 02-52-43 which has no file (no-dispatch, acts covered above).",
+    "worktree_sweep": "No reap actions owed. wt/TRBL-099 (+921e9f9 go-1.26.9 bump, superseded by main's newer Go) and wt/TRBL-105 (+9d71f25/+78923dd/+e3334b5 read-only ledger contract, superseded) re-derived from FRESH git cherry -v main <branch> this tick: both UNMERGED, SUPERSEDED — PRESERVED as evidence, never reaped during recovery. Both worktrees clean, zero live owners (canonical exact-cwd census 0 foreign owners at 03:05Z). 8 kanban-era .worktrees/t_* untouched per project law 4.",
+    "gitreins_residue": "tasks.yaml TRBL-073 stale-pending residue unchanged, recorded NOT mutated (sweep sec.6; owner-authorized reconciliation pass remains the named unblock). No gitreins lifecycle created this tick (nothing implemented)."
+  },
+  "board_census": {
+    "source": ".coding-hermes/board/tasks.jsonl (porcelain clean at census; parity origin/main 0/0 pre-write)",
+    "counts": {"complete": 281, "closed": 1, "pending": 22, "total": 304},
+    "dispatchable_ready_rows": 0,
+    "wave_size_0_reason": "CONCRETE HAZARD CLASS, independently re-projected this tick: all 22 pending rows deferred=true with an external owner (qa-foreman trouble-qa lane bunker-qa.sh harness class x15; RELEASE-012 trouble-releng cut/no-cut owner gate; TRBL-133/146 trouble-dogfood; TRBL-150 PARKED owner GATE-1 decision; QA-TROUBLE-17-R4-R2-R2 quiet-host PARK). No in-repo implementation surface; WAVE MANDATE serial path has zero eligible rows.",
+    "no_header_row": "tasks.jsonl line 1 is a task row, not a header — board-header counter update is N/A for this board shape"
+  },
+  "gates_on_main": {
+    "head": "321cb4f8f1bdc946917324c020adb38743d40452",
+    "go_build": "rc=0",
+    "go_vet": "rc=0",
+    "gofmt_l": "empty",
+    "specs_selfcheck": "PASS — 385 cited repo paths, 0 missing",
+    "go_test_cmd_trouble_short": "ok 13.338s -count=1 -short",
+    "boardctl_validate": "run after this tick's event append (result in commit + tick report)"
+  },
+  "ci_state_at_manifest": {
+    "remote": "origin git@github.com:trouble-agent/trouble.git (org/repo trouble-agent/trouble)",
+    "recent_window": "6 newest runs ALL completed/success incl. 321cb4f run 47975025737, 029e5a8 run 47974424111, 1e28bf4 run 47974235093, 0ff20a3 run 47971591132, 40a0371 run 47967572583, a48c104 run 47963684259 — no failures in window -> no INT-CI row owed",
+    "closeout_commit": "CI queried by exact headSha AFTER this tick's push; terminal result reported in the tick report and DuckBrain handoff (pending recorded as PENDING, never green)"
+  },
+  "off_by_one": "nothing non-trivial debugged this tick — no submission owed",
+  "worker_seat_note": "no worker dispatched; morph-kimik31@morph pin unexercised this tick",
+  "module_law": "go.mod line 1 = github.com/trouble-agent/trouble (verified head -1 this tick); org rename landed, no rewrite owed",
+  "push_state": "pushes ACTIVE per the 2026-11-26 NO-PUSH-LAW verdict (law 2 first-push-block STALE, reconfirmed by 6x green exact-head CI this window); this tick's closeout commit will be pushed and parity-proven",
+  "memory_fabric": "unscoped (fabric_status scoped=false disclosed once at tick start; no retries)",
+  "next_action": "Owner decisions still gate all 22 pending rows: (1) TRBL-150 GATE-1; (2) RELEASE-012 battery-green action (one fresh trouble-qa battery at release head; releng carries NO-CUT); (3) qa-foreman bunker-qa.sh harness rows stay on the trouble-qa lane; (4) gitreins TRBL-073 stale-pending reconciliation (owner-authorized)."
+}

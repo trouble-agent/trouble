@@ -1,0 +1,29 @@
+{
+  "tick_id": "trouble-foreman-2026-12-08-11-11-34",
+  "kind": "verification-closeout",
+  "status": "finished",
+  "finished_at": "2026-12-08T12:02:24Z",
+  "base_sha": "1c1640c7df79e4615aa883d65b96a545ab82d230",
+  "wave_budget": 12,
+  "workers": [],
+  "selection": {"source": "boardctl direction --json + ready --json", "open_rows": 22, "total_ready": 0, "deferred_open": 22, "reason": "9th consecutive zero-ready tick: no dispatchable row exists (0 independent ready rows to compose a wave from). WAVE_BUDGET=12 unspent with a row-level reason; the tick's value is the RELEASE-012 certification verification act below, which is prover-class work the deferred rows named as the foreman-actionable unblock."},
+  "open_rows": ["RELEASE-012", "QA-TROUBLE-DOCS-1", "QA-TROUBLE-REVIEW-1", "QA-TROUBLE-README-10", "QA-TROUBLE-DOCS-2", "QA-TROUBLE-REVIEW-2", "QA-TROUBLE-DOCS-003", "QA-TROUBLE-DOCS-004", "QA-TROUBLE-DOCS-005", "QA-TROUBLE-25", "QA-TROUBLE-26", "TRBL-133", "QA-TROUBLE-27", "TRBL-146", "QA-TROUBLE-031", "QA-TROUBLE-17-R4-R2-R2", "QA-TROUBLE-033", "QA-TROUBLE-034", "QA-TROUBLE-035", "QA-TROUBLE-036", "TRBL-150", "QA-TROUBLE-038"],
+  "row_classifications": {
+    "RELEASE-012": "deferred to trouble-releng per owner authorization 2026-11-29 + COS 2026-12-06; blocker 2 (candidate verdict) addressed this tick via evidence re-scoping, blocker 1 (battery-green) still owner/prover-class",
+    "QA-harness rows (18)": "route to trouble-qa — lane AUTO-DISABLED 2026-12-07T13:19:34Z (failure governor, 90% failure rate); fix surface bunker-qa.sh lives in owner-paused coding-hermes-tools (all 11 lanes enabled=0, OWNER DIRECTIVE 2026-11-16). Circular block; owner decisions outstanding from the prior tick's handoff (unchanged this tick)",
+    "TRBL-150": "parked on owner decision (GATE 1 needs coding-hermes-tools unpaused or cross-repo authorization; GATE 2/3 need clean JIT bunker)",
+    "QA-TROUBLE-17-R4-R2-R2": "quiet-host premise; host load low this tick but the lane that runs it is disabled"
+  },
+  "verification_act": {
+    "target": "RELEASE-012 blocker 2 (candidate GitReins verdict degraded/not release-grade)",
+    "outcome": "ROOT-CAUSED + RE-GRADED, blocker NOT cleared: all four prior certification runs graded an EMPTY tier-2 diff (diff_source=working-tree, diff_bytes=0); a fifth run with a diff-bearing workspace (content fingerprint-identical to the candidate) passed ALL criterion arms + 2 derived arms but overall FAILs on the fix_verification fail-closed cap and a degraded empty-reviewer class. Full detail in the RELEASE-012 audit event and row note appended this tick.",
+    "run_ids": ["aef358e4", "168544b8", "842ad299", "432763bc", "2297c58b"],
+    "newest_verdict": "2297c58b / ba64c823 (2026-12-08T11:58:52Z)"
+  },
+  "gates": {"board_validate": "run after board mutations (result in tick report)", "go_product_gates": "N/A this tick — no product files touched; tree is product-identical to CI-green fdecb2c/046a9f6 (releng digest proof carried)"},
+  "ci": {"repository": "trouble-agent/trouble", "state_at_tick_start": "3 most recent runs on main all success (latest run 48043320208 at fdecb2c 10:47:37Z); carrier commit CI polled at closeout and reported in the tick report"},
+  "ownership": "Ownership census passed at tick start AND re-captured after a mid-tick sibling advance (releng pass-31 carriers b9bb893 + 1c1640c landed and pushed 10:47-11:26Z): porcelain clean at both captures, no operation markers (ORIG_HEAD stale-benign historical pointer, recorded), zero foreign exact-cwd owners across the canonical root and 11 registered worktrees at capture time. The untracked releng evidence file observed at capture 1 resolved as the sibling's own carrier commit (b9bb893) landing between captures — attribution in file content (mutations list), no foreman adoption needed.",
+  "publication": "Publication unblocked: project law 2 'first push blocked' premise is stale (v011-round verdict 2026-11-26: pushes active, origin IS trouble-agent/trouble; releng pass-31: the pass-30 owner publication hold RESOLVED; origin/main == local main verified by ls-remote). The closeout carrier commit lands on origin/main.",
+  "memory_fabric": "unscoped; fail-closed",
+  "next_action": "REL: read the RELEASE-012 event + note; either route the fix_verification policy defect upstream (gitreins engine) or take the arm-level evidence to the owner with the battery clause still standing. OWNER: the prior tick's four decisions remain open (trouble-qa re-enable/re-route; TRBL-150 park; battery producer; nothing publication-related — publication is unblocked). Supervisor: the releng cadence observation stands (14 family fires today; marginal value negative while product surface static)."
+}
